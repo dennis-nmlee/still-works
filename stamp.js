@@ -93,16 +93,18 @@ export function stampPose(s){
 export class Stamp{
  constructor(canvas,refresh){
   this.canvas=canvas;this.g=canvas.getContext('2d');this.refresh=refresh;this.pages=new Map()
+  this.waiting=new Set()
   this.buffers=[0,1].map(()=>{
    const b=document.createElement('canvas')
    b.width=480;b.height=600
-   return b.getContext('2d')
+   return {g:b.getContext('2d',{alpha:false}),id:''}
   })
-  this.last='';this.failed=false
+  this.last=''
  }
  clear(){
-  this.pages.clear();this.last='';this.failed=false;this.hasFrame=false
-  this.flight=null;this.focus=null
+  this.pages.clear();this.last='';this.hasFrame=false;this.angle=null
+  this.flight=null;this.focus=null;this.time=0;this.waiting.clear()
+  for(const slot of this.buffers)slot.id=''
   this.g.clearRect(0,0,this.canvas.width,this.canvas.height)
  }
  redraw(){
@@ -112,47 +114,73 @@ export class Stamp{
   const loaded=this.pages.get(page);if(loaded)return loaded
   const img=new Image(),entry={img,ok:false}
   this.pages.set(page,entry)
-  img.onload=()=>{entry.ok=true;this.redraw()}
-  img.onerror=()=>{if(this.pages.get(page)===entry){this.failed=true;this.redraw()}}
+  // onload can fire while a large atlas still needs decoding. Do that work
+  // before the first drag and wake the renderer only for visible plates.
+  const ready=()=>{
+   if(this.pages.get(page)!==entry)return
+   entry.ok=true
+   if(this.waiting.delete(page))this.redraw()
+  }
+  img.decoding='async'
+  img.onerror=()=>{if(this.pages.get(page)===entry){entry.failed=true;if(this.waiting.has(page))this.redraw()}}
+  img.onload=()=>img.decode?img.decode().then(ready,()=>img.naturalWidth?ready():img.onerror()):ready()
   img.src='sw-'+page+'.webp'
   return entry
  }
  warm(s){
-  const tag=[s.key,s.state.n,s.fixed,s.listening,s.detail,s.reduced].join('/')
+  const tag=[s.key,s.state.n,s.fixed,s.listening,s.detail,s.reduced,this.flight?.back].join('/')
   if(tag===this.last)return
   this.last=tag
   const used=new Set(['initial00'])
   const plan=parts=>{for(const [name] of parts)if(sprite[name])used.add(sprite[name][0])}
   plan(stampPose(s))
-  for(const latched of [false,true])for(let i=0;i<=60;i++){
+  for(const latched of s.kind==='press'?[false,true]:[false])for(let i=0;i<=60;i++){
    const f=pose({...s,p:i/60,moving:true,latched,wrong:false})
    plan(f.a);if(f.b)plan(f.b)
   }
   if(s.key==='aligned')for(let i=0;i<=14;i++)plan([[key('dial',i)]])
-  if(s.key==='failure')plan(front(0))
+  if(s.key==='failure'){plan(front(0));plan(front(0,1))}
   if(s.key==='again')plan(front(1))
   if(['open','clean','probe','fixed'].includes(s.key))used.add('head00')
   // Begin decoding while the previous task is under way. Keep the angle
   // atlases through a partial or interrupted pan until the camera settles.
-  if(['again','aligned','close','open'].includes(s.key)||this.flight)for(let i=1;i<=47;i++)plan(camera(i,s.key==='aligned'||s.key==='close'||!!this.flight?.back))
+  if(['again','aligned','close','open'].includes(s.key)||this.flight)for(let i=0;i<=48;i++)plan(camera(i,s.key==='aligned'||s.key==='close'||!!this.flight?.back))
+  // The brush is a set of small layered renders. Decode these while the
+  // lens approaches the digit wheels so a first stroke also moves freely.
+  if(s.key==='open')for(let i=0;i<=24;i++)plan([[key('brush',i)]])
   for(const name of this.pages.keys())if(!used.has(name))this.pages.delete(name)
   for(const name of used)this.request(name)
  }
- // A rapid drag can reach the stop before the camera. Finish a short
- // follow-through or retrace the same path after an interrupted inspection.
+ // Keep two neighbouring, opaque poses alive between ticks. A slow stroke
+ // or a stationary hold now changes only their blend, even when reversed.
+ compose(layers,avoid){
+  const id=layers.join('|'),pair=this.buffers
+  const hit=pair.find(slot=>slot.id===id)
+  if(hit)return hit
+  const slot=pair.find(slot=>slot!==avoid),cx=slot.g
+  for(const [part,x,y,opacity=1,dx=0,dy=0,W,H] of layers){
+   const [name,u,v,w,h]=sprite[part]
+   cx.globalAlpha=opacity
+   cx.drawImage(this.pages.get(name).img,u+dx,v+dy,W??w,H??h,x,y,W??w,H??h)
+  }
+  cx.globalAlpha=1
+  slot.id=id
+  return slot
+ }
+ // A rapid drag can reach the stop before the camera. Continue from the
+ // last visible sample on release, undo, or a switch of listening tools.
  travel(s,dt,fast){
   const k=s.key,travel=k==='open'||k==='close'
-  if(fast||s.listening){this.flight=null;return s}
-  if(!this.flight&&!travel)return s
-  const back=travel?k==='close':this.flight.back
-  let p=this.flight?.back===back?this.flight.p:0
-  const goal=travel?s.p:back?Number(!!s.state.parts.close):Number(!!s.state.parts.open)
-  const d=goal-p,step=Math.min(dt,72)*(s.moving?.00095:.001)
+  if(fast||this.angle==null){this.flight=null;return s}
+  const macro=['clean','probe','fixed','verify','aligned'].includes(k)
+  const back=travel?k==='close':this.flight?.back??(!s.listening&&!!s.state.parts.close)
+  const goal=travel?s.p:Number(macro!==back)
+  let p=this.flight?.back===back?this.flight.p:back?(this.angle===1?0:1-this.angle*.91):this.angle
+  const d=goal-p,step=Math.min(dt,40)*(s.moving?.00095:.001)
   if(Math.abs(d)<=step+.00001){this.flight=travel?{back,p:goal}:null;return s}
   p+=Math.sign(d)*step
   this.flight={back,p}
-  this.redraw()
-  return {...s,key:back?'close':'open',kind:'fit',p}
+  return {...s,key:back?'close':'open',kind:'fit',done:false,p}
  }
  focusAt(s,now,fast){
   const want=s.peek&&s.key!=='stamp'&&!s.listening?1:0
@@ -166,34 +194,34 @@ export class Stamp{
   return [zoom,shift]
  }
  draw(input,w,h){
-  const now=performance.now(),dt=Math.min(140,now-(this.time||now)),fast=input.fast||input.reduced
+  const now=performance.now(),dt=Math.min(72,now-(this.time||now)),fast=input.fast||input.reduced
   this.time=now
-  this.warm(input)
   const previous=this.flight,s=this.travel(input,dt,fast)
+  this.warm(input)
   let {a,b,u}=pose(s)
-  const valid=rows=>rows.every(([id])=>sprite[id]&&this.request(sprite[id][0]).ok)
-  if(!valid(a)||b&&!valid(b)){
+  this.waiting.clear()
+  let failed=false
+  const need=([id])=>{
+   const name=sprite[id][0],page=this.request(name)
+   if(!page.ok)this.waiting.add(name)
+   if(page.failed)failed=true
+  }
+  a.forEach(need);b?.forEach(need)
+  if(this.waiting.size){
    if(previous)this.flight=previous
-   if(this.hasFrame||!this.request('initial00').ok)return !this.failed
+   else this.flight=null
+   if(!this.hasFrame)need(['A00'])
+   if(this.hasFrame||!this.request('initial00').ok)return !failed
    a=[['A00',0,0]];b=null
   }
+  if(input!==s)this.redraw()
   if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h}
-  const [c,e]=this.buffers,g=this.g
-  const compose=(cx,layers)=>{
-   for(let [id,x,y,opacity=1,dx=0,dy=0,W,H] of layers){
-    const [name,u,v,a,b]=sprite[id]
-    cx.globalAlpha=opacity
-    cx.drawImage(this.request(name).img,u+dx,v+dy,W??a,H??b,x,y,W??a,H??b)
-   }
-   cx.globalAlpha=1
-  }
-  compose(c,a)
-  if(b){
-   compose(e,b)
-   c.globalAlpha=u;c.drawImage(e.canvas,0,0);c.globalAlpha=1
-  }
-  const [lens,shift]=this.focusAt(s,now,fast)
+  const neighbour=b&&b.join('|')
+  const c=this.compose(a,this.buffers.find(slot=>slot.id===neighbour)),e=b&&this.compose(b,c),g=this.g
+  this.lensTime=(this.lensTime||0)+dt
+  const [lens,shift]=this.focusAt(s,this.lensTime,fast)
   const macro=s.key==='open'?s.p:s.key==='close'?sat((1-s.p)/.91):a[0][0]==='A00'?0:1
+  this.angle=macro
   const follow=!fast&&s.detail!==false&&s.kind==='press'&&rollKey(s)===99&&s.moving&&!s.listening
   const zoom=lens+(1-lens)*(follow?.25*ease(s.p):0)
   const base=Math.min(Math.max(w/480,h/600),Math.min(w/480,h/600)*1.064)
@@ -202,12 +230,15 @@ export class Stamp{
   const x=(w-W)/2+zoom*(4+16*macro)*scale
   const mid=409-109*macro-125*shift
   const y=(h-H)/2+zoom*(Math.min(0,Math.max(h-end*600,h/2-mid*end))-(h-600*end)/2)
-  const bg=c.canvas
-  g.drawImage(bg,x,y,W,H)
-  if(x>.01)g.drawImage(bg,0,0,19,600,0,y,x+1,H)
-  if(W+x<w)g.drawImage(bg,461,0,19,600,x+W-1,y,w-W-x+1,H)
-  if(y>.01)g.drawImage(bg,0,0,480,1,0,0,w,y+1)
-  if(H+y<h)g.drawImage(bg,0,599,480,1,0,y+H-1,w,h-H-y+1)
+  const show=bg=>{
+   g.drawImage(bg,x,y,W,H)
+   if(x>.01)g.drawImage(bg,0,0,19,600,0,y,x+1,H)
+   if(W+x<w)g.drawImage(bg,461,0,19,600,x+W-1,y,w-W-x+1,H)
+   if(y>.01)g.drawImage(bg,0,0,480,1,0,0,w,y+1)
+   if(H+y<h)g.drawImage(bg,0,599,480,1,0,y+H-1,w,h-H-y+1)
+  }
+  show(c.g.canvas)
+  if(e){g.globalAlpha=u;show(e.g.canvas);g.globalAlpha=1}
   this.hasFrame=true
   return true
  }

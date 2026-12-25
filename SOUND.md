@@ -16,12 +16,16 @@ Each contact family has thirteen calculated variants. A seeded excitation change
 
 Vibration uses the browser's Vibration API when available. The amount changes pulse duration. Hardware amplitude control and feedback on iOS Safari are unavailable through this implementation. The bench synthesiser needs no microphone or sample downloads.
 
+## Mechanical timing
+
+The sock knitter now produces one tick per working needle. On a full turn the sticky latch misses one of 48. A single-latch check has its own travel. The music box uses one angular model for its cylinder, its six comb contacts and its album pattern. The thread delays the third contact. The lingering rub affects rotation until the stop lever is set. Each pluck excites an individual steel resonator, with a second body sound only when the wooden case is in place.
+
 ## Test records
 
-Run `node audio-offline.mjs` with a current Node version. The dry PCM fixture passed twenty differing fault and repair schedules. Five groups of thirty successive brush, cloth, fit, press and crank gestures had distinct adjacent waveforms. Overall peak was −10.9 dBFS before Web Audio processing. Half-speed needle travel doubled the tick span. An interrupted press produced no result event. These are synthetic signal tests. They do not measure device latency, rendered mix levels, headphone comfort, speaker quality or vibration.
+Run `node audio-offline.mjs` with a current Node version. The dry PCM fixture passed twenty differing fault and repair schedules. Five groups of thirty successive brush, cloth, fit, press and crank gestures had distinct adjacent waveforms. Overall peak was −10.9 dBFS before Web Audio processing. Half-speed needle travel increased the measured span by a factor of 2.06. The final fixture also counted 47 and 48 needle ticks, six plucks on each turn and the late third pin before clearing the obstruction. An interrupted press produced no result event. These are synthetic signal tests. They do not measure device latency, rendered mix levels, headphone comfort, speaker quality or vibration.
 
 Serve the game over HTTP and open `audio.html` to render stereo and mono checks through the actual browser Web Audio graph. It reports peaks, event comparisons, residual signal, onset, simultaneous voices, and digital mute. This second fixture requires a web browser. Its results are separate from the Node checks.
 
 ## Animated workshop retest
 
-The browser fixture checks two separate paths. A silent start leaves the audio graph uninitialised. Muting after the first stroke suppresses the next gesture. Restoring sound makes a later stroke audible in the rendered signal. Chromium 141 rendered the full set with a maximum peak of −8.3 dBFS and a rapid drive peak of −9.2 dBFS. The five repeated-contact tests had onsets within 6.6 ms of their scheduled times. These are positions in the offline waveform. They exclude input and output device latency.
+The browser fixture checks two separate paths. A silent start leaves the audio graph uninitialised. Muting after the first stroke suppresses the next gesture. Restoring sound makes a later stroke audible in the rendered signal. In the previous build Chromium 141 rendered the full set with a maximum peak of −8.3 dBFS and a rapid drive peak of −9.2 dBFS. The five repeated-contact tests had onsets within 6.6 ms of their scheduled times. These are positions in the offline waveform. They exclude input and output device latency.

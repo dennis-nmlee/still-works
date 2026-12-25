@@ -2,7 +2,7 @@
 // set of articulated model matrices for both renderers. The nearest visible
 // fragment wins in a reciprocal depth buffer, including on intersecting parts.
 import {Assembly,shape,aim,point,unit} from './lathe.js'
-import {build,repairTool,WorkshopCamera,changedScene} from './workshop.js?v=6'
+import {orient,build,repairTool,WorkshopCamera,changedScene} from './workshop.js?v=7'
 
 const {sin,cos,sqrt,abs,min,max,ceil,floor}=Math
 const sun=unit([-.575,.707,.412]),light=aim(sun,[0,0,0])
@@ -57,6 +57,7 @@ function mesh(name,small,tiny){
     }
   }
  }
+ orient(verts,indices)
  const result={verts,indices,tmp:new Float32Array(verts.length/6*numChannels)}
  meshes.set(tag,result)
  return result
@@ -229,18 +230,34 @@ export class Software{
   for(let i=0;i<I.length;i+=3){
    const a=I[i]*12+shift,b=I[i+1]*12+shift,c=I[i+2]*12+shift
    const ax=v[a],ay=v[a+1],bx=v[b],by=v[b+1],cx=v[c],cy=v[c+1]
+   const area=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy)
+   // Light coordinates have Y up. Screen coordinates have Y down.
+   if((shadow?area:(glass||label)?abs(area):-area)<1e-5)continue
    const x0=max(0,ceil(min(ax,bx,cx))),x1=min(w-1,floor(max(ax,bx,cx)))
    if(x0>x1)continue
    const y0=max(0,ceil(min(ay,by,cy))),y1=min(h-1,floor(max(ay,by,cy)))
    if(y0>y1)continue
-   const area=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy)
-   if(abs(area)<1e-5)continue
    const d1=v[a+2],d2=v[b+2],d3=v[c+2]
    if(!shadow&&(d1<0||d2<0||d3<0))continue
    const is=1/area,du=(by-cy)*is,dv=(cy-ay)*is,fu=(cx-bx)*is,fv=(ax-cx)*is
+   // A diagonal brass pin or case bevel can span the view but cover only
+   // two pixels per row. Clip long rows to the triangle's three edge planes.
+   const trim=x1-x0>15,dl=-du-dv
    for(let y=y0;y<=y1;y++){
     let u=(x0-cx)*du+(y-cy)*fu,t=(x0-cx)*dv+(y-cy)*fv
-    for(let pos=y*w+x0,end=y*w+x1;pos<=end;pos++,u+=du,t+=dv){
+    let start=x0,stop=x1
+    if(trim){
+     const l=1-u-t
+     if(du>0)start=max(start,x0+floor((-.00001-u)/du))
+     else if(du<0)stop=min(stop,x0+ceil((-.00001-u)/du))
+     if(dv>0)start=max(start,x0+floor((-.00001-t)/dv))
+     else if(dv<0)stop=min(stop,x0+ceil((-.00001-t)/dv))
+     if(dl>0)start=max(start,x0+floor((-.00001-l)/dl))
+     else if(dl<0)stop=min(stop,x0+ceil((-.00001-l)/dl))
+     if(start>stop)continue
+     u+=(start-x0)*du;t+=(start-x0)*dv
+    }
+    for(let pos=y*w+start,end=y*w+stop;pos<=end;pos++,u+=du,t+=dv){
      let l=1-u-t
      if(u<-.00001||t<-.00001||l<-.00001)continue
      const depth=u*d1+t*d2+l*d3
@@ -248,7 +265,10 @@ export class Software{
      if(shadow){z[pos]=depth;continue}
      const g=u*d1/depth,j=t*d2/depth,k=1-g-j
      const U=g*v[a+9]+j*v[b+9]+k*v[c+9],V=g*v[a+10]+j*v[b+10]+k*v[c+10]
-     if(label&&!(label.pix[((V|0)*label.w+(U|0))*4+3]>80))continue
+     if(label){
+      const tx=U|0,ty=V|0
+      if(tx<0||ty<0||tx>=label.w||ty>=58||label.pix[(ty*label.w+tx)*4+3]<=80)continue
+     }
      z[pos]=depth
      const nx=g*v[a+6]+j*v[b+6]+k*v[c+6],ny=g*v[a+7]+j*v[b+7]+k*v[c+7],nz=g*v[a+8]+j*v[b+8]+k*v[c+8]
      if(glass){

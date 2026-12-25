@@ -1,3 +1,4 @@
+import {drumAngle,contactAt,pinLanes} from './hands.js'
 /**
  * STILL WORKS • original instrument for the bench
  * Web Audio API only. Motion is in units of a *mechanical stroke*, not time.
@@ -73,7 +74,7 @@ const profiles={
   2:['iron','hard','thread','needle',16,11],
   3:['celluloid','rubber','lacquer','leaf',0,0],
   4:['celluloid','rubber','slide','hard',0,0],
-  5:['drum','walnut','thread','pin',22,12],
+  5:['drum','walnut','thread','pin',48,42],
   6:['iron','creak','fluid','ratchet',10,6],
   7:['celluloid','vinyl','grip','hard',0,0],
   8:['drum','iron','guide','wire',3,2],
@@ -308,6 +309,20 @@ export class BenchAudio {
     if(e.id===15&&e.kind==='slide')divisions=5;
     if(e.id===11&&e.kind==='snap')divisions=0;
     if(e.id===19&&e.kind==='test')divisions=25;
+    if(e.id===5&&e.kind==='turn'&&e.stage===7)divisions=1;
+    if(e.id===13&&e.kind==='pluck'){
+      const at=p=>drumAngle(p,e.fixed??e.good,e.aligned??e.good);
+      const a=at(g.p),b=at(e.p);
+      for(let j=0;j<pinLanes.length;j++){
+        const i=b>=a?j:pinLanes.length-1-j,stop=contactAt(i);
+        if((a<stop)===(b<stop))continue;
+        const offset=bound((stop-a)/(b-a))*Math.min(.048,t-g.t);
+        const point={...e,x:.24+pinLanes[i]*.031};
+        const ratio=.669*Math.pow(1.043,pinLanes[i]);
+        this._hit(point,'result','pluck',e.open?.078:.096,offset,ratio);
+        if(!e.open)this._hit(point,'drive','walnut',.05,offset+.009,1.22);
+      }
+    }
     const prev=Math.floor(g.p*divisions),now=Math.floor(e.p*divisions),n=Math.abs(now-prev);
     for(let i=0;i<n;i++){
       const k=delta<0?prev-i:prev+i+1;
@@ -362,11 +377,7 @@ export class BenchAudio {
       case 13:
         if(e.kind==='wind'){h('ratchet',.06,0,ratio*1.44);return}
         h('whir',.038,0,1.51);
-        // Each cylinder pin excites one isolated original comb note.
-        if(k===1||k===3||k===5||k===8){
-          h('pluck',e.open?.081:.098,.005,({1:.697,3:1.079,5:.906,8:1.318})[k],'result');
-          if(!e.open)h('walnut',.069,.008,1.22,'drive');
-        }return;
+        return;
       case 15:h('ring',.044,0,ratio*1.16);return;
       case 16:
         if(k%3===1)h('zip',.063,0,ratio*1.23);break;

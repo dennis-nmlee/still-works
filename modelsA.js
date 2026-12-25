@@ -1,3 +1,4 @@
+import {inkPoint} from './hands.js'
 // Six workbench assemblies. All geometry is in local space, with Y up.
 // Drive the parts directly from the same travel and seat states as the repair.
 const {cos,sin,PI,max,min,abs,sqrt,atan2}=Math,TAU=PI*2,Q=PI/2
@@ -30,7 +31,7 @@ function fountain(R,s){
  const squeeze=test('probe')?p*.63:test('verify')?p*.76:test('fill')&&!s.latched?sin(PI*p)*.89:0
  const loaded=test('fill')?(s.latched?1:pro(p,.7,1)):a.fill?1:.04
  const travel=st.done&&!active?1:p
- const trace=t=>[-1.55+3.27*t,.1,1.11+.145*sin(t*40)+.145*cos(t*9)]
+ const trace=t=>[-1.55+3.27*t,.1,1.11+.96*(inkPoint(st.trace,t)-.5)]
  const tray=.56
  // Cream pad, brass page clips and laid ruling
  box(0,.045,1.05,4.35,.083,1.63,'paper',.025)

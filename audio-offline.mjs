@@ -78,3 +78,12 @@ const ratio=span(slow)/span(fast);
 assert.ok(ratio>1.93&&ratio<2.07);
 assert.ok(!render(1,'press',1,false,.25,{cancel:true}).events.some(e=>e.bus==='result'));
 console.log('PASS. Dry contacts peak',db(maxPeak),'dBFS. Needle duration ratio',ratio.toFixed(2));
+assert.equal(pins(fast).length,48)
+assert.equal(pins(render(5,'turn',1,false)).length,47)
+const plucks=r=>r.events.filter(x=>x.name==='pluck')
+const cleanNotes=plucks(render(13,'pluck',1,true,2))
+const oldNotes=plucks(render(13,'pluck',1,false,2))
+assert.equal(cleanNotes.length,6)
+assert.equal(oldNotes.length,6)
+assert(oldNotes[2].time>cleanNotes[2].time+.04)
+console.log('PASS. Needle ring has 47 or 48 ticks. All six pins pluck, with a delayed third contact before repair.')

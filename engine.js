@@ -1,4 +1,4 @@
-import {advance,proof} from "./output.js"
+import {advance,proof,misfit} from "./output.js"
 import {jobs} from './jobs.js'
 export const pad=(v,n=2)=>String(v).padStart(n,'0')
 export const clone=x=>JSON.parse(JSON.stringify(x))
@@ -54,32 +54,35 @@ export function run(s,k){
  advance(s,k,g,coupled(s))
 }
 export function result(s){
- if(!closed(s))return false
+ if(!closed(s)||!s.parts.fixed||!s.parts.aligned)return false
  switch(s.id){
- case 1:return s.strip.join(' ')==='0098 0099 0100 0101 0102'&&s.strip.join(" ")
- case 4:return s.wet&&'A continuous line'
- case 5:return s.ticks===96&&'96 stitches · no gaps'
+ case 1:return s.n===103&&s.strip.join(' ')==='0098 0099 0100 0101 0102'&&s.strip.join(" ")
+ case 4:return s.wet&&s.pressure===1&&s.ink>.65&&s.tube===0&&'A continuous line'
+ case 5:return s.ticks===96&&s.loop==='in column'&&!s.crossed&&'96 stitches · no gaps'
  default:return proof(s)
  }
 }
 export function hints(s,op=step(s)){
  let j=jobs[s.id]
- return [j.clue,j.relation,op?.options?'Choose “'+op.options[op.right]+'”. '+(op.success||op.note):op?.label+'. '+op?.note]
+ const first=op?.key==='aligned'&&s.id!==1?op.note:j.clue
+ const second=s.error&&s.id!==1?s.error:j.relation
+ const guide=op?.key==='style'?'Pick any option you like. '+op.note:op?.options?'Choose “'+op.options[op.right]+'”. '+(op.success||op.note):op?.label+'. '+op?.note
+ return [first,second,guide]
 }
 export function act(s,key,choice,custom){
  const op=operations(s).find(v=>v.key===key)
  if(!op)return false
- if(op.options&&!op.options[choice])return false
+ if(op.options&&(!Number.isInteger(choice)||!op.options[choice]))return false
  const j=jobs[s.id],trial=clone(s)
  trial.angle=null;trial.travel=0;trial.error='';trial.feedback=''
  if(op.options){
   trial.settings[key]=choice
-  if(key==='style')trial.choice=op.options[choice]==='Custom'?(custom||'BENCH').trim().slice(0,9).toUpperCase():op.options[choice]
+  if(key==='style')trial.choice=op.options[choice]==='Custom'?(String(custom||'').trim().slice(0,9).toUpperCase()||'BENCH'):op.options[choice]
   else if(!seated(trial,key)){
    trial.error=op.wrong[choice>op.right?choice-1:choice]||op.wrong[0]
    trial.misses++;trial.peek=true
    if(s.id===1)trial.value=key==='fixed'?'0000':'0098'
-   if(s.id===5&&key==='aligned')trial.crossed=true
+   misfit(trial,key)
    Object.assign(s,trial);return 'miss'
   }else{trial.crossed=false;trial.feedback=op.success}
  }
@@ -100,7 +103,7 @@ export function act(s,key,choice,custom){
 export function view(s,op=step(s),p=0,phase=s.phase){
  return {id:s.id,kind:op?.kind||'test',stage:op?.index||0,phase,p,open:!!s.tray.length,good:calibrated(s),clean:!!s.parts.clean,fixed:coupled(s),aligned:seated(s,'aligned'),fault:!!s.error,value:s.value,color:colors[s.choice]||null}
 }
-export function commit(s){return {id:s.id,proof:s.proof,choice:s.choice,strip:[...s.strip],value:s.value,trace:s.trace||[],photo:11}}
+export function commit(s){return {id:s.id,proof:s.proof,choice:s.choice,strip:[...s.strip],value:s.value,trace:clone(s.trace||[]),photo:11,...(s.degrees?{degrees:[...s.degrees]}:{}),...(s.faces?{faces:[...s.faces]}:{})}}
 export function pilot(id){
  const s=create(id)
  while(step(s)){let o=step(s);if(act(s,o.key,o.right)!==true)throw Error(id+' '+o.key)}

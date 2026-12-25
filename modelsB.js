@@ -1,3 +1,4 @@
+import {drumAngle,contactAt,pinLanes} from './hands.js'
 // Live mechanisms, jobs 08–13. All motion derives from operation travel.
 // The hinge, cam and tooth coordinates are in the same space as the case.
 export function modelsB(R,s) {
@@ -653,9 +654,7 @@ export function modelsB(R,s) {
   const winding=at('wind','rewind')?turn:0
   const playing=at('hear','test','bare','finish')
   const clear=action('fixed',s.fixed,1), adjusted=action('aligned',s.aligned)
-  const rub=(1-adjusted)*.014*sin(T*turn*4)
-  const delayed=.068*(1-clear)*sin(PI*clamp((turn-.321)*5.4))
-  const play=playing?turn-delayed-rub:at('track')?.098*p:at('probe')?.081*sin(p*PI):0
+  const play=playing?drumAngle(p,clear,adjusted):at('track')?.098*p:at('probe')?.081*sin(p*PI):0
   const barrelX=-.514, cy=1.852,cz=-.346,radius=.719
   const moved=open*.67, baseY=.489-moved*.498
   // Removable walnut cabinet and brass lip. The weighted movement settles
@@ -707,7 +706,7 @@ export function modelsB(R,s) {
      torus(x+.123*dir,Yc,cz,.229,.044,'steel',X)
      screw(x,Yc,.006,.072,Z)
    }
-   const notes=[1,8,4,12,6,16], N=18, width=.143
+   const notes=pinLanes, N=18, width=.143
    const xx=i=>barrelX+(i-(N-1)/2)*width
    axleX(barrelX,Yc,cz,radius,2.728,'brass',true)
    for(const side of pair)axleX(barrelX+side*1.312,Yc,cz,.736,.081,'gold')
@@ -715,7 +714,7 @@ export function modelsB(R,s) {
     for(let i=0;i<N;i++){
       let x=xx(i)-barrelX
       torus(x,0,0,radius,.005,'bronze',X)
-      let ix=notes.indexOf(i), initial=ix>=0?(.079+ix/6):.35+.092*(i%7)
+      let ix=notes.indexOf(i), initial=ix>=0?contactAt(ix):.35+.092*(i%7)
       if(ix>=0)aroundX(x,0,0,-T*initial,()=>{
        cyl(0,0,radius+.041,.026,.107,'chrome',Z)
        ball(0,0,radius+.097,.024,.024,.027,'steel')
@@ -729,7 +728,7 @@ export function modelsB(R,s) {
    // Steel comb bolted to one sounding bridge.
    box(barrelX,.637,1.018,2.823,.788,.408,'bronze',.077)
    for(let i=0;i<N;i++){
-    const hit=notes.indexOf(i),age=play-(.079+hit/6)
+    const hit=notes.indexOf(i),age=play-contactAt(hit)
     const touch=playing&&hit>=0&&age>-.022&&age<.083
     const bend=touch?(age<0?-.067*ease((age+.022)/.022):-.067*cos(age*362)*Math.exp(-age*37)):0
     aroundX(xx(i),1.011,1.006,.574+.0023*i+bend,()=>{

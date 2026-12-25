@@ -1,10 +1,32 @@
 // Outputs are calculated from the coupled parts and from the previous input.
 const add=(a,b,carry)=>{let sum=a+b;return carry?sum:Math.floor(a/1000)*1000+sum%1000}
+const arrivals=['14:06','14:18']
+// A wrong setting leaves a measurable trial. The tested mechanism and its
+// fitted neighbour stay on the bench, ready for a second local adjustment.
+export function misfit(s,key){
+ const position=key==='aligned'
+ switch(s.id){
+ case 2:if(position)s.length=21;else s.drift=3;break
+ case 3:if(position)s.focusError=4;else s.gap=18;break
+ case 4:if(!position)s.pressure=0;break
+ case 5:if(position)s.crossed=true;break
+ case 6:if(position)s.clearance=s.settings.aligned===0?4:0;break
+ case 7:s.pitch=0;break
+ case 8:if(position)s.legs=[5,2];break
+ case 9:if(position)s.value=String(add(999,10,true));break
+ case 11:if(position)s.wrap=[10,2,2];break
+ case 14:if(position)s.value='1:59';break
+ case 18:if(position)s.pointer=1;break
+ case 19:if(!position)s.stroke=0;break
+ case 20:if(!position)s.margin=0;break
+ }
+}
 export function advance(s,k,g,drive){
  const a=s.parts
  switch(s.id){
  case 18:
-  if(k==='wind'||k==='start'){s.remaining=(a.coin||a.load)?60:0;s.flag=false}
+  if(k==='wind'||k==='start'){s.remaining=(k==='wind'?a.coin:a.load)?60:0;s.flag=false}
+  if(k==='aligned')s.pointer=0
   if(k==='expire'||k==='finish'){s.flag=drive&&s.remaining===60;s.remaining=0;s.pointer=g?0:1}
   break
  case 19:
@@ -16,10 +38,16 @@ export function advance(s,k,g,drive){
   if(k==='transfer')s.tint=a.ink&&a.clean?1:0
   if(k==='proof2')s.margin=drive&&s.tint?3:0
   if(k==='aligned')s.slot=0
-  if(k==='ring1'||k==='ring2'){s.ring=g&&s.slot===s.strip.length;s.value=k==='ring1'?'14:06':'14:18'}
+  if(k==='ring1'||k==='ring2'){
+   const i=k==='ring1'?0:1
+   s.ring=g&&s.slot===i&&s.strip.length===i
+   s.value=arrivals[i]
+  }
   if(k==='arrival1'||k==='arrival2'){
-   if(s.ring&&s.margin&&g){s.strip.push(s.value);s.slot++;s.ring=false}
-  }break
+   if(s.ring&&s.margin===3&&s.tint===1&&g){s.strip.push(s.value);s.slot++;s.ring=false}
+  }
+  if(k==='finish')s.matched=arrivals.filter((time,i)=>s.strip[i]===time).length
+  break
  case 2:
   if(k==='follow')s.drift=drive?0:3
   if(k==='aligned')s.length=16
@@ -47,19 +75,32 @@ export function advance(s,k,g,drive){
   break
  case 8:
   if(k==='grip')s.grip=a.clutch&&a.straight&&drive
-  if(k==='form')s.legs=s.grip&&s.settings.aligned!=null?[5,5]:[5,2]
+  if(k==='aligned')s.legs=[]
+  if(k==='form')s.legs=s.grip&&s.settings.aligned===1?[5,5]:[5,2]
   if(k==='fasten')s.pages=g&&a.stack&&s.legs?.[1]===5?3:0
+  if(k==='finish')s.join=s.pages===3&&s.legs?.length===2&&s.legs.every(n=>n===5)
   break
  case 9:
   if(k==='sum')s.value='0009'
   if(['clear','reset'].includes(k))s.value='0000'
   if(k==='nines'||k==='load')s.value='0999'
-  if(k==='fault'||k==='verify'||k==='finish')s.value=String(add(k==='finish'?Number(s.value):999,1,drive)).padStart(4,'0')
+  if(k==='fault'||k==='verify'||k==='aligned'||k==='finish'){
+   const operand=k==='finish'?Number(s.value):999
+   if(k==='finish')s.addend=operand
+   s.value=String(add(operand,1,drive)).padStart(4,'0')
+  }
   break
  case 10:
   if(k==='crank')s.angleMark=drive?60:0
-  if(k==='sharpen')s.facets=g&&a.centre&&a.seat?6:1
-  if(k==='finish')s.leaf=s.facets===6
+  if(k==='sharpen'){
+   s.angleMark=g&&a.centre&&a.seat?360:0
+   s.facets=Math.max(1,s.angleMark/60)
+  }
+  if(k==='finish'){
+   // Earlier saves counted facets but only recorded the initial stalled angle.
+   if(s.facets===6&&!s.angleMark&&a.sharpen)s.angleMark=360
+   s.leaf=s.facets===6&&s.angleMark===360
+  }
   break
  case 11:
   if(k==='trace'||k==='verify')s.travelMm=drive?14:3
@@ -80,6 +121,8 @@ export function advance(s,k,g,drive){
    s.tension=0
   }break
  case 14:
+  if(k==='check')s.value='1:59'
+  if(k==='aligned')s.value='12:59'
   if(k==='preset'){s.minute=58;s.faces=['12:58'];s.value='12:58'}
   if(['minute','hour','finish'].includes(k)){
     if(drive)s.minute++
@@ -104,25 +147,27 @@ export function advance(s,k,g,drive){
   }break
  }
 }
+// Validate the output itself, including its dimensions and current mechanism.
+// A dry run may already show the right number before the functional test.
 export function proof(s){
  switch(s.id){
- case 18:return s.flag&&s.pointer===0&&'Flag raised at zero'
- case 19:return s.trimmed&&'Even cut across the swatch'
- case 20:return s.strip.join(' ')==='14:06 14:18'&&s.slot===2&&'14:06 · 14:18'
- case 2:return s.fits&&'16 mm · button through'
- case 3:return s.exposed&&'No light leak · focus matched'
- case 6:return s.spiral===8&&'Eight turns in one piece'
- case 7:return s.tape&&s.width+' mm · '+s.tape
- case 8:return s.pages===3&&'3 sheets · two even legs'
- case 9:return s.value==='1000'&&'999 + 1 = 1000'
- case 10:return s.leaf&&'Six even facets'
- case 11:return s.wrap?.every(n=>n===2)&&'Even across 14 mm'
- case 12:return s.degrees?.join()==='270,360,480'&&'270° · 360° · 480°'
- case 13:return s.ring&&'Six even plucks'
- case 14:return s.faces?.join()==='12:58,12:59,1:00,1:01'&&'12:58 to 1:01'
- case 15:return s.cord&&'One ring · cord slides freely'
+ case 2:return s.fits&&s.drift===0&&s.seam===16&&s.length===16&&'16 mm · button through'
+ case 3:return s.exposed&&s.gap===0&&s.focusError===0&&'No light leak · focus matched'
+ case 6:return s.spiral===8&&s.clearance===1&&s.eccentricity===0&&'Eight turns in one piece'
+ case 7:return s.tape&&s.tape===s.choice&&s.pitch===3&&s.width===s.pitch*s.tape.length&&s.width+' mm · '+s.tape
+ case 8:return s.join&&s.grip&&s.pages===3&&s.legs?.join()==='5,5'&&'3 sheets · two even legs'
+ case 9:return s.addend===999&&s.value==='1000'&&'999 + 1 = 1000'
+ case 10:return s.leaf&&s.facets===6&&s.angleMark===360&&'Six even facets'
+ case 11:return s.travelMm===14&&s.wrap?.length===7&&s.wrap.every(n=>n===2)&&'Even across 14 mm'
+ case 12:return s.pawls===2&&s.degrees?.join()==='270,360,480'&&'270° · 360° · 480°'
+ case 13:return s.ring&&s.beats?.join()==='1,1,1,1,1,1'&&s.tension===0&&'Six even plucks'
+ case 14:return s.minute===61&&s.value==='1:01'&&s.faces?.join()==='12:58,12:59,1:00,1:01'&&'12:58 to 1:01'
+ case 15:return s.hole&&s.cord&&s.cord===s.choice&&s.rings===0&&'One ring · cord slides freely'
  case 16:return s.removed&&s.height===0&&'Flush, out and flush again'
- case 17:return s.cup?.length===1&&!s.token&&'One token · one sweet'
+ case 17:return s.cup?.length===1&&s.cup[0]===s.choice&&s.token===0&&'One token · one sweet'
+ case 18:return s.flag&&s.pointer===0&&s.remaining===0&&'Flag raised at zero'
+ case 19:return s.trimmed&&s.stroke===2&&s.charge===0&&'Even cut across the swatch'
+ case 20:return s.matched===2&&s.tint===1&&s.margin===3&&!s.ring&&s.strip.join(' ')===arrivals.join(' ')&&s.slot===2&&arrivals.join(' · ')
  }
  return false
 }

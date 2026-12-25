@@ -4,6 +4,28 @@
 
 This release uses a ray-traced numbering stamp and nineteen interactive 3D assemblies. The case, moving parts and lighting stay together during play. Open the picture icon for the existing 240 photographic-style studies. Some details differ from the interactive models.
 
+## Working by hand · version 7
+
+| Check | Result in local Chromium or Node |
+|---|---|
+| Touch gestures on a 390 × 844 phone viewport | All jobs completed. 80 correct and 82 wrong placements tested across the two hand settings, including both middle selections. Each partial withdrawal left the mechanism unchanged. |
+| Grip and interruption | A held assisted stamp resumed with one impression. A partly drawn line survived a reload. The 138-movement pen test retained the last bend and the ending swipe opened Sunday without a stray result dialog. |
+| Completed work | A replay’s Result opens that trial. Original album entries stay in place. The flip clock shows the tested time sequence and the pen uses the path saved at the bench. |
+| Mechanical proof | 287 early states, 100 damaged or missing outputs, 41 wrong choices, a spent coin and an out-of-order chamber all blocked. The stapler now requires the final join check, the calculator requires the actual sum, and the pigeon clock requires two matched times. 328 prior-release interruptions and mistakes recovered. |
+| Stamp camera | 406 frames covering late plate decoding, holding, reversing, undo and listening passed. Normal-speed Chromium at 390 × 844 and 2× pixel density completed all 15 operations. In the last run the mean per operation was 39–60 animation frame callbacks per second, including 46 during inspection. These counts include repeated images. |
+| 3D CPU renderer | In one paired 390 × 432 offscreen run, median orbit draw time fell from 17.48 to 8.55 ms, movement from 20.88 to 10.97 ms and zoom from 17.62 to 10.94 ms. Each mode used 90 samples across the pen, knitter, calculator, music box, gumball machine and clock. This excludes browser presentation. A separate final run under load returned 12.91, 16.48 and 12.25 ms respectively. |
+| Offline | A fresh secure local browser cached all 84 media files. With networking turned off, it reloaded the last stamp state, opened a reference photograph, made the next impression and fetched every cached asset. The complete playable file set is about 22.9 MB. |
+
+Run these browser checks with Playwright and its Chromium installed. Use a new local server for each default port, or set the indicated environment variable to a different localhost address. The tests use isolated browser contexts.
+
+| Script | Server |
+|---|---|
+| `node hand-test.cjs` | `HAND_URL` or localhost port 8898 |
+| `node offline-test.cjs` | `OFFLINE_URL` or localhost port 8137 |
+| `node profile-stamp.cjs` | localhost port 8813 |
+| `node storycheck.cjs` | `STORY_URL` or localhost port 8124 |
+| `node profile-3d.mjs` | No server. Requires @napi-rs/canvas. |
+
 ## The spare key
 
 The [story fixture](story-test.html) runs in an isolated save. It covers five chapters, both Sunday scenes, 287 operations, the final stamp, 20 album entries, cabinet and credits. The [local Playwright test](storycheck.cjs) also exercises repairs without the story.
@@ -39,6 +61,8 @@ The model tests run with Node 24 using these commands.
 
 ```sh
 node test.mjs
+node proof-test.mjs
+node stamp-pan-test.mjs
 node motion-test.mjs
 node camera-test.mjs
 node audio-offline.mjs

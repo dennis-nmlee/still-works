@@ -22,8 +22,26 @@ function texture(gl,n){
  gl.bindTexture(gl.TEXTURE_2D,t)
  return t
 }
+// The lathe parameter grids alternate winding on their two triangle halves.
+// Orient them once on a unit-size part, including rolled edges whose vertices
+// coincide before the vertex shader opens the bevel. Then both rasterizers
+// can skip hidden faces without changing the silhouette or the normals.
+export function orient(verts,indices){
+ const p=new Float32Array(verts.length)
+ for(let i=0;i<verts.length;i+=6)for(let k=i;k<i+3;k++)p[k]=verts[k]+.12*verts[k+3]
+ for(let i=0;i<indices.length;i+=3){
+  const a=indices[i]*6,b=indices[i+1]*6,c=indices[i+2]*6
+  const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2]
+  const u=p[c]-p[a],v=p[c+1]-p[a+1],w=p[c+2]-p[a+2]
+  const d=(y*w-z*v)*(verts[a+3]+verts[b+3]+verts[c+3])+
+          (z*u-x*w)*(verts[a+4]+verts[b+4]+verts[c+4])+
+          (x*v-y*u)*(verts[a+5]+verts[b+5]+verts[c+5])
+  if(d<0){const t=indices[i+1];indices[i+1]=indices[i+2];indices[i+2]=t}
+ }
+}
 function buffered(gl,batch){
  const {verts,indices}=shape(batch.shape)
+ if(!batch.glass&&batch.shape!=='plate')orient(verts,indices)
  batch.indexCount=indices.length
  const vao=batch.vao=gl.createVertexArray()
  gl.bindVertexArray(vao)
@@ -178,11 +196,12 @@ export class WorkshopCamera{
   }
   // Direct inspection follows the finger with a short, non-oscillating
   // response. Cap the first sample after a long pause or dropped frame.
-  const dt=fresh?0:Math.max(0,Math.min(this.active?100:17,t-this.last))
+  const dt=fresh?0:Math.max(0,Math.min(this.active?64:17,t-this.last))
   const dy=(s.orbit||0)-this.yaw,dp=(s.tilt||0)-this.pitch
   const yaw=Math.atan2(sin(dy),cos(dy)),turning=Math.abs(yaw)+Math.abs(dp)>.0006
   if(turning){
-   const k=Math.min(1-Math.exp(-dt/65),dt*.004/Math.hypot(yaw,dp))
+   // Limit angular travel after a skipped display refresh, even on a fast flick.
+   const k=Math.min(1-Math.exp(-dt/76),dt*.0032/Math.hypot(yaw,dp))
    this.yaw+=yaw*k;this.pitch+=dp*k
   }else{this.yaw=s.orbit||0;this.pitch=s.tilt||0}
   this.last=t
@@ -258,6 +277,7 @@ export class Bench{
    g.drawElementsInstanced(g.TRIANGLES,b.indexCount,g.UNSIGNED_SHORT,0,b.n)
   }
   const a=this.shade,sh=this.shadowWidth
+  g.enable(g.CULL_FACE)
   if(changedScene(R,s,center,extent)){
    g.bindFramebuffer(g.FRAMEBUFFER,this.frame);g.viewport(0,0,sh,sh)
    g.clear(g.DEPTH_BUFFER_BIT);g.useProgram(a.p);g.uniformMatrix4fv(a.camera,false,light)
@@ -277,7 +297,9 @@ export class Bench{
   g.useProgram(p.p);g.uniformMatrix4fv(p.camera,false,camera);g.uniformMatrix4fv(p.light,false,light)
   g.uniform3fv(p.eye,eye);g.uniform3fv(p.centre,center);g.uniform1f(p.scale,extent);g.uniform2f(p.pixel,1.3/sh,1.3/sh)
   g.uniform1i(p.simple,Number(s.reduced||s.low||this.cam.active))
-  for(const b of batches)if(!b.glass)draw(b)
+  for(const b of batches)if(!b.glass&&b.shape!=='plate')draw(b)
+  g.disable(g.CULL_FACE)
+  for(const b of batches)if(b.shape==='plate')draw(b)
   g.enable(g.BLEND);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false)
   for(const b of batches)if(b.glass)draw(b)
   g.depthMask(true);g.disable(g.BLEND);g.bindVertexArray(null)

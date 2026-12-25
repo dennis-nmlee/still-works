@@ -12,6 +12,13 @@ Choose **Just the repairs** to go straight to the first job. Both routes share o
 
 Press the wooden handle. Watch the two nines roll over and listen for the missing third click. The magnifier moves in close. On jobs 2–20 tap the circular arrow and drag to turn or tilt the machine, then tap the arrow again to work. The picture icon opens twelve reference views per machine. The drawer icon opens the cabinet.
 
+## Working by hand
+
+- Slide on the machine toward the fitting you want to test. The matching button darkens. Pull back before lifting to withdraw, or lift when the label says **Release to fit**. For the apple peeler’s middle setting, slide down. Left-handed mode mirrors both the positions and the gesture. The same choices work with a tap.
+- Hold the machine during an assisted stroke to pause. Lift to resume. A crank, cleaning stroke or pen line can be picked up again after lifting your finger.
+- On the pen’s final sheet, move up and down as you draw across the page. The nib and album use the same path. Use **Result** after a replay to see that trial. The first sample stays in your book.
+- To keep the game offline, use the speaker button and **Save all 20 repairs offline**. It requests up to 23 MB of game content from this site and checks all 84 media files. Keep the tab open until it confirms completion. Then reopen the same game address in the same browser. Local progress stays in this browser profile. Clearing site data removes the save and the offline files.
+
 ## Play and sound
 
 - Swipe down on the stamp. A partial stroke returns without printing. Guide the handle up slowly to separate the wheel clicks. Turn off the close-up on return in Sound & comfort if you prefer the wide view. A short tap completes one stroke. Turn a crank in a circle or use a short line. Pause, lift and regrip. Drag a brush in either direction.
@@ -22,16 +29,17 @@ Press the wooden handle. Watch the two nines roll over and listen for the missin
 
 ## Run from source
 
-Use a current browser. From the directory containing index.html run `python3 -m http.server 8080` and open [localhost](http://localhost:8080/). There is no build step, remote library, account, key, advertising, analytics or paid dependency. HTTPS Pages installs a service worker for the game shell and keeps visited image sheets and requested music when storage permits. Allow an online visit for unvisited jobs. Browser eviction, disabled storage and private mode limit offline use.
+Use a current browser. From the directory containing index.html run `python3 -m http.server 8080` and open [localhost](http://localhost:8080/). There is no build step, remote library, account, key, advertising, analytics or paid dependency. HTTPS Pages installs a service worker for the game shell and keeps visited image sheets and requested music when storage permits. Without the optional download, allow an online visit for unvisited jobs. Browser eviction, disabled storage and private mode limit offline use.
 
 ## Edit and test
 
 - jobs.js contains the English repair cards, owner notes, diagnostic text, choice outcomes and hint sources. engine.js contains persistent state, operation dependencies and the numbering, ink and loop models. output.js contains the other functional tests. game.js binds events and handles the campaign. workshop.js, lathe.js, lighting.js and modelsA.js through modelsC.js implement the 3D workbench. software.js draws the same assembly without WebGL. stamp.js and frames.js select rendered regions. ui.js, mechanism.js and audio.js handle the interface, optional diagrams and sound.
 - [Browser playtest](RELEASE.md) · [Mechanism notebook](REFERENCES.md) · [Sound notes](SOUND.md) · [All twenty results](TESTS.md)
 - [Isolated job](https://dennis-nmlee.github.io/still-works/?job=5) accepts numbers 1 through 20. Append `&fresh` for an empty practice state. The ordinary campaign uses a separate local storage entry. Add &software to use the CPU renderer or &lite to cap GPU resolution.
-- Run `node camera-test.mjs`, `node test.mjs`, `node motion-test.mjs` and `node audio-offline.mjs` on a current Node version. Optional renderer tests use `node mech.cjs` with @napi-rs/canvas installed. [Accelerated UI checks](https://dennis-nmlee.github.io/still-works/?qa=run&fresh) exercise the game through its controls in a separate test save. [Audio](https://dennis-nmlee.github.io/still-works/audio.html), [cutaways](https://dennis-nmlee.github.io/still-works/mech.html) and [phone viewport lab](https://dennis-nmlee.github.io/still-works/phone.html) run in a browser.
+- Run `node proof-test.mjs`, `node stamp-pan-test.mjs`, `node camera-test.mjs`, `node test.mjs`, `node motion-test.mjs` and `node audio-offline.mjs` on a current Node version. Optional renderer tests use `node mech.cjs` with @napi-rs/canvas installed. [Accelerated UI checks](https://dennis-nmlee.github.io/still-works/?qa=run&fresh) exercise the game through its controls in a separate test save. [Audio](https://dennis-nmlee.github.io/still-works/audio.html), [cutaways](https://dennis-nmlee.github.io/still-works/mech.html) and [phone viewport lab](https://dennis-nmlee.github.io/still-works/phone.html) run in a browser.
 - `?record&fresh` exposes a local gameplay recorder for supported browsers. It recomposes live game canvases and text and captures only the game audio bus. No microphone or upload is used.
 
+- hands.js maps fitting travel, ink and music box pin contact. album.js presents the completed samples. offline.js and sw.js cache game resources.
 - story.js and story.css contain the chapters, conditional prose, cover and credits. travel.js coordinates page and bench pans. score.js mixes music with touch sounds. Run the isolated [story check](story-test.html) or use `STORY_URL=http://127.0.0.1:8080/ node storycheck.cjs` with Playwright and its Chromium browser installed.
 
 ## Rendering and sources
@@ -42,7 +50,7 @@ The stamp has 718 pre-rendered full images and matching regions. Its 27 plunger 
 
 ## Art, sound and scope
 
-The title illustration, six story pictures, original stamp cover and 20 atlases of 12 photographic-style views each, plus paper, walnut and two still lifes, are original AI-generated images made for this project using OpenAI image generation. The photographic views are illustrative. They can differ in lettering, part details and perspective. The primary view uses the animated model. Diagrams remain available in the hints. The optional cutaways are original layered Canvas drawings. Mechanical audio is generated from motion with original Web Audio synthesis, including individual music-box pitches. The two original scores were generated with OpenAI Sound for this game. See [sound sources](SOUND.md). No material was sampled from research footage.
+The twelve album studies in keepsakes.webp, title illustration, six story pictures, original stamp cover and 20 atlases of 12 photographic-style views each, plus paper, walnut and two still lifes, are original AI-generated images made for this project using OpenAI image generation. The photographic views are illustrative. They can differ in lettering, part details and perspective. The primary view uses the animated model. Diagrams remain available in the hints. The optional cutaways are original layered Canvas drawings. Mechanical audio is generated from motion with original Web Audio synthesis, including individual music-box pitches. The two original scores were generated with OpenAI Sound for this game. See [sound sources](SOUND.md). No material was sampled from research footage.
 
 The Lora and Caveat typefaces are bundled as Latin subsets under their respective SIL Open Font Licenses in Lora-OFL.txt and OFL.txt. The code and artwork are supplied for this game. No separate open-source licence is granted for them.
 
