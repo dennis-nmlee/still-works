@@ -1,4 +1,4 @@
-import {layout,sweeping,strokes} from './strokes.js?v=12'
+import {layout,sweeping,strokes} from './strokes.js?v=13'
 const clamp=x=>Math.max(0,Math.min(1,x))
 export const lap=(o,p)=>sweeping(o)?Math.min(strokes-1,Math.floor((p+1e-7)*strokes)):0
 export function makeGuide(element){

@@ -1,0 +1,2920 @@
+{
+  "edition": 13,
+  "source": "Original generated stereo effects for Still Works, made with OpenAI Sound. Condenser microphone placement, shape and tool size are creative instructions. No physical recording or museum measurement is implied.",
+  "editing": "Captions and sections below reproduce the selected source prompts. Times refer to generation requests. Source audio was auditioned, cut and recombined with the motion model. Contacts that the generator missed or repeated were rebuilt using other fragments from the same machine. The engine triggers sounds by travel and repair state. Timing in play depends on the gesture.",
+  "jobs": [
+    {
+      "id": 1,
+      "name": "Numbering stamp",
+      "tool": "6 mm flat sable brush, 13 mm free tips",
+      "pack": "detail1.mp3",
+      "order": [
+        "failure",
+        "again",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "verify",
+        "aligned",
+        "close",
+        "preset",
+        "print0",
+        "print1",
+        "print2",
+        "print3",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "failure",
+        "again",
+        "open",
+        "probe",
+        "verify",
+        "aligned",
+        "close",
+        "preset",
+        "print0",
+        "print1",
+        "print2",
+        "print3",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR texture study. 6 mm flat sable brush, 13 mm free tips. A soft velvet shhh with a line of tiny feathery ticks at each ridge, vanishing gently at the edge. Distinct, lush, full and clear from beginning to end. Three continuous very slow close brushing sounds. Fine textured friction is the entire foreground. Numbering stamp. Silky tapered hairs fan across the raised steel numerals of four adjacent cylindrical type wheels, dip between the square shoulders and flick tiny flakes of dry ink out of the incised grooves. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  No other sounds. No music or voice, no tool strikes."
+          }
+        },
+        "drive": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Cushioned weighty thump onto thick paper, delicate ticks on return. Four slow distinct presses. Creak, slide, soft impact, spring release. Numbering stamp. An oval wooden grip drives a round steel plunger. The ink pad swings clear, metal type compresses cotton paper and the carry teeth click on release.  Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 28,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Numbering stamp on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. A hooked spring-steel carry catch settles into the deep notch in a steel type wheel. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. The short steel hundreds finger slips past a tooth without lifting the next wheel."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. The steel tens catch enters a deep notch and rolls the wheel from nine to zero."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. The units pawl tip falls across a single steel ratchet tooth under light spring pressure."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. After 0099 the spring return rolls two steel wheels past nine, missing the third catch before 0000 hits paper."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. The wooden grip drives the steel head onto cream paper at 0001 before the units ratchet advances on return."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. The steel base tilts back, taking up play at the hinge and exposing the stepped carry pawl."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. The wooden grip rocks a stepped steel pawl over two deep notches while its third finger skims the rim."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. The steel pawl drops deeper across two nines and turns the adjacent wheel on return, clear of paper."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. The small metal repeat selector turns to a detent for one or two impressions per advance."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. The flat steel guide folds down over the seated pawl with a short, damped stop."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. Four knurled steel digit wheels index back to 0098 against their retaining pawls."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. The rounded wooden grip pushes steel type onto paper at 0098, then the units ratchet steps on release."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. Steel type compresses paper at 0099, then three linked wheels step together as the return spring lifts."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. The inked steel head prints 0100 and peels off the paper before a single units tooth catches."
+            },
+            {
+              "start": 25,
+              "end": 26.5,
+              "description": "ASMR. The sliding steel shaft compresses its spring, stamps 0101 into paper and lifts to index one tooth."
+            },
+            {
+              "start": 26.5,
+              "end": 28,
+              "description": "ASMR. The wooden handle drives the last 0102 impression, then the steel head springs cleanly back against the ink pad."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Buttonholer",
+      "tool": "8 mm oval goat-hair mop, 16 mm pile",
+      "pack": "detail2.mp3",
+      "order": [
+        "sample",
+        "trace",
+        "button",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "follow",
+        "aligned",
+        "close",
+        "cloth",
+        "sew",
+        "slit",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "sample",
+        "trace",
+        "button",
+        "open",
+        "probe",
+        "follow",
+        "aligned",
+        "close",
+        "cloth",
+        "sew",
+        "slit",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 12,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Buttonholer maintenance. 8 mm oval goat-hair mop, 16 mm pile. The downy oval tuft curves into a narrow U-shaped track around a flat stamped steel buttonhole template, lifting fine cotton lint from under a curved steel lip. A very fine fluffy whisk, little soft lint snags then an airy silky release along the curve. Solo tactile ASMR. Three very slow continuous strokes lasting about four seconds each. First forward, another back, final gently fading away. No scraping handle or operating mechanism. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "drive": {
+          "seconds": 11,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Buttonholer in operation. A toothed steel guide follows the rounded template as a fine cylindrical steel needle enters woven cotton. Close rhythmic sewing motion, a steady series of delicate fabric punctures and the quiet little tick of the fork against a cam as the rounded end turns. Balance the cotton and the metal. No electric motor. Two unhurried takes of the same full cycle, close ASMR stereo perspective. Individual touches with space between the tiny sounds. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 26.5,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Buttonholer on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. A flat oval steel template slips beneath a bent leaf spring. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. The forked steel drive follows each needle lift and pushes the linkage an equal distance."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. The small brass pinion rolls freely through its teeth with the cloth load removed."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. The rounded end of the toothed steel template lifts and the pinion loses contact."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. A steel needle pierces cotton while the travelling clamp drifts as the brass pinion loses its toothed path at the bend."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. A fine brass point follows the raised thread beside the chalk oval on woven cotton."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. A four-hole resin button lands flat against chalked cotton with a muffled tap."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. The curved enamelled steel cover lifts clear of its mounting ledge above the slotted template."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. The handwheel lifts the steel needle clear before the small brass pinion stumbles at the raised bend."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. A brass pinion meshes around the oblong steel track, driving the clamp between needle strokes."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. A long or short oblong steel template slides against its stops beneath the retaining spring."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. The enamelled steel shell settles over the seated guide with a hollow, restrained knock."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. Woven cotton slides under the rectangular steel clamp and draws taut against the chalk mark."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. The steel needle makes 32 fine cotton punctures, alternating with short brass pinion steps around both curves."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. A guarded steel edge with a wooden grip parts cotton fibres between parallel rows of stitching."
+            },
+            {
+              "start": 25,
+              "end": 26.5,
+              "description": "ASMR. The rounded resin button turns edgewise through the slit, stretching the thread before the cloth relaxes."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Twin-lens camera",
+      "tool": "3 mm round squirrel-hair brush, 9 mm taper",
+      "pack": "detail3.mp3",
+      "order": [
+        "light",
+        "slow",
+        "trace",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "verify",
+        "close",
+        "hood",
+        "target",
+        "aligned",
+        "focus",
+        "style",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "light",
+        "slow",
+        "trace",
+        "open",
+        "probe",
+        "verify",
+        "close",
+        "hood",
+        "target",
+        "aligned",
+        "focus",
+        "style",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 12,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Twin-lens camera maintenance. 3 mm round squirrel-hair brush, 9 mm taper. Whisper-fine dark hairs just graze the round brass pin of the shutter return lever, circumnavigating the steel pivot over a flat black plate. A few dry specks loosen at its base. The thin shutter leaves stay still. Minute soft granular skritches, a restrained satin swish and a feathery lift. Solo tactile ASMR. Three very slow continuous strokes lasting about four seconds each. First forward, another back, final gently fading away. No scraping handle or operating mechanism. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "drive": {
+          "seconds": 11,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Twin-lens camera in operation. The coiled return spring draws a fan of overlapping thin metal shutter leaves shut. A black leatherette hood folds up on little sprung hinges, the knurled brass focus knob turns with tiny fine bearings and the iris snaps over with a short feathery ticking rustle. A restrained silky double tick, no mirror slap or modern digital beeps. Two unhurried takes of the same full cycle, close ASMR stereo perspective. Individual touches with space between the tiny sounds. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 28,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Twin-lens camera on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. A round brass eccentric pin nests in the narrow U-shaped return fork. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. The thin iris blades slide over one another to narrow the aperture, then open again."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. The brass closing fork stops short of the small pin, leaving one steel blade ajar."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. The steel release lever trips its spring catch promptly before the delayed leaf returns."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. The steel release trips a spring-driven ring and one thin shutter leaf drags after the first snap."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. Five overlapping steel leaves pivot slowly, the last tracing a late scrape beside a crescent of light."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. The last curved steel leaf carries its small brass pin just past the return fork."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. The circular metal trim lifts away from the lower lens barrel with a fine rim rub."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. The forked brass arm slides back a fraction short of the eccentric pin as the leaves close."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. A spring pulls five steel shutter leaves closed together against the backlight with a short dry snap."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. The circular steel trim seats flush against the taking lens barrel without touching the finder."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. Four nested metal finder panels fold upright on narrow hinges and meet their stops in sequence."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. The ribbed focus knob turns the paired lens carrier along its guides toward the ruler."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. One edge of the rectangular ground glass lowers onto the steel finder ledge with a padded tick."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. A small turn of the milled metal knob shifts both lenses together until the ruler resolves."
+            },
+            {
+              "start": 25,
+              "end": 26.5,
+              "description": "ASMR. The leatherette camera body shifts gently in the grip to frame the still life, shutter at rest."
+            },
+            {
+              "start": 26.5,
+              "end": 28,
+              "description": "ASMR. A short steel release stroke frees the shutter ring, five thin leaves opening and closing in one clean double snap."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Pneumatic pen",
+      "tool": "20 × 25 mm lint-free cotton batiste, folded to a 3 mm edge",
+      "pack": "detail4.mp3",
+      "order": [
+        "dry",
+        "extend",
+        "open",
+        "probe",
+        "clean",
+        "fixed",
+        "verify",
+        "aligned",
+        "close",
+        "draw",
+        "style",
+        "dip",
+        "fill",
+        "retract",
+        "rough",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "dry",
+        "extend",
+        "open",
+        "probe",
+        "verify",
+        "aligned",
+        "close",
+        "draw",
+        "style",
+        "dip",
+        "fill",
+        "retract",
+        "rough",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR texture study. 20 × 25 mm lint-free cotton batiste, folded to a 3 mm edge. Finely woven cloth against smooth hard plastic, a softly textured wet glide and minute tack at the lip, without squealing. Distinct, lush, full and clear from beginning to end. Three continuous very slow close brushing sounds. Fine textured friction is the entire foreground. Pneumatic pen. A faintly damp cotton fold slides round the recessed circular seal groove in the cylindrical hard plastic fountain pen barrel and gently draws out one stray cotton fibre. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  No other sounds. No music or voice, no tool strikes."
+          }
+        },
+        "drive": {
+          "seconds": 11,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Pneumatic pen in operation. A cylindrical metal plunger slides through the rubber seal. Trapped air compresses a soft rubber ink sac, then vents near the end of travel. Slide the narrow polished steel filling tube in a seal, then a slow piston push. A short gentle escaping puff into air followed by faint bubbling and one delicate watery ink drop. Intimate and quiet, no gushing. Two unhurried takes of the same full cycle, close ASMR stereo perspective. Individual touches with space between the tiny sounds. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 29.5,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Pneumatic pen on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. A soft round rubber O-ring rolls off the lip into an annular groove. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. Air leaks continuously past the displaced rubber ring around the sliding steel plunger."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. The thin rubber ink sac squeezes flat and springs back under the test pad."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. A single ink drop travels freely through the narrow steel filling tube."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. A split gold nib skims cream paper, changing from a wet glide to dry fibre drag as the line fades."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. The resin end cap turns until a hair-thin steel tube slides out under the nib and stops with a catch."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. The cylindrical resin barrel slips off the slotted steel sac shield and rests on its support."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. A small pad flattens the thin rubber sac against its shield and releases it to rebound."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. The smooth steel plunger pushes through the rubber seal against trapped air with the vent blocked."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. The slotted steel tube rotates toward or away from the narrow ink channel in the dark feed."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. The cylindrical resin barrel slides snugly over the slotted metal sac shield."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. A smooth steel plunger slides outward through the rubber ring above the glass ink bottle."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. The square amber glass ink bottle turns gently on its flat base as the ink colour changes."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. The fine steel tube breaks the ink meniscus with the gold nib still clear of the bottle."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. The plunger compresses the rubber sac, air vents briefly at full stroke and ink draws up the tube as the sac expands."
+            },
+            {
+              "start": 25,
+              "end": 26.5,
+              "description": "ASMR. The resin end cap turns home, pulling the wet steel tube back beneath the gold nib."
+            },
+            {
+              "start": 26.5,
+              "end": 28,
+              "description": "ASMR. A wet gold nib crosses the closely spaced ridges of laid paper in a fine textured rasp."
+            },
+            {
+              "start": 28,
+              "end": 29.5,
+              "description": "ASMR. The wetted slit of the gold nib glides steadily over smooth paper from margin to margin."
+            }
+          ]
+        },
+        "fibre": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Only writing on paper. 0.5 mm rounded gold nib of a pneumatic fountain pen glides slowly over toothy cream laid paper for five seconds. Smooth wet ink strokes on flat hot-pressed paper follow. Detailed dry little scratches soften as ink flows. No pen cap, no mechanism. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  Pneumatic pen. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Circular sock knitter",
+      "tool": "4 mm filbert goat-hair brush, 10 mm pile",
+      "pack": "detail5.mp3",
+      "order": [
+        "fault",
+        "mark",
+        "probe",
+        "weight",
+        "open",
+        "clean",
+        "fixed",
+        "verify",
+        "ladder",
+        "aligned",
+        "close",
+        "style",
+        "feed",
+        "row",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "fault",
+        "mark",
+        "probe",
+        "weight",
+        "open",
+        "verify",
+        "ladder",
+        "aligned",
+        "close",
+        "style",
+        "feed",
+        "row",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR texture study. 4 mm filbert goat-hair brush, 10 mm pile. Fuzzy close wool friction with a fine little catch as each wisp comes free and the hair springs back. Distinct, lush, full and clear from beginning to end. Three continuous very slow close brushing sounds. Fine textured friction is the entire foreground. Circular sock knitter. Silky rounded bristle tips sweep a wisp of wool yarn from below the tiny hinged steel tongue on a single hooked latch needle in the circular steel bed. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  No other sounds. No music or voice, no tool strikes."
+          }
+        },
+        "drive": {
+          "seconds": 11,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Circular sock knitter in operation. Steel needles follow the cam around the circular bed. Wool slips over hinged latches, forming new loops. A hand turns the crank continuously, even tiny dry clicks of a single file of latch needles, silky whisper of white wool under tension, very close and detailed. No motor. Two unhurried takes of the same full cycle, close ASMR stereo perspective. Individual touches with space between the tiny sounds. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 28,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Circular sock knitter on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. A narrow hinged steel tongue opens under the curved hook of a latch needle. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. A light pull draws wool freely through the round brass eye."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. A steel needle rises while its hinged tongue stays closed, missing the arriving wool strand."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. The flat steel needle heel follows the inclined cam smoothly to the top."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. The crank drives a ring of steel latch needles through wool, leaving one quiet gap as a loop drops."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. A short marker thread slides down between two columns of soft knitted wool."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. The rotating guide pays out wool over 48 steel hooks, missing the latch at the forty-second interval."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. A metal weight settles into the knitted tube and tensions the wool loops around the rim."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. A slim steel needle lifts from its vertical slot while a hook holds the loose wool loop."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. The tiny steel tongue taps the tip of its hook, then pivots freely back on its pin."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. A smooth steel hook draws the loose wool bar through the last intact stitch."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. The recovered wool loop slips over the marked steel hook or crosses onto the neighbouring needle."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. The flat steel shank slides down the cylinder slot until its heel meets the sloping cam."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. A soft strand draws off the selected wool spool in a short loose rustle."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. Wool pulls taut through the round brass guide eye and settles across the open steel hooks."
+            },
+            {
+              "start": 25,
+              "end": 26.5,
+              "description": "ASMR. Forty-eight steel needles climb the cam in turn as old wool loops slide over closing latches."
+            },
+            {
+              "start": 26.5,
+              "end": 28,
+              "description": "ASMR. The guide circles the iron cylinder, all steel tongues ticking evenly as the wool band draws down."
+            }
+          ]
+        },
+        "fibre": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Only the yarn slipping gently under the round steel hook of the sock knitting machine latch needle. Dry soft wool yarn fibres under tension with a gentle rhythmic release as individual loops spill over the tip of a polished steel needle. Whisper soft fabric rubbing against brushed metal in a quiet room. No clicking. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  Circular sock knitter. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Apple peeler",
+      "tool": "28 × 32 mm damp cotton flannel, 7 mm folded corner",
+      "pack": "detail6.mp3",
+      "order": [
+        "turn",
+        "lift",
+        "wood",
+        "rock",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "close",
+        "centre",
+        "aligned",
+        "style",
+        "feed",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "turn",
+        "lift",
+        "wood",
+        "rock",
+        "open",
+        "probe",
+        "close",
+        "centre",
+        "aligned",
+        "style",
+        "feed",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR texture study. 28 × 32 mm damp cotton flannel, 7 mm folded corner. Gentle low fluffy drag, delicate tack and a clean wet whisper as the residue lifts. No squeak or splash. Distinct, lush, full and clear from beginning to end. Three continuous very slow close brushing sounds. Fine textured friction is the entire foreground. Apple peeler. The softly napped wet corner rubs the cylindrical steel hinge pin and the curved cast-iron shoulder of the spring-loaded peeling arm. Traces of sticky, dried apple juice loosen on the return. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  No other sounds. No music or voice, no tool strikes."
+          }
+        },
+        "drive": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. A long continuous peeling stroke. Juicy wet delicate tearing sound, tiny brittle crackling skin as it separates from the moist flesh of the apple. No chopping, no separate gear noise. Apple peeler. A fork turns the round apple against a curved steel peeling knife. Skin slips off in a long thin spiral.  Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 26.5,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Apple peeler on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. The short curved tail of a steel spring seats around the pivot peg on a cast-iron arm. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. The steel fork turns the centred wooden oval smoothly in its bearing."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. The threaded steel shaft carries the captive slider forward at an even rate."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. The spring arm sticks at its round pivot and the bronze shoe lifts off the wooden shoulder."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. A walnut crank turns meshed bronze and brass gears, the paring edge falling silent where it misses the apple shoulder."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. The metal guard closes before the apple pulls free from the steel fork with a moist release."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. A smooth wooden oval seats on the pointed steel fork at its centre mark."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. The bronze shoe rolls over turning wood, losing contact at the narrowing shoulder while both gears continue."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. The round steel pivot cap lifts off the spring boss above the guarded edge."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. The long brass-finished steel spring tail flexes past a worn notch without pulling the shoe inward."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. The steel cap slides home over the coil as the follower shoe comes to rest against the wooden oval."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. Steel fork tines enter fresh apple flesh along the stem axis in a soft crisp press."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. The metal depth adjuster turns between shallow stops, shifting the steel paring shoe toward the apple skin."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. A fresh smooth-skinned apple turns briefly in the grip above the fork."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. The carriage nut settles onto the helical steel lead screw under the loaded arm."
+            },
+            {
+              "start": 25,
+              "end": 26.5,
+              "description": "ASMR. A bronze gear drives the brass pinion as the steel edge shears a moist continuous peel ribbon that coils onto wood."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Label maker",
+      "tool": "22 × 24 mm cotton jersey cloth, folded to 5 mm",
+      "pack": "detail7.mp3",
+      "order": [
+        "wheel",
+        "first",
+        "space",
+        "open",
+        "clean",
+        "testfeed",
+        "fixed",
+        "thread",
+        "aligned",
+        "close",
+        "check",
+        "trim",
+        "style",
+        "emboss",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "wheel",
+        "first",
+        "space",
+        "open",
+        "testfeed",
+        "thread",
+        "aligned",
+        "close",
+        "check",
+        "trim",
+        "style",
+        "emboss",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR texture study. 22 × 24 mm cotton jersey cloth, folded to 5 mm. An intimate fine-knit rustle interrupted by tiny soft tacky releases on the rubber, no squeals. Distinct, lush, full and clear from beginning to end. Three continuous very slow close brushing sounds. Fine textured friction is the entire foreground. Label maker. A folded loop-knit cotton edge bears lightly on the curved face of a small black rubber tape-feed roller rotating in a moulded plastic guide. It lifts a thin stripe of tape wax. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  No other sounds. No music or voice, no tool strikes."
+          }
+        },
+        "drive": {
+          "seconds": 11,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Label maker in operation. A plastic lever compresses a pair of raised and recessed letter dies onto a flat strip of stiff vinyl. The rubber roller advances it. A plastic alphabet dial turns with six finely spaced spring detents. The deep textured lever slowly squeezes, flexes and seats the type. A thick vinyl letter pops up. Tiny tick as tape advances, knife snips plastic. Two unhurried takes of the same full cycle, close ASMR stereo perspective. Individual touches with space between the tiny sounds. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 28,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Label maker on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. A narrow metal feed pawl drops behind the next flat ratchet tooth. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. The plastic die wheel drops into a separate spring detent for each letter."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. The thin steel pawl skims the slope of a brass tooth on release without turning the rubber roller."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. The narrow steel cutter retracts into its slot clear of the vinyl strip."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. A ridged plastic alphabet wheel turns through separate spring detents to the letter K."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. Two deep plastic trigger squeezes press raised letters into nearly the same spot on vinyl tape."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. The moulded handle clicks partway in, then its steel pawl slips over a brass tooth on release without embossing."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. The moulded cartridge lid lifts off its steel backing above the rubber feed roller."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. The narrow steel feed arm rocks over a brass ratchet tooth without driving the black rubber roller."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. A thin vinyl strip uncoils from the downward-facing cartridge and slips into the entry slot."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. The rubber roller draws vinyl between two guide lips, the right edge lying flat or rubbing high."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. The moulded tape cover presses flush against its backing and catches with a dull snap."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. Two firm trigger strokes emboss two vinyl letters, each return rolling the strip forward one space."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. The separate steel cutter slides cleanly through the narrow vinyl test strip."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. The ridged plastic character wheel indexes toward the first letter of the selected drawer name."
+            },
+            {
+              "start": 25,
+              "end": 26.5,
+              "description": "ASMR. The plastic wheel turns between firm trigger squeezes, each steel pawl return advancing the vinyl one pitch."
+            },
+            {
+              "start": 26.5,
+              "end": 28,
+              "description": "ASMR. The steel cutter snips the last vinyl edge and the adhesive strip smooths down against the wooden drawer."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 8,
+      "name": "Wire stapler",
+      "tool": "5 mm flat soft white boar-bristle brush, 12 mm tips",
+      "pack": "detail8.mp3",
+      "order": [
+        "press",
+        "open",
+        "spool",
+        "clean",
+        "straight",
+        "clutch",
+        "fixed",
+        "grip",
+        "aligned",
+        "form",
+        "close",
+        "stack",
+        "fasten",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "press",
+        "open",
+        "spool",
+        "straight",
+        "clutch",
+        "grip",
+        "aligned",
+        "form",
+        "close",
+        "stack",
+        "fasten",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 12,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Wire stapler maintenance. 5 mm flat soft white boar-bristle brush, 12 mm tips. The fine split ends sweep paper dust across a nickel-plated steel guide, skim two small circular wire bores and follow the short straight channel between them. A silky paper-dry sweep with two soft clusters of delicate bristle plucks across the little rims. Solo tactile ASMR. Three very slow continuous strokes lasting about four seconds each. First forward, another back, final gently fading away. No scraping handle or operating mechanism. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "drive": {
+          "seconds": 11,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Wire stapler in operation. The feed advances wire into the block. A steel shear parts it, the former bends it into a U and a curved anvil folds both legs beneath paper. A tiny wire reel rolls with light friction. A measured length of wire advances with a textured zip through a small hole. Dry soft shear then a precise two-sided crimp, followed by the crinkle of three attached paper sheets. Two unhurried takes of the same full cycle, close ASMR stereo perspective. Individual touches with space between the tiny sounds. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 26.5,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Wire stapler on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. Round steel wire slides through two small guide holes from a circular spool. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. A light pull turns the steel spool against its spring brake and unwinds a short wire arc."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. The steel wire tip slides past the first guide and misses the brass feed grip."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. The square steel forming block completes an empty stroke without a wire cut."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. The steel plunger drives a short wire staple through paper, its loose legs falling away on release."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. A cast metal feed cover swings sideways on its rear hinge, exposing the steel spool."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. A small steel reel turns under a leaf brake, the wire end stopping short of the front eye."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. A kink in thin steel wire straightens as it draws across the smooth metal block."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. A short steel lever pivots up and parts the brass clutch jaws."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. The brass grip closes against steel wire and arrests a light backward pull."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. The wire slides along the steel former to the near or far copper witness mark."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. A steel slide shears the wire and folds it around the forming block, its rising grip drawing a fresh length from the reel."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. The hinged cast cover closes over the tensioned wire with a low cushioned stop."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. Three sheets of paper tap edge to edge and slide onto the polished steel anvil."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. Steel staple legs pierce three paper layers and curl against the anvil before the returning grip turns the spool."
+            },
+            {
+              "start": 25,
+              "end": 26.5,
+              "description": "ASMR. Three paper sheets turn over and a fingertip skims the two flat wire ends."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 9,
+      "name": "Pinwheel calculator",
+      "tool": "4 mm chisel-cut pony-hair brush, 11 mm long",
+      "pack": "detail9.mp3",
+      "order": [
+        "small",
+        "sum",
+        "reset",
+        "nines",
+        "fault",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "verify",
+        "aligned",
+        "close",
+        "clear",
+        "load",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "small",
+        "sum",
+        "reset",
+        "nines",
+        "fault",
+        "open",
+        "probe",
+        "verify",
+        "aligned",
+        "close",
+        "clear",
+        "load",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 12,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Pinwheel calculator maintenance. 4 mm chisel-cut pony-hair brush, 11 mm long. The thin flexible edge runs under the shoulder of the third steel carry lever and up both sides of a straight narrow slot in the metal register. Dry oil flecks roll free. An intimate dusty rasp of soft hairs parting, then tiny grains brushing down the slot like fine sand. Solo tactile ASMR. Three very slow continuous strokes lasting about four seconds each. First forward, another back, final gently fading away. No scraping handle or operating mechanism. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "drive": {
+          "seconds": 11,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Pinwheel calculator in operation. A hand crank turns nested pinwheels. Three linked steel levers carry across the decimal wheels in succession. A key slides down a short square shaft and stops against felt, then a hand crank rolls smoothly through closely packed metal gears. A quick delicate ripple of individual very small ticks rolls across three columns. Register brushes home. Two unhurried takes of the same full cycle, close ASMR stereo perspective. Individual touches with space between the tiny sounds. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 28,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Pinwheel calculator on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. A flat carry lever drops over the rounded pin of a steel register wheel. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. The third steel carry lever drags in its slot and misses the staggered rotor pin."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. The separate faceted numeral wheels roll freely by hand on their steel shaft."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. A brass reset arm sweeps each drum back to its individual zero stop."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. A round key sinks as the brass crank transfers seven, then the entry clears before the second key press."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. The brass crank turns the pinwheel forward, stepping the units drum twice without a carry."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. The brass clearing lever sweeps the row of faceted number drums back against their zero stops."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. Three presses of the nine key load brass pinwheels for a forward transfer before the entry clears for one."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. Three drums roll past nine, the last steel carry lever lifting too late to step the thousands drum."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. The metal register plate slides off two locating studs and comes to rest face up beside the chassis."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. A neighbouring steel lever rocks against a small lifting pin on the brass rotor."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. A staggered steel pin lifts the carry lever, stepping the adjacent drum before the cam resets it."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. The setting rotor carriage slides along a steel axle to the tens or units mark under the fixed register."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. The register plate lowers over both metal locating studs with a short hollow seat."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. A single brass lever sweep rolls all the numeral drums to their zero stops."
+            },
+            {
+              "start": 25,
+              "end": 26.5,
+              "description": "ASMR. A brass crank transfers three keyed nines before the entry clears for a single units press."
+            },
+            {
+              "start": 26.5,
+              "end": 28,
+              "description": "ASMR. The brass crank rolls three nines to zero, a ripple of steel levers stepping the thousands drum once."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 10,
+      "name": "Pencil sharpener",
+      "tool": "7 mm rounded horsehair brush, 14 mm tips",
+      "pack": "detail10.mp3",
+      "order": [
+        "point",
+        "mark",
+        "crank",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "centre",
+        "aligned",
+        "close",
+        "seat",
+        "sharpen",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "point",
+        "mark",
+        "crank",
+        "open",
+        "probe",
+        "centre",
+        "aligned",
+        "close",
+        "seat",
+        "sharpen",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 12,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Pencil sharpener maintenance. 7 mm rounded horsehair brush, 14 mm tips. Soft brown hair passes over the castellated steel sleeve of a self-turning pencil holder. Tiny curled cedar chips trapped between the raised fingers brush out onto the thin metal shavings tray. A fine wooded whisper with airy cedar crackles and small warm dry pick-ups as hairs cross the projections. Solo tactile ASMR. Three very slow continuous strokes lasting about four seconds each. First forward, another back, final gently fading away. No scraping handle or operating mechanism. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "drive": {
+          "seconds": 11,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Pencil sharpener in operation. A steel cutter shaves a wooden pencil. A small follower indexes its round holder between cuts, turning the wood. The crank rotates steadily and slowly. A very close dry cedar rasp with little rustling curls of wood landing on a tray and fine irregular pencil-turn ticks underneath. No electric motor. Two unhurried takes of the same full cycle, close ASMR stereo perspective. Individual touches with space between the tiny sounds. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 25,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Pencil sharpener on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. A bent metal follower comes to rest between two projecting fingers on a cylindrical sleeve. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. The steel cutting edge rasps gently over the same cedar flat again."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. A crank arm turns the steel spindle smoothly through the brass gear."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. The bent steel lug sweeps over a brass sleeve finger and the marked pencil stays still."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. A hexagonal cedar pencil rolls across its lacquered flats, revealing the uneven graphite point."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. A fine marking tip draws a short witness stroke along the lacquered cedar beside the sleeve."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. The crank turns a steel cutter across one cedar face while its bent drive tip skips a sleeve finger."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. A curved steel shield slides free of its two catches with the guarded cutter held still."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. The bent steel indexing arm sweeps just above the next brass projection without touching it."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. The cylindrical metal holder slides into line with the circular point guide."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. A brass adjuster turns until spring shoes touch or grip the lacquered pencil flats."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. The curved steel shield slides back under its catches before the crank releases."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. Hexagonal cedar slides through the spring shoes until the graphite point touches its rest."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. Steel edges shave cedar as a bent lug indexes the sleeve in six steps, dry curls settling in the chip pan."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. The angled graphite tip shades textured paper on its side, then traces finer veins on its point."
+            }
+          ]
+        },
+        "fibre": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Only soft pencil shading. The freshly pointed pencil from a self-turning sharpener traces the side of its fine conical graphite tip across white textured drawing paper with long slow forward and back strokes. Silky soft dry granular detail, no wood cutting or tapping. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  Pencil sharpener. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        }
+      }
+    },
+    {
+      "id": 11,
+      "name": "Fishing reel",
+      "tool": "25 × 30 mm oiled cotton twill, folded to a 4 mm wick",
+      "pack": "detail11.mp3",
+      "order": [
+        "wind",
+        "bail",
+        "open",
+        "trace",
+        "clean",
+        "shaft",
+        "fixed",
+        "verify",
+        "close",
+        "unwind",
+        "aligned",
+        "snap",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "wind",
+        "bail",
+        "open",
+        "trace",
+        "shaft",
+        "verify",
+        "close",
+        "unwind",
+        "aligned",
+        "snap",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR texture study. 25 × 30 mm oiled cotton twill, folded to a 4 mm wick. Close satin drag, softly ribbed cotton whisper, a tiny wet tack as the cloth reverses beside the pin. Distinct, lush, full and clear from beginning to end. Three continuous very slow close brushing sounds. Fine textured friction is the entire foreground. Fishing reel. The twill fold moves along the rectangular slot in the brass oscillating slide of a fixed-spool reel. A dark bead of old oil wicks into the cloth at the curved end. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  No other sounds. No music or voice, no tool strikes."
+          }
+        },
+        "drive": {
+          "seconds": 11,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Fishing reel in operation. The rotating gear drives the brass slide up and down. Fine nylon line runs through the round bail guide onto the spool. Steel line bail snaps into place, a slow crank spins compact pinion gears into a low purr, the roller turns softly and a fine silky whisper follows the monofilament with a gentle reversal as the spool returns. Two unhurried takes of the same full cycle, close ASMR stereo perspective. Individual touches with space between the tiny sounds. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 25,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Fishing reel on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. A round steel eccentric pin on a gear enters the straight slot of a brass slide. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. The curved steel bail circles once on the rotor, carrying nylon all the way around the spool."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. The eccentric gear pin skips the brass slot and the spool shaft makes only a short twitch."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. A fine nylon strand glides through the polished guide groove under light tension."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. A brass gear turns the curved steel bail while nylon line piles on one rim of the nearly stationary spool."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. The sprung steel bail wire tips over its hinge pins, releasing line tension at the open stop."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. The crank lifts off its square spindle, the cast side plate rests on the mat and the crank slips back on."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. The brass gear turns as its eccentric pin skims the outside of the slotted slide."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. The steel spool shaft slides axially through its two supports and meets each travel limit."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. The brass gear carries the pin around, pushing the slide out and back beneath the revolving bail."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. The cast side plate slips over the spindle and seats against the reel body."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. A loose coil of fine nylon line unwinds softly from the raised ridge at the spool rim."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. The nylon strand draws around the polished guide groove or rides high over the curved steel wire."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. The spring-loaded steel bail flicks shut against its stop as the nylon strand draws taut."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. The brass gear hums under load while nylon whispers over the fixed guide from one moving spool rim to the other."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 12,
+      "name": "Three-speed hub",
+      "tool": "5 mm domed horsehair brush, 12 mm pile",
+      "pack": "detail12.mp3",
+      "order": [
+        "coast",
+        "drive",
+        "stand",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "verify",
+        "close",
+        "second",
+        "aligned",
+        "free",
+        "low",
+        "middle",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "coast",
+        "drive",
+        "stand",
+        "open",
+        "probe",
+        "verify",
+        "close",
+        "second",
+        "aligned",
+        "free",
+        "low",
+        "middle",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 12,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Three-speed hub maintenance. 5 mm domed horsehair brush, 12 mm pile. The compact, resilient tuft sweeps round the narrow crescent pockets under a pair of steel freewheel pawls in the cylindrical hub gear carrier. Dust rolls off the rounded seats. Two soft stippled textures under one continuous soft flutter of bristle ends, with little dry gritty grains and a long feathery release. Solo tactile ASMR. Three very slow continuous strokes lasting about four seconds each. First forward, another back, final gently fading away. No scraping handle or operating mechanism. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "drive": {
+          "seconds": 11,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Three-speed hub in operation. A sliding steel clutch couples the planetary gear carrier. Pawls seat against the inner teeth of the circular ratchet. Very close bearings gently roll. The freewheel coasts with a line of exactly spaced fine steel pawl ticks, then slows until a single quiet solid clutch engagement. No outside bicycle noise. Two unhurried takes of the same full cycle, close ASMR stereo perspective. Individual touches with space between the tiny sounds. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 28,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Three-speed hub on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. The bent end of a fine steel return spring slips under the heel of a wedge-shaped pawl. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. The left steel pawl drops under a tooth and stays down as its slope passes."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. The right steel pawl springs promptly up behind the passing tooth."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. Steel bearings roll evenly in circular races with both pawls held clear."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. The cylindrical steel shell coasts around a stationary sprocket, one pawl missing its regular beat."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. An iron sprocket loads the clutch and drives the steel shell, taking up tooth clearance before rolling."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. Padded jaws close around the steel axle, holding it still while the hub remains free."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. The flanged steel shell slides along the axle, easing clear of the pawls and planet carrier."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. Two steel pawl heels rock in turn on their pins, just one nose springing back."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. Both steel tips ride the sloping ratchet teeth and catch against the steep faces of the test ring."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. The steel sleeve slides home as the annular ratchet presses both steel pawls inward."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. A short steel pull chain draws the clutch into the middle detent."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. The brass indicator rod slides inside the hollow steel axle until flush or one division proud."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. The steel shell rolls freely through a full turn, both sprung pawls following the ring evenly."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. One input turn drives the brass planets and steel hub shell through three quarters of a revolution."
+            },
+            {
+              "start": 25,
+              "end": 26.5,
+              "description": "ASMR. The clutch seats for direct drive, carrying the steel shell one full turn with the sprocket."
+            },
+            {
+              "start": 26.5,
+              "end": 28,
+              "description": "ASMR. The planetary train drives the steel shell one and one third turns for one sprocket revolution."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 13,
+      "name": "Cylinder music box",
+      "tool": "9 mm fan brush of fine blue squirrel hair, 18 mm tips",
+      "pack": "detail13.mp3",
+      "order": [
+        "wind",
+        "hear",
+        "track",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "test",
+        "aligned",
+        "bare",
+        "close",
+        "rewind",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "wind",
+        "hear",
+        "track",
+        "open",
+        "probe",
+        "test",
+        "aligned",
+        "bare",
+        "close",
+        "rewind",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR texture study. 9 mm fan brush of fine blue squirrel hair, 18 mm tips. Whisper-light fan of hair spreading, a long silky shiver at the ledge, then a single thread slipping free. No notes or chimes. Distinct, lush, full and clear from beginning to end. Three continuous very slow close brushing sounds. Fine textured friction is the entire foreground. Cylinder music box. The weightless fan of silky hairs slides over a long flat brass ledge beside the pinned cylinder and wide steel comb, catching a tiny cotton fibre. The comb and cylinder remain stationary. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  No other sounds. No music or voice, no tool strikes."
+          }
+        },
+        "drive": {
+          "seconds": 11,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Cylinder music box in operation. A ratchet winds the spring. The brass pinned cylinder rotates past the steel comb as the little speed governor turns. Only the mechanical workings with comb muted. Tiny clicks as the steel winding key turns, short breath of air friction as the rotary governor turns and a wooden lid is eased closed. No tune, pitched tones, melody or pluck. Two unhurried takes of the same full cycle, close ASMR stereo perspective. Individual touches with space between the tiny sounds. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 25,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Cylinder music box on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. Two slender steel tweezer tips lift a short cotton thread out from between brass pins on the cylinder. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. A single raised cylinder pin bends and releases one narrow steel comb tooth."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. A short turn of the brass key loads the barrel spring and seats its ratchet pawl."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. A strand brushes one governor fan blade and the delicate gear whirr slows."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. The small brass winding key turns against increasing spring load, a ratchet holding each step."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. The pinned brass drum releases individual steel tines, one pluck arriving late as the governor drags."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. A pin clears the steel comb before the little governor fan catches a thread and slows."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. The brass key draws out, the walnut case shifts aside and the metal movement settles on felt."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. A loose lining thread grazes the narrow gap beside the brass drum and governor."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. The pinned cylinder releases steel tines above felt while the displaced stop rubs the brass governor rim."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. A bent steel stop lever moves clear of the rotating brass rim or rests lightly against it."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. Six raised pins release separate steel comb teeth over the felt support, leaving short unamplified decays."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. The flat brass movement frame lowers into the walnut cabinet and meets the wooden sounding board."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. The removable brass key makes a short wind, the retaining pawl catching each ratchet tooth."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. Six pins release the steel comb evenly, with a longer resonance through the walnut sounding board."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 14,
+      "name": "Flip clock",
+      "tool": "6 mm antistatic goat-hair brush, 15 mm flat tips",
+      "pack": "detail14.mp3",
+      "order": [
+        "trial",
+        "edge",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "check",
+        "reference",
+        "aligned",
+        "close",
+        "preset",
+        "minute",
+        "hour",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "trial",
+        "edge",
+        "open",
+        "probe",
+        "check",
+        "reference",
+        "aligned",
+        "close",
+        "preset",
+        "minute",
+        "hour",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR texture study. 6 mm antistatic goat-hair brush, 15 mm flat tips. Tissue-fine brushing with a soft hollow flutter over the plastic edge, no hard contacts. Distinct, lush, full and clear from beginning to end. Three continuous very slow close brushing sounds. Fine textured friction is the entire foreground. Flip clock. The dry tuft glides beneath a thin brass retaining lip along the upper edge of a square black plastic minute flap in the clock drum, curling away trapped lint. The drum is still. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  No other sounds. No music or voice, no tool strikes."
+          }
+        },
+        "drive": {
+          "seconds": 11,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Flip clock in operation. A notched drum advances, bending one stiff plastic split flap past a stop. The lower half falls against the other leaves. Soft low rolling gear train followed by the small tension, airy papery shuffle and dry, hollow fall of one thin flap against the stack. A smaller second flap goes over just after it. All gentle, no chime. Two unhurried takes of the same full cycle, close ASMR stereo perspective. Individual touches with space between the tiny sounds. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 26.5,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Flip clock on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. A thin square corner of a black plastic flap slips under the tip of the polished brass retaining lip. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. The hour card falls freely on its steel hinge when the projecting tab releases."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. The plastic minute card corner rubs under the metal retaining lip as the drum moves on."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. The isolated motor hum drives a small gear train through one drum step."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. The isolated drive turns the minute drum from 12:58, a thin plastic flap catching halfway under the retaining tip."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. A plastic minute flap flexes at its trapped right corner beneath the metal retaining lip."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. The clear front window and stepped bezel lift off the clock shell together above the card stack."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. The hinged plastic minute card rocks against the wrong side of the brass guide."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. The geared drum frees the plastic minute flap and the hour page drops one step early."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. A paper reference print settles beside the clock, showing the brass tab still holding twelve at 12:59."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. The hour drum turns on its steel spindle to index the spring tab at zero or fifty-nine."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. The clear window lowers against the slanted bezel with a muted stop clear of the card corners."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. The bench dial turns the two geared plastic flap stacks back to 12:58."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. One plastic minute flap slips from its brass lip and falls dryly against the lower stack."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. The fifty-nine card clears the spring tab and two plastic pages fall in close succession at one."
+            },
+            {
+              "start": 25,
+              "end": 26.5,
+              "description": "ASMR. A single minute flap turns over its steel hinge at 1:01 while the hour stack stays still."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 15,
+      "name": "Eyelet press",
+      "tool": "7 mm bevelled pony-hair brush, 12 mm free length",
+      "pack": "detail15.mp3",
+      "order": [
+        "press",
+        "tilt",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "feed",
+        "close",
+        "scrap",
+        "aligned",
+        "style",
+        "tag",
+        "set",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "press",
+        "tilt",
+        "open",
+        "probe",
+        "feed",
+        "close",
+        "scrap",
+        "aligned",
+        "style",
+        "tag",
+        "set",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR texture study. 7 mm bevelled pony-hair brush, 12 mm free length. A soft bristly susurration alternating with the papery patter of tiny card circles sliding along the guide. Distinct, lush, full and clear from beginning to end. Three continuous very slow close brushing sounds. Fine textured friction is the entire foreground. Eyelet press. The angled tips follow two narrow parallel brass rails in a brass eyelet guide, dislodging little round punched paper dots from beneath its lip. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  No other sounds. No music or voice, no tool strikes."
+          }
+        },
+        "drive": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Small, rounded, delicate ringlets of brass sliding and touching, rattling softly, one slips under steady pressure, then a little crunch. Eyelet press. A brass eyelet slides down a groove between two steel dies which roll its hollow barrel into a paper tag.  Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 26.5,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Eyelet press on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. A hollow brass eyelet turns over, its flared rim resting across two narrow brass rails. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. An inverted brass eyelet wedges against both inclined rails and stops the row."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. The lever lifts as the steel ram returns to its upper stop under spring pressure."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. A loose brass test ring rests flat in the round steel die recess."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. The steel ram descends onto a paper tag and springs back without a brass eyelet entering the dies."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. The round brass hopper tilts, loose hollow eyelets pattering together before the row jams at the mouth."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. The flat steel feed plate lifts away from paired metal rails of the sloping brass guide."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. A reversed brass eyelet rocks across the track beside a flat flange spanning both rails."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. A single brass flange slides down the paired rails until the feed stop catches its rim."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. The flat steel feed plate settles over the rails, retaining the next hollow brass ring."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. The offset steel dies crush one side of the brass barrel into a crescent against scrap card."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. The lower steel die carriage slides sideways beneath the circular upper punch."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. A braided cotton cord uncoils softly beside the paper tag."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. Thick paper card slides across the smooth metal bed until its pencil dot lies under the die."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. The long lever feeds a hollow brass eyelet, punches card and curls the narrow barrel between centred steel dies."
+            },
+            {
+              "start": 25,
+              "end": 26.5,
+              "description": "ASMR. A braided cotton cord draws through the smooth rolled brass rim and back without snagging."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 16,
+      "name": "Spiral screwdriver",
+      "tool": "30 × 35 mm cotton chamois cloth, 5 mm rolled edge",
+      "pack": "detail16.mp3",
+      "order": [
+        "push",
+        "return",
+        "reverse",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "verify",
+        "close",
+        "aligned",
+        "seat",
+        "drive",
+        "draw",
+        "back",
+        "again",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "push",
+        "return",
+        "reverse",
+        "open",
+        "probe",
+        "verify",
+        "close",
+        "aligned",
+        "seat",
+        "drive",
+        "draw",
+        "back",
+        "again",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR texture study. 30 × 35 mm cotton chamois cloth, 5 mm rolled edge. A continuous luxurious low suede-like wipe with small evenly spaced ribs of friction and a silky return, never a metallic scrape. Distinct, lush, full and clear from beginning to end. Three continuous very slow close brushing sounds. Fine textured friction is the entire foreground. Spiral screwdriver. The rolled corner moves slowly down the deep helical groove of a hardened steel spiral screwdriver shaft and back towards the fluted chuck. Fine grease lifts as the cloth follows the helix. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  No other sounds. No music or voice, no tool strikes."
+          }
+        },
+        "drive": {
+          "seconds": 11,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Spiral screwdriver in operation. The grooved steel spindle slides into the wooden handle and turns a slotted brass screw into hardwood under spring load. A long clean mechanical zip of a sliding twisted shaft. Fine individual steel contacts traced along the spiral, pearl-like ratchet tick, smooth shorter spring return, tiny brass screw threads biting into the hardwood. Two unhurried takes of the same full cycle, close ASMR stereo perspective. Individual touches with space between the tiny sounds. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 29.5,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Spiral screwdriver on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. A pivoting steel pawl lowers onto the stepped teeth of a ratchet inside the cylindrical chuck. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. The steel spiral turns a brass ratchet as the shaft moves inward."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. The flat steel bit remains locked in the round chuck during a light pull."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. A narrow steel pawl nose slips out of the brass ratchet tooth as the load rises."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. A slow push on the wooden handle slides the helical steel spindle, the forward pawl slipping as the bit stalls."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. The captive spring extends the metal shaft and lifts the wooden grip while the slotted bit holds still."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. The small steel direction switch rocks to the end of its slot and seats against the reverse detent."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. The cylindrical ratchet sleeve slides up the inner steel barrel with the return spring held on the stand."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. The steel selector rocks between two brass ratchets, only the reverse pawl finding a deep seat."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. The opposed helical races turn the two brass ratchets, lifting one steel pawl as the other holds."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. The cylindrical metal sleeve slides over the ratchets until its slot surrounds the switch."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. The small steel switch slides forward to a firm detent or rests loose between positions."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. The flat steel bit drops squarely into the slot across the round brass screw head."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. A long steel spiral glide turns the brass screw into hardwood, easing to a loaded stop level with the grain."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. The sprung shaft extends before the steel direction switch seats at the reverse end of its slot."
+            },
+            {
+              "start": 25,
+              "end": 26.5,
+              "description": "ASMR. The reversing helical shaft spins the brass thread upward through hardwood until the head clears."
+            },
+            {
+              "start": 26.5,
+              "end": 28,
+              "description": "ASMR. The steel selector returns to forward as the brass point rests in the existing pilot hole."
+            },
+            {
+              "start": 28,
+              "end": 29.5,
+              "description": "ASMR. The spiral spindle drives the brass head flush into hardwood, its turning friction rising at the last thread."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 17,
+      "name": "Gumball machine",
+      "tool": "12 mm soft flat goat-hair brush, 20 mm pile",
+      "pack": "detail17.mp3",
+      "order": [
+        "small",
+        "token",
+        "empty",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "drop",
+        "aligned",
+        "close",
+        "style",
+        "load",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "small",
+        "token",
+        "empty",
+        "open",
+        "probe",
+        "drop",
+        "aligned",
+        "close",
+        "style",
+        "load",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR texture study. 12 mm soft flat goat-hair brush, 20 mm pile. A spacious fluffy shush, fine sandy rolls like sugar falling on paper, the hollow cup giving a soft warm return. Distinct, lush, full and clear from beginning to end. Three continuous very slow close brushing sounds. Fine textured friction is the entire foreground. Gumball machine. A thick flexible brush fans through the rounded elbow of a die-cast metal candy chute. Tiny dry sugar grains leave the corner, sliding over the curved aluminium wall. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  No other sounds. No music or voice, no tool strikes."
+          }
+        },
+        "drive": {
+          "seconds": 11,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Gumball machine in operation. A round coin indexes a rotating metal pocket. A single hard sugar-coated ball rolls down the chute and bounces in the cup. Close intimate thin metal clink as one round sample token goes in. Gentle stops of the cast knob, muffled candy tumble, a single round sweet travels a curved metal chute and makes two hollow diminishing bounces. Two unhurried takes of the same full cycle, close ASMR stereo perspective. Individual touches with space between the tiny sounds. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 25,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Gumball machine on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. A thin curved strip of card slips free of the metal chute tongue. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. The brass token releases the coin lock and the metal crank completes its turn."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. A round sugar-coated sweet settles into the circular recess of the steel wheel."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. A hard test ball rolls to a soft stop against the card at the chute lip."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. A small bronze token falls through the relief hole and the metal clutch handle spins free of the wheel."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. A full-size brass test token slides edgewise through the narrow coin slot and seats against the metal gate."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. The steel crank drives a perforated wheel to its stop, candy shifting above the blocked chute without reaching the cup."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. The steel coin plate swings left on its hinges, exposing the pocket wheel beneath the supported sweets."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. The steel pocket wheel rocks slightly, a strip of card wedged behind the hinged chute tongue."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. The empty steel wheel turns until a bridge between pockets partly covers the chute mouth."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. The rim of the steel wheel steps a whole or half pitch over the chute opening."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. The hinged metal cover closes beside the brush that limits each pocket to one sweet."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. A hard sugar shell settles among round sweets under the raised cap of the glass globe."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. A single brass token slides past the metal slot lip and catches inside the coin carrier."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. The crank indexes one round steel pocket, sending one hard gumball down the chute for a single hollow cup bounce."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 18,
+      "name": "Parking meter",
+      "tool": "4 mm pointed sable spotter brush, 9 mm tips",
+      "pack": "detail18.mp3",
+      "order": [
+        "coin",
+        "wind",
+        "expire",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "verify",
+        "aligned",
+        "close",
+        "load",
+        "start",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "coin",
+        "wind",
+        "expire",
+        "open",
+        "probe",
+        "verify",
+        "aligned",
+        "close",
+        "load",
+        "start",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR texture study. 4 mm pointed sable spotter brush, 9 mm tips. A faint granular purr with close little catches at the pin, finishing with the soft swish of tapered hair over painted metal. Distinct, lush, full and clear from beginning to end. Three continuous very slow close brushing sounds. Fine textured friction is the entire foreground. Parking meter. A silky conical tuft makes a slow arc around the round brass flag pivot of a mechanical parking meter, pushing a few dry grains off the painted metal bracket. The flat flag remains still. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  No other sounds. No music or voice, no tool strikes."
+          }
+        },
+        "drive": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Mechanical parking meter. A thin round nickel sample coin rolls down a curved steel coin chute. A short hand wind, dry escapement ticks under glass. A flat brass follower slips into a notch in the steel cam. A tiny steel spring lifts the painted metal expiry flag on a brass pivot up against a padded stop. ASMR of a single little swish and a restrained tap. No ringing or buzz. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 25,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Parking meter on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. A thin flat brass washer settles around the short pivot pin beside the painted flag. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. The latch lets go but the flat flag arm sticks against the plate at its brass pivot."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. The slender metal pointer travels its full arc to the end stop."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. The brass and steel reduction gears turn evenly right up to the release notch."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. A round plated test coin slips down the narrow metal channel to the lever behind the crank."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. The steel knob turns the winding ratchet to its stop, lowering the flag and releasing the pointer on return."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. The brass and steel train winds down until the pointer stops and the flag arm drags on its plate."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. The glazed metal bezel swings clear on its side pin above the clockwork train."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. The brass follower falls into the steel cam notch while the flag arm rubs against its mounting plate."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. The freed spring flicks the metal flag upward while the narrow pointer remains a division above zero."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. The narrow metal pointer turns back one engraved division or rests at the old setting."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. The glazed bezel swings home against the metal case clear of the pointer and flag."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. A fresh plated coin descends through the same metal guide and lands against the winding lever."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. The winding knob retracts the flag through the ratchet and its return frees the metal pointer."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. The brass follower drops into the steel cam gap at zero, letting the spring lift the flag against its stop."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 19,
+      "name": "Clockwork shaver",
+      "tool": "8 mm fine soft nylon cleaning brush, 8 mm split tips",
+      "pack": "detail19.mp3",
+      "order": [
+        "wind",
+        "run",
+        "lock",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "verify",
+        "aligned",
+        "close",
+        "swatch",
+        "rewind",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "wind",
+        "run",
+        "lock",
+        "open",
+        "probe",
+        "verify",
+        "aligned",
+        "close",
+        "swatch",
+        "rewind",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR texture study. 8 mm fine soft nylon cleaning brush, 8 mm split tips. A velvety continuous brush, with a soft comb-like ripple where the fine tips flex into successive grooves and spring free. No buzzing. Distinct, lush, full and clear from beginning to end. Three continuous very slow close brushing sounds. Fine textured friction is the entire foreground. Clockwork shaver. Soft split bristles glide across fine radial slots of a round stainless steel shaver guard. Fine synthetic clippings lift from the edges. Drive disengaged. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  No other sounds. No music or voice, no tool strikes."
+          }
+        },
+        "drive": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Whir of a small smooth mechanical rotor, a delicate dry whisper of fine fibres settling. Gentle subdued buzzing, dry, close, never piercing or pitched. Clockwork shaver. A protected rotary three-arm steel cutter glides beneath a radially slotted steel guard, clipping soft synthetic fibres as the clockwork turns.  Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 25,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Clockwork shaver on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. A steel drive finger drops beside the transverse brass pin on a cylindrical steel shaft beneath a three-arm carrier. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. A slow winding key loads the steel spring and the ratchet holds at each stop."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. The exposed brass and steel gear train spins evenly with the rotor head isolated."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. The brass cross-pin spins past the raised steel drive finger, interrupting the cutter buzz."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. A side winding key turns against the enclosed steel mainspring, each step resonating softly through moulded resin."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. The brass gear train keeps turning while the three-arm steel cutter stalls and resumes under its guard."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. The short steel stop slides across the fixture and locks the central shaft."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. The circular collar twists past its brass bayonet lugs and the protected head lifts along its guide."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. The unloaded steel shaft runs evenly in the enclosed fixture until its stop reaches the mark."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. The marked three-arm steel carrier turns twice with the brass cross-pin under the safety screen."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. The circular steel guard rocks until the opposite tab catches or the first tab alone takes the load."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. A short twist draws the metal collar under both brass bayonet lugs."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. The bowed synthetic fibre strip slides between the metal runners of the protected test channel."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. The metal winding key tensions the clock spring again in a few short ratchet steps."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. The three-arm steel rotor buzzes evenly beneath the radial guard, clipped synthetic fibres settling on felt."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 20,
+      "name": "Pigeon clock",
+      "tool": "26 × 30 mm barely damp cotton muslin, 6 mm folded pad",
+      "pack": "detail20.mp3",
+      "order": [
+        "listen",
+        "proof",
+        "open",
+        "clean",
+        "probe",
+        "ink",
+        "transfer",
+        "fixed",
+        "proof2",
+        "chamber",
+        "aligned",
+        "close",
+        "ring1",
+        "arrival1",
+        "ring2",
+        "arrival2",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "listen",
+        "proof",
+        "open",
+        "probe",
+        "ink",
+        "transfer",
+        "proof2",
+        "chamber",
+        "aligned",
+        "close",
+        "ring1",
+        "arrival1",
+        "ring2",
+        "arrival2",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR texture study. 26 × 30 mm barely damp cotton muslin, 6 mm folded pad. An intimate linen-like rustle, gentle tack from the rubber face, a crisp dry micro crackle and a softer returning wipe. Distinct, lush, full and clear from beginning to end. Three continuous very slow close brushing sounds. Fine textured friction is the entire foreground. Pigeon clock. The layered cotton moves slowly along the flat rubber-faced printing platen and its square metal rim in a mechanical pigeon timer. A little dried ink lifts where the paper edge sat. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  No other sounds. No music or voice, no tool strikes."
+          }
+        },
+        "drive": {
+          "seconds": 11,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Pigeon clock in operation. A metal ring drops into the circular chamber. A stop locates the drum and a rubber-faced platen presses the paper against ribbon and metal type. A tiny metal ring drops into the hollow cylindrical chamber and the drum locates with a fine detent. Soft clock tick, the ink ribbon and paper compress under the flat platen, a muted pressure strike and a delicate pull of paper. Two unhurried takes of the same full cycle, close ASMR stereo perspective. Individual touches with space between the tiny sounds. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        },
+        "contacts": {
+          "seconds": 31,
+          "caption": {
+            "description": "ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks. Pigeon clock on a thick felt workbench. A collection of very distinct, finely detailed, miniature mechanical contacts in sequence, each isolated with space after it. Tiny realistic tactile sounds, distinct attacks, brief natural releases, understated in scale. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          },
+          "sections": [
+            {
+              "start": 0,
+              "end": 4,
+              "description": "ASMR. A thin cream paper strip bends over a smooth guide roller and slides between the fabric ink ribbon and flat platen. Several small deliberate, slightly different touches. The soft settling sound of the part coming to rest."
+            },
+            {
+              "start": 4,
+              "end": 5.5,
+              "description": "ASMR. The metal escapement ticks steadily behind the porcelain clock dial."
+            },
+            {
+              "start": 5.5,
+              "end": 7,
+              "description": "ASMR. The cream strip slides along the wrong side of the fabric ribbon without taking an impression."
+            },
+            {
+              "start": 7,
+              "end": 8.5,
+              "description": "ASMR. The rectangular rubber-faced platen strikes a paper scrap and lifts from a clean square mark."
+            },
+            {
+              "start": 8.5,
+              "end": 10,
+              "description": "ASMR. The escapement alternately releases and catches its metal wheel, a regular beat inside the wooden clock case."
+            },
+            {
+              "start": 10,
+              "end": 11.5,
+              "description": "ASMR. The flat platen presses an offset paper strip against the worn fabric ribbon, leaving a pale partial mark."
+            },
+            {
+              "start": 11.5,
+              "end": 13,
+              "description": "ASMR. The wooden printer door swings open on two hinges while the separate clock train keeps ticking."
+            },
+            {
+              "start": 13,
+              "end": 14.5,
+              "description": "ASMR. The worn textile ribbon presses lightly against blotting paper and releases with little ink transfer."
+            },
+            {
+              "start": 14.5,
+              "end": 16,
+              "description": "ASMR. A small brass-spoked spool turns, drawing fresh inked fabric across four metal time wheels."
+            },
+            {
+              "start": 16,
+              "end": 17.5,
+              "description": "ASMR. The spring-driven flat pad compresses a scrap against fresh ribbon and lifts off a dark imprint."
+            },
+            {
+              "start": 17.5,
+              "end": 19,
+              "description": "ASMR. A short paper length feeds between the metal rollers with the dark impression centred inside both edges."
+            },
+            {
+              "start": 19,
+              "end": 20.5,
+              "description": "ASMR. The eight-cell steel disc turns against a brass catch and hesitates at a chamber divider."
+            },
+            {
+              "start": 20.5,
+              "end": 22,
+              "description": "ASMR. The steel receiver turns to the next brass detent or stops midway between two cells."
+            },
+            {
+              "start": 22,
+              "end": 23.5,
+              "description": "ASMR. The hinged wooden printer door comes flush against the case as paper slides through its narrow lip."
+            },
+            {
+              "start": 23.5,
+              "end": 25,
+              "description": "ASMR. The first brass-rimmed cylindrical ring carrier drops into the brass-rimmed receiver at 14:06."
+            },
+            {
+              "start": 25,
+              "end": 26.5,
+              "description": "ASMR. A brass catch indexes the disc before the sprung pad strikes 14:06 through inked fabric and the paper advances."
+            },
+            {
+              "start": 26.5,
+              "end": 28,
+              "description": "ASMR. The second brass-rimmed cylindrical carrier settles in the next metal chamber as the dial reaches 14:18."
+            },
+            {
+              "start": 28,
+              "end": 29.5,
+              "description": "ASMR. The steel disc steps one chamber before the platen prints 14:18 and the paper feeds past the first mark."
+            },
+            {
+              "start": 29.5,
+              "end": 31,
+              "description": "ASMR. The cream strip rustles gently as the two printed times are compared with the steady clock dial."
+            }
+          ]
+        },
+        "fibre": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Only creamy paper moving. A 22 mm wide thin cellulose paper strip glides out of the narrow mouth of a brass pigeon clock printer. Gentle continuous dry paper sliding over a curved metal nose and flat rubber roller, soft flutter and delicate fibrous shuffling. No ticks or strikes. ASMR. Ultra crisp, intimate, delicate true-to-life ASMR foley, recorded using a low-noise stereo small-diaphragm condenser microphone pair 5 cm off axis. Low preamp gain with generous headroom. Unsaturated, no clipping, compression, distortion, pumping or harsh peaks.  Pigeon clock. Dry quiet studio. Isolate only these sounds. No music, speech, human mouth sounds, extra knocks, wind, hiss bed or reverberation."
+          }
+        }
+      }
+    }
+  ]
+}

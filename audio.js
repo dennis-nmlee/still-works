@@ -1,5 +1,5 @@
-import {jobs} from './jobs.js?v=12'
-import {drumAngle,contactAt,pinLanes} from './hands.js?v=12'
+import {jobs} from './jobs.js?v=13'
+import {drumAngle,contactAt,pinLanes} from './hands.js?v=13'
 /**
  * STILL WORKS • original instrument for the bench
  * Motion is measured in units of a mechanical stroke, not time.
@@ -265,11 +265,11 @@ export function impulse(ctx,name,take,id=1,near=false) {
   return buf;
 }
 
-// nearN / classic workshopN packs share the same timeline. The first eight seconds
+// detailN / legacy nearN packs share the same timeline. The first eight seconds
 // are continuous bristles / cloth, followed by the local mechanism. Cache at
 // most two decoded jobs. A missing or late file leaves the motion model live.
 const library=new Map();
-const packKey=(id,near)=>(near?'near':'workshop')+id;
+const packKey=(id,near)=>(near?'detail':'near')+id;
 function fetchWorkshop(id,ctx,near){
   const token=packKey(id,near);
   let row=library.get(token);
@@ -284,7 +284,7 @@ function fetchWorkshop(id,ctx,near){
     row.ready=row.bytes.then(data=>data&&ctx.decodeAudioData(data)).then(buf=>{
       row.bytes=null;
       if(!buf||buf.duration<10.8)return null;
-      row.pack=extract(ctx,buf,near);return row.pack;
+      row.pack=extract(ctx,buf,near,id);return row.pack;
     }).catch(()=>null);
   }
   return row.ready;
@@ -313,12 +313,12 @@ function stereoBand(ctx,buf,start,stop,gain){
   }
   return out;
 }
-function extract(ctx,buf,near){
+function extract(ctx,buf,detail,id){
   const rate=buf.sampleRate,pcm=buf.getChannelData(0);
-  const brush=near?stereoBand(ctx,buf,.055,7.95,.104):band(ctx,pcm,.055,7.95,.085);
+  const brush=stereoBand(ctx,buf,.055,7.95,.104);
   // A real peel stroke needs a much longer uninterrupted path than the
   // three-second gearbox bed. Never apply it to the dry wooden gauge.
-  const peel=near&&buf.duration>23.65;
+  const peel=id===6&&buf.duration>23.65;
   const motor=peel?stereoBand(ctx,buf,16.76,23.62,.089):
     band(ctx,pcm,8.16,Math.min(11.04,buf.duration-.04),.073);
   // Measure local energy with 8 ms windows. Cut from the last quiet point
@@ -351,7 +351,7 @@ function extract(ctx,buf,near){
     }
     level(x,.085,.66);taps.push(clip);keep.push(first);
   }
-  if(!near||buf.duration<16.57)return {brush,motor,taps};
+  if(buf.duration<16.57)return {brush,motor,taps};
   const handling=stereoBand(ctx,buf,11.26,14.38,.099);
   const seats=Array.from({length:5},(_,i)=>{
     const n=Math.floor(rate*.376),clip=ctx.createBuffer(buf.numberOfChannels,n,rate);
@@ -375,7 +375,28 @@ function extract(ctx,buf,near){
     }
     passes.push(next);
   }
-  return {brush,motor,taps,handling,seats,passes};
+  const pack={brush,motor,taps,handling,seats,passes};
+  if(!detail)return pack;
+  // A dedicated edit for each inspection site and each additional action.
+  // The numeric order is checked against the action manifest at build time.
+  const steps=jobs[id].steps.filter(o=>o.key!=='clean'&&o.key!=='fixed');
+  const start=peel?23.8:16.7;
+  const end=start+.26*(steps.length+3);
+  const close=(index)=>{
+    const n=Math.round(rate*.226),a=Math.round(rate*(start+.26*index));
+    const clip=ctx.createBuffer(2,n,rate);
+    for(let ch=0;ch<2;ch++){
+      const x=clip.getChannelData(ch);
+      x.set(buf.getChannelData(ch).subarray(a,a+n));
+      for(let k=0;k<n;k++)x[k]*=Math.min(1,k/(rate*.009),(n-k-1)/(rate*.047));
+      level(x,.093,.48);
+    }
+    return clip;
+  };
+  pack.sites=[0,1,2].map(close);
+  pack.contacts=new Map(steps.map((o,k)=>[o.key,close(k+3)]));
+  if(buf.duration>end+3.45)pack.fibres=stereoBand(ctx,buf,end+.149,end+3.418,.088);
+  return pack;
 }
 // Relative amount of rubbing to expose under each moving drive. These are
 // calibrated from the movement itself, e.g. only the felt guide rubs during
@@ -459,14 +480,14 @@ export class BenchAudio {
     this.opt={...this.opt,...settings};
     if(!this.output) return this;
     if((prev||prior!==this.opt.intimate)&&!this.opt.mute)this.prepare(this.job);
-    if(!prev&&this.opt.mute) this._hush();
+    if((!prev&&this.opt.mute)||prior!==this.opt.intimate)this._hush();
     const t=this.time,s=this.opt;
     const soft=s.profile==='soft',close=s.profile==='close';
     envelope(this.output.gain,t,s.mute||this.sleep?0:1);
     envelope(this.bus.contact.gain,t,bound(s.contact)*(close?1.18:1));
     envelope(this.bus.drive.gain,t,bound(s.mechanism)*(soft?.73:1));
     envelope(this.bus.result.gain,t,bound(s.mechanism)*(soft?.65:1));
-    envelope(this.tone.frequency,t,s.smooth?2450:soft?3700:close?8400:6100);
+    envelope(this.tone.frequency,t,s.smooth?2450:soft?3700:s.intimate?(close?14900:12500):close?8400:6100);
     envelope(this.air.gain,t,bound(s.ambience)*.017);
     return this;
   }
@@ -489,9 +510,9 @@ export class BenchAudio {
     this.tone.frequency.value=8900;
     const filter=c.createBiquadFilter();filter.type='highpass';filter.frequency.value=75;filter.Q.value=-2;
     const comp=this.soundtrack=c.createDynamicsCompressor();
-    comp.threshold.value=-14;comp.knee.value=12;comp.ratio.value=5.6;comp.attack.value=.003;comp.release.value=.16;
-    const limiter=c.createWaveShaper();
-    limiter.curve=Float32Array.from({length:2049},(_,i)=>.925*Math.tanh(1.48*(i-1024)/1024));
+    comp.threshold.value=-9;comp.knee.value=4;comp.ratio.value=5.6;comp.attack.value=.003;comp.release.value=.16;
+    // Linear gain for quiet transients, with a safety compressor upstream.
+    const limiter=c.createGain();limiter.gain.value=1.36;
     const output=c.createGain();output.gain.value=0;
     this.tone.connect(filter).connect(comp).connect(limiter).connect(output).connect(c.destination);
     this.output=output;
@@ -532,7 +553,7 @@ export class BenchAudio {
     return this.capture.stream;
   }
   _listen(e,bus) {return this.output&&!this.sleep&&!this.opt.mute&&(e.mode==='all'||!e.mode||e.mode===bus)}
-  _pan(e) {return (e.x-.5)*(this.opt.intimate?.86:.58)}
+  _pan(e) {return (e.x-.5)*(.86)}
   _stereo(e,source,target) {
     if(!this.context.createStereoPanner){source.connect(target);return null}
     const pan=this.context.createStereoPanner();pan.pan.value=this._pan(e);
@@ -547,10 +568,10 @@ export class BenchAudio {
     if(!this._listen(e,bus)) return;
     const variant=e.id+'-'+name;
     const idx=this.takes[variant]=((this.takes[variant]??-5)+5)%13;
-    const near=this.opt.intimate,key=variant+'-'+idx+'-'+near,c=this.context;
+    const key=variant+'-'+idx,c=this.context;
     if(!this.cache.has(key)){
       if(this.cache.size>=256)this.cache.delete(this.cache.keys().next().value);
-      this.cache.set(key,impulse(c,name,idx,e.id,near));
+      this.cache.set(key,impulse(c,name,idx,e.id,true));
     }
     const source=this._track(c.createBufferSource()),g=c.createGain();
     source.buffer=this.cache.get(key);
@@ -559,11 +580,15 @@ export class BenchAudio {
     const bright=['needle','flint','pin','hard','leaf','ratchet','glass','token','ring','brass','pallet','jet'].includes(name);
     const weight=soft?.62:name==='pluck'?.91:bright?.86:1;
     // Keep the mechanical cues just above the soft contact behind them.
-    const pad=!near||name==='pluck'?1:
+    const pad=name==='pluck'?1:
       e.inspect?(bus==='contact'?.26:.37):
       e.kind==='fit'||e.key==='fixed'||e.key==='aligned'?.32:
       bus==='contact'?.38:bus==='drive'?.53:.54;
-    g.gain.value=pad*vol*weight*(.73+.34*e.force+.11*e.speed)*(bus==='drive'&&!e.open?.83:1);
+    const crisp=this.opt.intimate&&this._pack(e.id)?.contacts;
+    const clue=e.id===7&&['ratchet','snag'].includes(name)||e.id===9&&['brass','carry'].includes(name)||
+      e.id===1&&bus==='drive'&&['steel','pin','brass','felt'].includes(name);
+    const scale=!crisp||name==='pluck'?1:clue?1.36:e.inspect?1.1:bright?.94:bus==='drive'?1.11:1;
+    g.gain.value=scale*pad*vol*weight*(.73+.34*e.force+.11*e.speed)*(bus==='drive'&&!e.open?.83:1);
     source.connect(g);
     this._stereo(e,g,this.bus[bus]);
     source.start(this.time+delay);
@@ -581,7 +606,7 @@ export class BenchAudio {
       grain.playbackRate.value=.84+.07*e.speed+.059*e.force+.034*Math.sin(idx*2.3);
       // Some mechanisms have one strong contact followed by tiny incidental
       // rustles. Change the pressure window on subsequent exposures.
-      const loud=(near?1.22:1)*g.gain.value*(e.id===17?.23:e.id===1?.87:1.24);
+      const loud=(crisp?(e.id===1?.97:1.14):1.22)*g.gain.value*(e.id===17?.23:e.id===1?.87:1.24);
       level.gain.setValueAtTime(loud,t);
       envelope(level.gain,t+.033+.021*e.force+.001*idx,0,.022);
       grain.connect(level);this._stereo(e,level,this.bus[bus]);
@@ -607,15 +632,16 @@ export class BenchAudio {
   // A light press into the material, then the surface yielding. Nothing
   // can free-run or invent a mechanical tooth.
   _seat(e,gain,delay=0){
-    const set=this._pack(e.id)?.seats;
+    const pack=this._pack(e.id),set=pack?.seats;
     if(!set||!this._listen(e,'contact'))return;
     const c=this.context,t=this.time+delay,seq=this.seatCount=(this.seatCount||0)+1;
     const src=this._track(c.createBufferSource()),f=c.createGain();
-    src.buffer=set[(seq*3+e.id)%set.length];
+    const probe=pack.sites?.[e.inspectIndex],movement=pack.contacts?.get(e.key);
+    src.buffer=probe||movement||set[(seq*3+e.id)%set.length];
     src.playbackRate.value=.86+.09*e.force+.065*Math.sin(seq*2.41);
     // The fitting stops at the seat. Let the short contact die away
     // before a quick re-grip, keeping inspection tails separate.
-    const volume=gain*(this.opt.smooth?.72:1);
+    const volume=gain*(this.opt.smooth?.72:1)*(pack.contacts?(e.inspect?1.43:.94):1);
     f.gain.setValueAtTime(volume,t);
     envelope(f.gain,t+(e.inspect?.174:.117),0,e.inspect?.049:.035);
     src.connect(f);this._stereo(e,f,this.bus.contact);src.start(t);
@@ -625,7 +651,7 @@ export class BenchAudio {
     if(!items||!a||this.sleep)return;
     const idx=index??items.findIndex(([name])=>name.toLowerCase()===String(site).toLowerCase());
     const [,first,normal,fault,ms]=items[idx]||items[0];
-    const event=normalize({id,inspect:true,part:site,open:true,good:!faulty,x:.5+bound(pan,-1,1)*.5,
+    const event=normalize({id,inspect:true,inspectIndex:idx,part:site,open:true,good:!faulty,x:.5+bound(pan,-1,1)*.5,
       force:a,speed:a*.73});
     this._vib(faulty?7:12);
     if(this.opt.mute||!this.output&&!this.unlock())return;
@@ -637,7 +663,7 @@ export class BenchAudio {
     hit('drive',profiles[id][0],.065,.007,.84);
     // Compensate for different decay times so an air leak and a short
     // mechanical stop can both be heard at the same volume setting.
-    const limit=faulty?(id===4&&idx===1?.060:fault==='air'?.082:fault==='felt'?(this.opt.intimate?.129:.154):this.opt.intimate&&[12,18].includes(id)?.114:.133):
+    const limit=faulty?(id===4&&idx===1?.060:fault==='air'?.082:fault==='felt'?.129:[12,18].includes(id)?.114:.133):
       normal==='spring'||normal==='brass'?.098:.133;
     hit('drive',faulty?fault:normal,limit,delay,id===14&&idx===0?.77:1);
     const loose=faulty&&fault==='snag';
@@ -656,7 +682,9 @@ export class BenchAudio {
     const rotor=e.id===19&&e.kind==='test';
     const handling=!cleaning&&!machine&&!rotor&&!!pack?.handling;
     const sweep=pack?.passes?.[this.g?.pass??0]||pack?.brush;
-    const clip=cleaning?sweep:machine?pack?.motor:handling?pack.handling:null;
+    const writing=e.kind==='write'||e.id===5&&['turn','thread'].includes(e.kind)||
+      e.id===20&&['paper','thread'].includes(e.kind);
+    const clip=cleaning?sweep:machine?pack?.motor:handling?(writing&&pack.fibres||pack.handling):null;
     // White noise feeds two broad friction bands. No continuous oscillator.
     // Keeping this layer beneath foley protects a brush stroke from holes
     // between the individual sweeps in the source.
@@ -712,8 +740,17 @@ export class BenchAudio {
       const fabric=e.kind==='cloth';
       const brushing=pack.handling?(fabric?.76:1.01):fabric?1.38:1.83;
       send.gain.value=handling?loading:cleaning?brushing:pack.handling&&[6,10].includes(e.id)?(e.id===6?1.58:1.64):e.id===6?1.83:1.99;
+      if(pack.contacts){
+        // Light drag beneath the free mechanism. A moving nib carries
+        // the local paper grain and leaves the bearing sound behind.
+        send.gain.value*=cleaning?(fabric?1.32:1.07):
+          machine?(e.id===11?.73:.9):rubbing?(e.id===4?1.02:1.15):e.kind==='fit'?1.02:
+          action(e)?([7,9].includes(e.id)?.81:[1,2,4,5,8,16,18,20].includes(e.id)?1.12:1.38):1.18;
+      }
       const bristles=c.createBiquadFilter();
-      bristles.type='lowpass';bristles.frequency.value=handling?(rubbing?4400:3050):cleaning?(pack.handling?5800:3240):3900;bristles.Q.value=-3;
+      bristles.type='lowpass';
+      bristles.frequency.value=pack.contacts?(cleaning?12100:writing?(mat==='laid'?11100:8600):
+        machine?8500:handling?(rubbing?9200:e.kind==='fit'?8400:6400):7200):handling?(rubbing?4400:3050):cleaning?(pack.handling?5800:3240):3900;bristles.Q.value=-3;
       if(cleaning){
         const rub=c.createBiquadFilter();rub.type='highpass';rub.frequency.value=e.kind==='cloth'?255:210;rub.Q.value=-4;
         detail.connect(rub).connect(bristles);
@@ -729,7 +766,7 @@ export class BenchAudio {
         nap.buffer=pack.handling;nap.loop=true;
         nap.playbackRate.value=.66+.17*Math.sin(take*1.5+e.id);
         const fine=c.createGain();
-        fine.gain.value=e.kind==='cloth'?.43:.38;
+        fine.gain.value=pack.contacts?(e.kind==='cloth'?.235:.157):e.kind==='cloth'?.43:.38;
         nap.connect(fine).connect(bristles);
         nap.start(t,(take*1.442+e.p*3.4)%nap.buffer.duration);
       }
@@ -750,7 +787,7 @@ export class BenchAudio {
     const e=normalize(event),[shell,grip]=profiles[e.id]||profiles[1];
     if(this.g) this._silence(this.time);
     this._case(e);
-    const fresh=(e.kind==='brush'||e.kind==='cloth')&&e.p<.001&&this.opt.intimate;
+    const fresh=(e.kind==='brush'||e.kind==='cloth')&&e.p<.001;
     const counter='pass-'+e.id;
     if(fresh)this.takes[counter]=((this.takes[counter]??-1)+1)%3;
     this.g={e,p:e.p,t:this.time,stroke:false,travel:0,pass:this.takes[counter]??0};
@@ -780,6 +817,12 @@ export class BenchAudio {
       this._hit(e,bus,name,level,delay,rate);
     };
     if(kind==='cloth'||kind==='brush')return;
+    // First take-up of slack. The handle only loads once during a turn.
+    if(!g.takenUp&&this._pack(id)?.contacts?.has(key)&&
+        ['look','write','turn','wind','pluck'].includes(kind)){
+      g.takenUp=true;
+      this._seat(e,kind==='write'?.016:kind==='look'?.019:.035);
+    }
     if(kind==='paper'||kind==='thread'){
       const line=kind==='thread',wire=line&&id===8;
       const mat=!line||id===20?'paper':wire?'wire':id===7?'vinyl':id===11?'twine':'seam';
@@ -809,7 +852,7 @@ export class BenchAudio {
       case 2:
         if(key==='sew'||key==='sample'){
           // The guide rubs through the rounded end without moving the work.
-          if(this.opt.intimate&&!loaded){
+          if(!loaded){
             at(.43,'seam',.079,'result',.81);
             at(.47,'twill',.085,'contact',.72);
           }
@@ -834,7 +877,7 @@ export class BenchAudio {
         if(key==='rock')at(.53,'walnut',.079,'contact',1.4);
         else if(kind==='turn')for(let j=0;j<8;j++){
           if(!loaded&&j===4){
-            if(this.opt.intimate)at(.56,'hinge',.072,'drive',.81);
+            at(.56,'hinge',.072,'drive',.81);
             continue;
           }
           at((j+.35)/8,'rind',.027,'result');
@@ -847,11 +890,9 @@ export class BenchAudio {
           for(let i=0;i<count;i++){
             at((i+.50)/count,'vinyl',.136,'result');
             at((i+.53)/count,'hard',.099,'drive',.84);
-            if(this.opt.intimate){
-              // The faulty roller slips instead of indexing the next letter.
-              if(loaded)at((i+.81)/count,'ratchet',.119);
-              else if(!i)at((i+.61)/count,'snag',.073);
-            }else at((i+.70)/count,loaded?'ratchet':'snag',.088);
+            // A slipping roller cannot index the next letter.
+            if(loaded)at((i+.81)/count,'ratchet',.119);
+            else if(!i)at((i+.61)/count,'snag',.073);
             if(i+1<count&&text[i]!==text[i+1])at((i+.92)/count,'button',.066);
           }
         }
@@ -872,7 +913,7 @@ export class BenchAudio {
         break;
       case 10:
         if(kind==='turn')for(let i=0;i<6;i++){
-          if(!this.opt.intimate||loaded){
+          if(loaded){
             at((i+.45)/6,'woodchip',.052,'result');
             at((i+.72)/6,'flint',.036,'result',.81);
           }else{
@@ -892,7 +933,7 @@ export class BenchAudio {
         if(key==='probe'&&forward){at(.31,'ratchet',.088);at(.66,'shoe',.09)}
         if(['low','middle','finish','drive'].includes(key)){
           at(.08,'iron',.079);
-          if(this.opt.intimate&&!loaded)at(.56,'shoe',.081,'drive',.75);
+          if(!loaded)at(.56,'shoe',.081,'drive',.75);
         }
         break;
       case 13:
@@ -940,7 +981,7 @@ export class BenchAudio {
       // original surface at the stopped position, even after a long hold.
       // A late download may join an active stroke here, never by itself.
       const prior=g.drag;
-      if(prior&&(prior.cleaning||prior.machine||this.opt.intimate)&&
+      if(prior&&
         (t-g.t>.26||(!prior.rotor&&!prior.detail&&this._pack(e.id))))this._silence(t);
       const d=g.drag||=this._drag({...e,p:g.p});
       const rough=!e.clean&&!e.good,drag=rough?1.065:1;
@@ -953,16 +994,16 @@ export class BenchAudio {
       const reverse=d.cleaning?(e.p>1/3&&e.p<2/3?.91:1):delta<0?(friction?.85:.79):1;
       // The cutter keeps spinning under a slipping pencil, but the wood
       // loses contact on the flat side once per revolution.
-      const slip=this.opt.intimate&&e.id===10&&e.kind==='turn'&&!e.good;
+      const slip=e.id===10&&e.kind==='turn'&&!e.good;
       let stops=slip?.21+.79*(.5+.5*Math.cos(e.p*12*Math.PI)):e.id===19&&d.mat==='shear'&&!e.good&&e.p>.38&&e.p<.62?.24:1;
       // Ease off as the feed, slide or pawl misses its mark. A healthy
       // neighbouring part carries on. The tool never introduces a free tick.
-      if(this.opt.intimate&&!e.good&&action(e)){
+      if(!e.good&&action(e)){
         const losing=(at,spread)=>{
           const q=bound(1-Math.abs(e.p-at)/spread);
           return 1-.87*q*q*(3-2*q);
         };
-        if(e.id===2)stops*=losing(.39,.064);
+        if(e.id===2)stops*=losing(.39,.075);
         if(e.id===5)stops*=losing(42/48,.041);
         if(e.id===6&&e.key!=='rock'){
           // The arm misses one side of the fruit. The gear clicks continue
@@ -970,6 +1011,8 @@ export class BenchAudio {
           const gap=bound((Math.abs(e.p-.55)-.061)/.044);
           stops*=.057+.943*gap*gap*(3-2*gap);
         }
+        if(e.id===7&&e.kind==='press'&&e.p>.3)stops*=.74;
+        if(e.id===9&&e.kind==='turn')stops*=losing(.84,.079);
         if(e.id===11)stops*=losing(.25,.068)*losing(.75,.068);
         if(e.id===12)stops*=losing(9/16,.135);
         if(e.id===16)stops*=losing(6/11,.122);
@@ -1083,19 +1126,19 @@ export class BenchAudio {
     const ratio=(delta<0?.84:1)*(k%2?.97:1.07);
     switch(e.id){
       case 2:
-        const boundGuide=this.opt.intimate&&!e.good&&k>=12&&k<=16;
+        const boundGuide=!e.good&&k>=12&&k<=16;
         h('needle',boundGuide?.037:.068,0,ratio);
         if(['sew','sample'].includes(e.key)||!e.key){
-          const slipped=this.opt.intimate&&!e.good&&k>=12&&k<=16;
+          const slipped=!e.good&&k>=12&&k<=16;
           h('seam',slipped?.026:.057,slipped?.038:.004,slipped?.81:1.05,'result');
         }
-        if(!e.fixed&&k===13)h('snag',this.opt.intimate?.092:.052,this.opt.intimate?.057:.007,.89);
+        if(!e.fixed&&k===13)h('snag',.092,.057,.89);
         if(k%2===0)h('iron',.031,.021,1.18);return;
       case 3: h('rubber',.043,0,ratio*.9);return;
       case 4: h('celluloid',.044,0,ratio*1.45);return;
       case 6:
         if(e.key!=='rock'&&!/wood|test piece/.test(label(e))&&
-          !(this.opt.intimate&&!e.good&&k===5))h('peel',.032,.004,ratio,'result');
+          !(!e.good&&k===5))h('peel',.032,.004,ratio,'result');
         h('ratchet',.039,0,ratio);return;
       case 8: h('bearing',.044,0,ratio*.89);return;
       case 9: h('detent',.042,0,ratio*.86);return;
@@ -1106,7 +1149,7 @@ export class BenchAudio {
         h('bearing',.026,0,ratio);return;
       case 12:
         if(['low','middle','finish','drive'].includes(e.key)){
-          const skip=this.opt.intimate&&!e.good&&k>=9&&k<=11;
+          const skip=!e.good&&k>=9&&k<=11;
           h('bearing',skip?.011:.033,0,ratio);return;
         }break;
       case 13:
@@ -1119,7 +1162,7 @@ export class BenchAudio {
         return;
       case 16:
         if(e.kind==='press'&&delta>0){
-          if(this.opt.intimate&&!e.good&&k===7)return;
+          if(!e.good&&k===7)return;
           if(k%2)h('zip',.069,0,ratio*1.13);
           return;
         }
@@ -1148,6 +1191,13 @@ export class BenchAudio {
     const e=normalize(event),[shell]=profiles[e.id]||profiles[1];
     if(this.g) {if(this.g.stroke)return;this.g.stroke=true}
     const h=(name,v,t=0,r=1,b='result')=>this._hit(e,b,name,v,t,r);
+    // Align the short recorded surface detail to the physical stop.
+    // A released partial motion never produces an impact or a print.
+    const actual=this._pack(e.id)?.contacts?.has(e.key);
+    if(actual&&e.kind!=='fit'&&e.key!=='aligned'&&e.key!=='fixed'&&
+        !['look','write','pluck','turn','wind'].includes(e.kind)){
+      this._seat(e,action(e)?.055:['thread','paper'].includes(e.kind)?.044:.068);
+    }
     if(!action(e)){
       if(e.kind==='fit'||e.key==='fixed'||e.key==='aligned')this._seat(e,e.good?.125:.092);
       if(e.key==='fixed'||e.key==='aligned'){
@@ -1278,7 +1328,7 @@ export class BenchAudio {
         h(e.good?'air':'snag',.083,.023,1.27);this._vib(15);break;
       case 12:
         h('bearing',.096,0,1.02,'drive');h(e.good?'iron':'snag',.107,.02,.9);
-        if(e.good)h('ratchet',this.opt.intimate?.125:.097,this.opt.intimate?.099:.041,.78);
+        if(e.good)h('ratchet',.125,.099,.78);
         this._vib(e.good?18:9,e.good?0:29);break;
       case 13:
         h('whir',.023,0,1.17,'drive');
@@ -1286,7 +1336,7 @@ export class BenchAudio {
         this._vib(7);break;
       case 14:
         h('buckle',.047,0,1.1,'drive');
-        if(this.opt.intimate&&!(e.good||e.fixed)){
+        if(!(e.good||e.fixed)){
           h('snag',.074,.038,.92);
           h('paper',.045,.158,.8);
         }else h(e.good||e.fixed?'flap':'snag',.108,.063,1.04);

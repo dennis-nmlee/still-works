@@ -5,12 +5,12 @@ root=Path(__file__).resolve().parent
 def files(name):
     return re.search("(?:files|media)='([^']+)'",(root/name).read_text()).group(1).split()
 bundle={path.split('?')[0] for path in files('sw.js')+files('offline.js') if path!='./'}
-bundle.update(['listen.html','listen.js','SOUND.md','field-a.md','field-b.md','audio10-notes.md','audio11-notes.md','audio12-notes.md','REFERENCES.md','CREDITS.txt'])
+bundle.update(['listen.html','listen.js','SOUND.md','field-a.md','field-b.md','audio10-notes.md','audio11-notes.md','audio12-notes.md','audio13-notes.md','audio13-prompts.json','REFERENCES.md','CREDITS.txt'])
 bundle.discard('sw.js')
 for name in sorted(bundle):
     assert '/' not in name and (root/name).is_file(),name
     if not name.endswith(('.js','.html')):continue
-    for dependency in re.findall(r"""(?:from |src=|href=)['"](?:\./)?([\w.-]+\.(?:js|css|webp))""",(root/name).read_text()):
+    for dependency in re.findall(r"""(?:from |src=|href=)['"](?:\./)?([\w.-]+\.(?:json|js|css|webp))""",(root/name).read_text()):
         assert dependency in bundle,dependency
 target=Path(sys.argv[1] if len(sys.argv)>1 else 'Still-Works-HTML5.zip')
 with zipfile.ZipFile(target,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:

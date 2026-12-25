@@ -1,18 +1,18 @@
-import {jobs} from './jobs.js?v=12'
-import {create,pilot,pad,clone,operations,step,act,dial,view,commit,increment,calibrated,coupled,hints,colors} from './engine.js?v=12'
-import {BenchAudio} from './audio.js?v=12'
-import {draw} from './mechanism.js?v=12'
+import {jobs} from './jobs.js?v=13'
+import {create,pilot,pad,clone,operations,step,act,dial,view,commit,increment,calibrated,coupled,hints,colors} from './engine.js?v=13'
+import {BenchAudio} from './audio.js?v=13'
+import {draw} from './mechanism.js?v=13'
 import {$,btn,icon,esc,tile,modal,photograph,load} from './ui.js?v=5'
 import {record} from './record.js?v=5'
 
-import {createStory,after} from './story.js?v=12'
+import {createStory,after} from './story.js?v=13'
 import {panBench,snapshot} from './travel.js?v=8'
-import {turns as rotate,phaseAt,regrip,fitting,lineTo,flourish} from './hands.js?v=12'
-import {offlineCard,inspectCache,saveAll} from './offline.js?v=12'
+import {turns as rotate,phaseAt,regrip,fitting,lineTo,flourish} from './hands.js?v=13'
+import {offlineCard,inspectCache,saveAll} from './offline.js?v=13'
 import {Score} from './score.js?v=9'
-import {listeningLayers,listeningParts,runKey,listeningState} from './listening.js?v=12'
-import {inspection,notes} from './inspect.js?v=12'
-import {probes} from './probes.js?v=12'
+import {listeningLayers,listeningParts,runKey,listeningState} from './listening.js?v=13'
+import {inspection,notes} from './inspect.js?v=13'
+import {probes} from './probes.js?v=13'
 const hosted=window.self!==window.top||document.documentElement.hasAttribute('data-embedded')
 const params=new URLSearchParams(location.search)
 const test=Number(params.get('job')),sandbox=!!jobs[test]||params.has('qa')||params.has('record')
@@ -30,9 +30,9 @@ if(db.opt.volume===0)db.opt.music=false
 db.opt.intimate??=true
 let s=db.state,opt=db.opt,listen=null,practice=false,past=db.past,historyPoint=db.last,saving=true
 let audio=new BenchAudio(), panel=$('panel'),cv=$('mechanism'),ctx=cv.getContext('2d'),field=$('object')
-import {decisions,needsDecision,chooseRepair} from './decisions.js?v=12'
-import {shape,layout,prompt,cleanTime,sweeping,strokes,follow} from './strokes.js?v=12'
-import {makeGuide,lap} from './guide.js?v=12'
+import {decisions,needsDecision,chooseRepair} from './decisions.js?v=13'
+import {shape,layout,prompt,cleanTime,sweeping,strokes,follow} from './strokes.js?v=13'
+import {makeGuide,lap} from './guide.js?v=13'
 const guide=makeGuide(field)
 const trial=()=>!listen&&!ending()&&needsDecision(s)
 const slot=()=>s.pick?.key===current()?.key?s.pick?.slot:undefined
@@ -136,9 +136,9 @@ function progress(){
  let n=Object.keys(s.parts).length, j=jobs[s.id]
  return (listen?'Listening':practice?'Replay':sandbox?'Practice':s.done?'Restored':'Job')+' '+pad(s.id)+' / 20 <b aria-label="'+n+' of '+j.steps.length+'">'+j.steps.map((o,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</b>'
 }
-import {Stamp} from './stamp.js?v=12'
-import {Bench} from './workshop.js?v=12'
-import {Software} from './software.js?v=12'
+import {Stamp} from './stamp.js?v=13'
+import {Bench} from './workshop.js?v=13'
+import {Software} from './software.js?v=13'
 let stage,soft,turning=false,orbitTouch=null,rendererId=0
 const strip=$('print'),live=$('live'),fallback=$('soft'),press=$('press')
 function refresh(){const m=motion;if(!m)paint();else if(finger)paint(m.p,m.phase,m.o,m.v)}
@@ -708,7 +708,7 @@ window.addEventListener('pagehide',sleep)
 window.addEventListener('pageshow',wake)
 new ResizeObserver(()=>{if(!motion){if(s.angle!=null)showStudy(visibleState(),shown);paint()}}).observe(field)
 
-import {piece} from './album.js?v=12'
+import {piece} from './album.js?v=13'
 function album(){
  const arr=Object.values(db.album),featured=db.story?.featured
  if(featured)arr.sort((a,b)=>Number(b.id===featured)-Number(a.id===featured))
@@ -775,7 +775,7 @@ function preferences(){
  const label=(n,t,html)=>'<label class="line">'+t+html+'</label>'
  const check=(n,t)=>label(n,t,'<input data-pref="'+n+'" type="checkbox" '+((n==='closeup'?opt[n]!==false:opt[n])?'checked':'')+'>')
  const range=(n,t,min=0,max=100)=>label(n,t,'<input type="range" data-pref="'+n+'" min="'+min+'" max="'+max+'" value="'+(n==='size'?opt.size:(opt[n]??.55)*100)+'">')
- modal('Sound & comfort',check('mute','Mute all sounds')+check('intimate','Close microphone')+check('music','Background music')+range('volume','Music volume')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','More detail'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
+ modal('Sound & comfort',check('mute','Mute all sounds')+check('intimate','ASMR detail')+'<p class="soft">Each tool has its own close sound. Switch off for the previous mix. <a href="listen.html?v=13" target="_blank" rel="noopener" style="color:inherit">Compare sounds</a></p>'+check('music','Background music')+range('volume','Music volume')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','More detail'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
  (!navigator.vibrate?'<p class="soft">Vibration is unavailable in this browser.</p>':'')+check('smooth','Soften scratches')+check('captions','Sound captions')+check('left','Left-handed tools')+check('buttons','Use large buttons for gestures')+check('guided','Skip fault finding')+check('closeup','Follow the wheels on stamp return')+label('pace','Movement','<select data-pref="pace">'+[['slow','Slow'],['extra','Extra slow'],['brisk','Moderate']].map(([k,t])=>'<option value="'+k+'" '+((opt.pace||'slow')===k?'selected':'')+'>'+t+'</option>').join('')+'</select>')+check('reduced','Reduce motion')+range('size','Text size',100,145)+
  '<p class="soft">Start on the green ring and follow the dots. Lift and regrip to continue a turn. For fittings, choose a position first, then guide the part into place. With large buttons enabled, hold the machine to pause a stroke. Progress stays in this browser.</p>'+(sandbox||hosted?'':offlineCard())+btn('dismiss','Done','primary'))
  if(!sandbox&&!hosted)inspectCache()
@@ -963,7 +963,7 @@ else if(db.end===3&&s.id===20&&s.done)album()
 document.documentElement.classList.remove('starting')
 if(!hosted&&'serviceWorker'in navigator&&window.isSecureContext&&!sandbox)navigator.serviceWorker.register('sw.js').catch(()=>{})
 
-if(['rapid','run'].includes(params.get('qa')))import('./qa.js?v=12').then(({campaign})=>campaign({snapshot:()=>JSON.parse(localStorage.getItem(store)),jobs,busy:()=>!!motion}))
+if(['rapid','run'].includes(params.get('qa')))import('./qa.js?v=13').then(({campaign})=>campaign({snapshot:()=>JSON.parse(localStorage.getItem(store)),jobs,busy:()=>!!motion}))
 // Run an ordinary first repair and capture the game's own frames and master bus.
 if(params.has('record')&&params.has('fresh')&&s.id===1){
  let d=document.createElement('button');d.textContent='Capture stamp trial';d.style='position:fixed;bottom:0;right:0;background:#102924;color:#fff';document.body.append(d)

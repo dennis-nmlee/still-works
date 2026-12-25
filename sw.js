@@ -1,4 +1,4 @@
-const name='still-works-12', files='./ index.html listen.html listen.js?v=12 guide.js?v=12 decisions.js?v=12 strokes.js?v=12 inspect.js?v=12 probes.js?v=12 anchors.js?v=12 field-a.js field-b.js Lora-OFL.txt OFL.txt title.webp chapters.webp game.js?v=12 offline.js?v=12 hands.js?v=12 album.js?v=12 story.js?v=12 score.js?v=9 listening.js?v=12 travel.js?v=8 story.css?v=12 bench.css?v=12 ui.js?v=5 engine.js?v=12 jobs.js?v=12 output.js?v=12 record.js?v=5 mechanism.js?v=12 audio.js?v=12 cover.webp stamp.js?v=12 frames.js workshop.js?v=12 lathe.js?v=8 lighting.js?v=8 modelsA.js?v=12 modelsB.js?v=12 modelsC.js?v=12 software.js?v=12 radiance.js?v=12 volumes.js?v=12 sw-bench.webp sw-light.webp sw-initial00.webp type.woff2 note.woff2 paper.webp'.split(' ')
+const name='still-works-13', files='./ index.html listen.html audio13-prompts.json listen.js?v=13 guide.js?v=13 decisions.js?v=13 strokes.js?v=13 inspect.js?v=13 probes.js?v=13 anchors.js?v=13 field-a.js field-b.js Lora-OFL.txt OFL.txt title.webp chapters.webp game.js?v=13 offline.js?v=13 hands.js?v=13 album.js?v=13 story.js?v=13 score.js?v=9 listening.js?v=13 travel.js?v=8 story.css?v=13 bench.css?v=13 ui.js?v=5 engine.js?v=13 jobs.js?v=13 output.js?v=13 record.js?v=5 mechanism.js?v=13 audio.js?v=13 cover.webp stamp.js?v=13 frames.js workshop.js?v=13 lathe.js?v=8 lighting.js?v=8 modelsA.js?v=13 modelsB.js?v=13 modelsC.js?v=13 software.js?v=13 radiance.js?v=13 volumes.js?v=13 sw-bench.webp sw-light.webp sw-initial00.webp type.woff2 note.woff2 paper.webp'.split(' ')
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(name)
  await c.addAll(files.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))
@@ -13,6 +13,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
   try{
    for(const req of await c.keys()){
     if(/\/(m(2|5|6|7|8|9|11|12|18|19)|lamp19)[.]webp$/.test(req.url))continue
+    if(/\/workshop[0-9]+[.]mp3$/.test(req.url))continue
     if(!req.url.startsWith(self.registration.scope)||!/[.](webp|mp3)$/.test(req.url)||await dest.match(req))continue
     const r=await c.match(req)
     if(r?.ok)await dest.put(req,r)
@@ -24,7 +25,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 })()))
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url)
- if(e.request.method!=='GET'||!u.href.startsWith(self.registration.scope)||u.search&&!/^\?v=(?:[56789]|10|11|12)$/.test(u.search))return
+ if(e.request.method!=='GET'||!u.href.startsWith(self.registration.scope)||u.search&&!/^\?v=(?:[56789]|10|11|12|13)$/.test(u.search))return
  e.respondWith((async()=>{
    const c=await caches.open(name)
    const nav=e.request.mode==='navigate'

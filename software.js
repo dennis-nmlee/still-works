@@ -1,9 +1,9 @@
 // CPU path for devices without a WebGL 2 context. The workshop generates one
 // set of articulated model matrices for both renderers. The nearest visible
 // fragment wins in a reciprocal depth buffer, including on intersecting parts.
-import {Radiance,access,ground,readProbe} from './radiance.js?v=12'
+import {Radiance,access,ground,readProbe} from './radiance.js?v=13'
 import {Assembly,shape,aim,point,unit} from './lathe.js?v=8'
-import {followLens,orient,build,repairTool,WorkshopCamera,changedScene} from './workshop.js?v=12'
+import {followLens,orient,build,repairTool,WorkshopCamera,changedScene} from './workshop.js?v=13'
 
 const {sin,cos,sqrt,abs,min,max,ceil,floor}=Math
 const sun=unit([-.575,.707,.412]),light=aim(sun,[0,0,0])

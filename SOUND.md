@@ -1,8 +1,14 @@
 # Bench sound
 
+[Version 13 audio design and tests](audio13-notes.md) · [Prompts](audio13-prompts.json) · [Listening bench](https://dennis-nmlee.github.io/still-works/listen.html?v=13)
+
+The current ASMR detail mix uses twenty dedicated detail packs. Turning ASMR detail off selects the v12 near packs. Both use the current linear master stage. The optional score is unchanged.
+
+## Previous versions
+
 [Compare ASMR and Classic](https://dennis-nmlee.github.io/still-works/listen.html?v=12) · [Version 12 audio design and test record](audio12-notes.md)
 
-The new default plays one near-field stereo pack per machine. Turning off **Close microphone** selects the earlier workshop packs described below. Both modes play locally and require no microphone access. Keep the same speaker level and begin low when comparing. The sound comparison page leaves campaign saves and preferences untouched.
+The version 12 default plays one near-field stereo pack per machine. Turning off **Close microphone** in that edition selected the earlier workshop packs described below. Both modes play locally and require no microphone access. Keep the same speaker level and begin low when comparing. The sound comparison page leaves campaign saves and preferences untouched.
 
 [Version 10 · 60 contact points, material synthesis, case resonance, levels and reproduction steps](audio10-notes.md)
 

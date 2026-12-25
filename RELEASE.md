@@ -1,5 +1,18 @@
 # Still Works · Animated workshop
-## Close microphone · version 12
+
+## ASMR detail · version 13
+
+[Play](https://dennis-nmlee.github.io/still-works/?v=13) · [Compare all 20 machines](https://dennis-nmlee.github.io/still-works/listen.html?v=13) · [Read the exact prompts](audio13-prompts.json)
+
+Listen for the difference between the hairs curling over the edge of a numeral, the short stop as a catch seats and the light return of the digit wheels. Under **Sound & comfort**, turn **ASMR detail** off for the v12 material sounds. The comparison page uses each edition's game level and plays no music. It does not change your game.
+
+[Measurements and limitations](audio13-notes.md)
+
+Existing saves carry over. To refresh the offline copy, open the game online and use **Save all 20 repairs offline** again.
+
+## Earlier release · version 12
+
+
 
 [Play](https://dennis-nmlee.github.io/still-works/?v=12) · [Compare the sound](https://dennis-nmlee.github.io/still-works/listen.html?v=12) · [Audio checks](audio12-notes.md)
 
