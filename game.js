@@ -2,8 +2,8 @@ import {jobs} from './jobs.js'
 import {create,pilot,pad,clone,operations,step,act,dial,view,commit,increment,calibrated,coupled,hints,colors} from './engine.js'
 import {BenchAudio} from './audio.js'
 import {draw} from './mechanism.js'
-import {$,btn,icon,esc,tile,modal,photograph,load} from './ui.js'
-import {record} from './record.js'
+import {$,btn,icon,esc,tile,modal,photograph,load} from './ui.js?v=3'
+import {record} from './record.js?v=3'
 
 const params=new URLSearchParams(location.search)
 const test=Number(params.get('job')),sandbox=!!jobs[test]||params.has('qa')||params.has('record')
@@ -88,7 +88,7 @@ function tell(op){
 }
 function render(){
  clearTimeout(delay)
- const j=jobs[s.id],o=current(),v=visibleState(o),first=!listen&&!s.done&&o.index===0
+ const j=jobs[s.id],o=current(),v=visibleState(o),first=!listen&&!s.done&&o?.index===0
  const end=ending(),done=s.done&&!end&&!listen
  $('meta').innerHTML=progress()
  $('job').textContent=listen?j.name:end&&db.end===1?'The last impression':j.name
@@ -105,6 +105,9 @@ function render(){
   if(!listen&&s.id===1&&o.key==='open')controls+=btn('retry','Print again','secondary')
   if(!listen&&s.id===1&&o.key==='print2')controls+=btn('batch','Finish strip','secondary')
  }
+ if(!listen&&!done&&!end&&!o.options&&o.index>0&&['brush','cloth','turn','wind','pluck','write','thread'].includes(o.kind)&&!o.parallel&&!o.key.startsWith('print')&&o.key!=='finish'){
+   controls+=btn('againHere',icon('turn'),'try','title="Try without advancing" aria-label="Try without advancing"')
+ }
  $('controls').innerHTML=controls
  setButton('undo',listen||practice&&done?'Return':'Undo',!listen&&(!practice||!done)&&(done||end||!past.length&&!s.travel),listen?'back':'undo')
  setButton('tray',done?'Result':listen?'Mix':'Tray'+(s.tray.length?' · 1':''),false,done?'album':listen?'sound':'tray')
@@ -115,6 +118,7 @@ function render(){
  if(practice&&!s.done&&!listen)$('controls').insertAdjacentHTML('beforeend',btn('home','Leave replay','minor'))
  let ix=s.angle??(done?10:o?.photo||0)
  if(end)ix=o.photo
+ if(!listen&&!done&&s.id===1&&s.angle==null&&o.key==='open')ix=0
  shown=ix
  photograph(v.id,ix,v,s.angle!=null).then(ok=>{if(ok===false){s.peek=true;$('cut').classList.add('show');notice('Working offline in the mechanism view.')}})
  field.setAttribute('aria-label',o?.label||'See result')
@@ -175,6 +179,7 @@ function stop(cancel=false){
    if(!cancel&&rotate(o.kind))s.travel=m.p
    render();return
  }
+ if(m.repeat){render();return}
  if(listen){
   s.phase=m.phase
   if(s.id===1){s.n=99;s.value='0099'}
@@ -199,11 +204,12 @@ function stop(cancel=false){
  if(s.done&&!practice&&s.id!==20)db.album[s.id]=commit(s)
  if(!s.error&&o.wrong)s.peek=false
  alt=0;render()
- if(batch&&s.id===1&&!s.done&&step(s).key==='print3'||batch&&s.id===1&&!s.done&&step(s).key==='finish')auto(current())
+ if(batch&&s.id===1&&!s.done&&['print3','finish'].includes(step(s).key))auto(current())
  else batch=false
 }
 function animate(m){
  if(!m)return
+ if(params.get("qa")==="rapid"){move(1);stop();return}
  const {o}=m,slow=listen?.slow||o.key==='slow'
  const duration=params.get('qa')==='run'?20:(opt.reduced?260:rotate(o.kind)?820:o.kind==='press'?520:640)*(slow?2:1)
  const base=m.p,t0=performance.now(),spring=['press','snap','fit'].includes(o.kind)
@@ -300,6 +306,12 @@ function home(){
 function replay(id){
  practice=true;listen=null;s=create(id);past=[];historyPoint=null;panel.close();render()
 }
+function rehearsal(){
+ const o=current()
+ if(!o||motion)return
+ const m=start({...o,options:undefined},undefined,.5)
+ if(m){m.repeat=true;animate(m)}
+}
 function mix(){
  modal('Listening bench','<h3>'+jobs[s.id].name+'</h3><p>Tap the machine as often as you like. Your saved repair stays in the cabinet.</p>'+
  '<div class="row">'+['all','contact','drive','result'].map((k,i)=>btn('layer'+k,['All','Contact','Drive','Result'][i],listen.mode===k?'selected':'')).join('')+'</div>'+
@@ -380,6 +392,7 @@ document.addEventListener('click',ev=>{
  audio.unlock()
  if(k==='act')auto(o)
  if(k==='alt')auto(operations(s)[1])
+ if(k==='againHere')rehearsal()
  if(k==='batch'){batch=true;auto(o)}
  if(k==='retry')auto({...j.steps[1],key:'retry'})
  if(k.startsWith('opt'))choose(+k.slice(3))
@@ -432,7 +445,7 @@ setup();render()
 if(db.end===3&&s.id===20&&s.done)album()
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!sandbox)navigator.serviceWorker.register('sw.js').catch(()=>{})
 
-if(params.get('qa')==='run')import('./qa.js').then(({campaign})=>campaign({snapshot:()=>JSON.parse(localStorage.getItem(store)),jobs,busy:()=>!!motion}))
+if(['rapid','run'].includes(params.get('qa')))import('./qa.js?v=3').then(({campaign})=>campaign({snapshot:()=>JSON.parse(localStorage.getItem(store)),jobs,busy:()=>!!motion}))
 // Run an ordinary first repair and capture the game's own frames and master bus.
 if(params.has('record')&&params.has('fresh')&&s.id===1){
  let d=document.createElement('button');d.textContent='Capture stamp trial';d.style='position:fixed;bottom:0;right:0;background:#102924;color:#fff';document.body.append(d)

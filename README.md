@@ -19,7 +19,7 @@ Use a current browser. From the directory containing index.html run `python3 -m 
 ## Edit and test
 
 - jobs.js contains the English repair cards, owner notes, diagnostic text, choice outcomes and hint sources. engine.js contains persistent state, operation dependencies and the numbering, ink and loop models. output.js contains the other functional tests. game.js binds events and handles the campaign. mechanism.js, ui.js and audio.js render them.
-- [Mechanism notebook](REFERENCES.md) · [Sound notes](SOUND.md) · [All twenty results](TESTS.md)
+- [Browser playtest](RELEASE.md) · [Mechanism notebook](REFERENCES.md) · [Sound notes](SOUND.md) · [All twenty results](TESTS.md)
 - [Isolated job](https://dennis-nmlee.github.io/still-works/?job=5) accepts numbers 1 through 20. Append `&fresh` for an empty practice state. The ordinary campaign uses a separate local storage entry.
 - Run `node test.mjs` and `node audio-offline.mjs` on a current Node version. Optional renderer tests use `node mech.cjs` with @napi-rs/canvas installed. [Accelerated UI checks](https://dennis-nmlee.github.io/still-works/?qa=run&fresh) exercise the game through its controls in a separate test save. [Audio](https://dennis-nmlee.github.io/still-works/audio.html), [cutaways](https://dennis-nmlee.github.io/still-works/mech.html) and [phone viewport lab](https://dennis-nmlee.github.io/still-works/phone.html) run in a browser.
 - `?record&fresh` exposes a local gameplay recorder for supported browsers. It recomposes live game canvases and text and captures only the game audio bus. No microphone or upload is used.
