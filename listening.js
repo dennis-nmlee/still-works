@@ -1,4 +1,4 @@
-import {dial,create,step,act} from './engine.js'
+import {dial,create,step,act} from './engine.js?v=10'
 
 // Several final tasks use the sample the machine has already produced.
 // Offer those separately so Run always operates the drive and its output.

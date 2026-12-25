@@ -1,5 +1,7 @@
 # Bench sound
 
+[Version 10 · 60 contact points, material synthesis, case resonance, levels and reproduction steps](audio10-notes.md)
+
 The mechanical sounds are original procedural synthesis in `audio.js`. The music box uses individual comb pitches selected for this game. No recordings from reference media were used.
 
 ## Optional music

@@ -143,6 +143,12 @@ async function exercise(browser){
     }
    }else if(j.id===4&&op.key==='finish')await interrupted()
    else await click(op.options?'opt'+op.right:'act')
+   if(op.key==='open'){
+    const {probes}=await import('./probes.js')
+    const i=probes[j.id].fault
+    await click('testSite'+i,'locate')
+    assert((await read()).state.survey.solved)
+   }
   }
   assert.ok((await read()).state.done,'Job '+j.id+' functional test')
   console.log('Job '+j.id+' passed')

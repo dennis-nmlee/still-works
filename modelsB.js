@@ -40,11 +40,16 @@ export function modelsB(R,s) {
  switch(s.id){
  case 8: {
   // Spool brake, feed clutch, two wire guides and a vertical former.
-  const down=at('press','form','fasten')?p:0, fold=ease((down-.27)/.47)
+  const actuating=at('press','form','fasten'),down=actuating?p:0
+  const returned=actuating&&s.latched?1-down:0
+  const fold=s.latched?1:ease((down-.27)/.41)
   const grip=at('clutch')?p:at('grip')?s.latched?0:1-p:+!!(a.clutch&&!a.grip)
   const threaded=action('fixed',s.fixed,1),far=action('aligned',s.aligned,1)
   const wrongThread=at('fixed')?(s.fault?1-threaded:selected('fixed',1)===false?ease(p):0):0
-  const advance=(a.spool?.41:at('spool')?p*.41:0)+threaded*.33+down*.13*threaded
+  // The fixed clutch resists rollback as the slide retreats. The moving
+  // grip pulls a fresh staple length ONLY during a completed return.
+  const paid=Number(!!a.form)+Number(!!a.fasten)+(at('form','fasten')?returned:0)
+  const advance=(a.spool?.41:at('spool')?p*.41:0)+threaded*.33+paid*.18*threaded
   const centre=1.48, spoolX=-.99,spoolY=1.70
   box(0,.128,0,5.02,.256,1.97,'rubber',.115)
   box(0,.275,0,5.18,.25,2.03,'black',.105)
@@ -113,7 +118,7 @@ export function modelsB(R,s) {
    for(const r of pair)axleX(x+r*.068,2.49,.546,.069,.015,'iron')
    box(x,2.489,.437,.11,.179,.078,'brass')
   }
-  let jaw=.396+.161*down
+  let jaw=.478-.148*down
   box(jaw,2.38,.51,.338,.143,.24,'brass',.024)
   aroundZ(.276,2.59,.55,.47*grip,()=>{
    box(.181,.029,0,.474,.13,.216,'steel',.029)
@@ -172,11 +177,24 @@ export function modelsB(R,s) {
   box(centre-.27+.54*far,1.821,.746,.056,.091,.029,'copper',.011)
   box(centre,1.435-descent,.56,.787,.6,.347,'steel',.043)
   box(centre,1.349-descent,.748,.591,.39,.05,'chrome',.017)
-  if(threaded>.03&&!d.pages&&!(at('fasten')&&s.latched)&&a.fixed&&(!at('grip')||grip<1)){
-   const rad=fold*PI/2,leg=.19, y=1.117-ease((down-.6)/.4)*.433
-   const len=leg*(.24+.76*far)
-   const feed=at('grip')?1-grip:1
-   if(feed>0)group((1-feed)*-.54,(1-feed)*.42,0,0,0,0,()=>path([[centre-.26-leg*cos(rad),y-leg*sin(rad),.56],[centre-.26,y,.56],[centre+.26,y,.56],[centre+.26+len*cos(rad),y-len*sin(rad),.56]],.031*min(1,3*feed),'chrome'))
+  // The last short staple can pierce the scrap without clinching. It falls
+  // away as the handle rises. The formed test piece rests beside it.
+  function staple(angle,len,travel,fall,trial){
+   const rad=angle*PI/2,leg=.19
+   const y=1.117-.433*travel
+   const shift=trial?-1.166:0
+   group(centre+(shift+.384)*fall,(1-fall)*y+.046*fall+.21*sin(PI*fall),.56+.728*fall,-PI/2*fall,.35*fall,0,()=>{
+    path([[-.26-leg*cos(rad),-leg*sin(rad),0],[-.26,0,0],[.26,0,0],[.26+len*cos(rad),-len*sin(rad),0]],.028,'chrome')
+   })
+  }
+  if(a.press||at('press'))staple(a.press?1:fold,.103,a.press||s.latched?1:range(down,.63,.96),a.press?1:range(returned,0,.62),true)
+  if(a.form||at('form')&&s.latched)staple(1,.19,1,a.form?1:range(returned,0,.62),false)
+  if(a.fixed&&(!at('grip')||grip<1)){
+   const feed=at('grip')?1-grip:at('form','fasten')&&s.latched?returned:1
+   if(feed>0){
+    if(feed>=1&&(!s.latched||!actuating))staple(fold,.19*(.24+.76*far),range(down,.63,.96),0,false)
+    else rod([centre-.45,1.117,.56],[centre-.45+.90*feed,1.117,.56],.028,'chrome')
+   }
   }
   if(at('fixed','straight','clutch','grip','clean'))focus(.28,2.4,.48,1.14)
   else if(at('spool','open'))focus(-.97,1.74,.441,1.34)
@@ -189,14 +207,18 @@ export function modelsB(R,s) {
   // signals its left neighbour with a peg on the carry rotor.
   const enamel='#203f38',dark='#132c29',pitch=.486,n=8,x0=-pitch*3.5
   const keyPress=at('small','nines','load'),clearAt=at('reset','clear')?p:0
-  const crank=at('sum','fault','verify','finish')?turn:0
+  // The setting register and accumulator have separate clearing levers.
+  // Each addition uses two forward turns, one per operand.
+  const keyTravel=s.latched?1:p,small=at('small')
+  const transfer=keyPress?range(keyTravel,small?.22:.4,.715):0
+  const inputReset=keyPress?range(keyTravel,.72,.83):range(clearAt,.32,.53)
+  const crank=keyPress?transfer:at('sum','fault','verify','finish')?turn:0
   const lever=action('fixed',s.fixed), right=action('aligned',s.aligned,1)
   const misplaced=at('aligned')?(s.fault?1-right:!s.moving?0:s.wrong?ease(p):.19*sin(PI*p)):0
   const readout=(at('verify','fault','finish')?'0999':(s.value||'0000')).padStart(n,'0').slice(-n)
-  const keyTravel=s.latched?1:p
-  const loadStep=at('nines','load')?min(4,floor(keyTravel*4+.43)):0
-  const entered=at('nines','load')?['0000','0009','0099','0999','0001'][loadStep]:
-   at('small')?keyTravel<.23?'0000':keyTravel<.72?'0007':'0002':
+  const loadStep=at('nines','load')?min(3,floor(keyTravel*7.5+.5)):0
+  const entered=keyPress?(keyTravel>=.9?(small?'0002':'0001'):inputReset>.5?'0000':
+     small?(keyTravel<.12?'0000':'0007'):['0000','0009','0099','0999'][loadStep]):
    at('sum')||at('reset')&&p<.47?'0002':
    a.nines&&(!a.clear&&!(at('clear')&&p>.47)||a.load)?'0001':'0000'
   box(0,.209,.187,5.153,.321,4.281,'rubber',.123)
@@ -238,13 +260,14 @@ export function modelsB(R,s) {
    let x=x0+j*pitch,delay=(n-j-1)*.147
    let scroll=ease((turn-(at('verify')?.45:.11)-delay)/(at('verify')?.107:.219))
    let value=Number(readout[j])||0
-   if(at('sum')&&j===n-1)value=9*ease(turn)
+   if(small&&j===n-1)value=7*transfer
+   else if(at('sum')&&j===n-1)value=7+2*ease(turn)
    else if(at('fault','verify','finish')&&(j>4||j===4&&s.fixed)){
     if(at('verify')&&j>4)value=10-ease(turn/.29)
     value+=scroll
    }
    else if(at('clear','reset')&&value)value+=(10-value)*ease((clearAt-.042*j)/.48)
-   else if(at('nines','load')&&j>4)value=9*ease((keyTravel-(7-j)*.1)/.47)
+   else if(at('nines','load')&&j>4)value=9*transfer
    else if(at('aligned')&&j===7)value=9*misplaced
    cyl(x,2.567,.061,.359,.418,'black',X)
    for(let q=-1;q<=1;q++){
@@ -271,14 +294,18 @@ export function modelsB(R,s) {
   group(-misplaced*pitch,0,0,0,0,0,()=>{
    axleX(0,1.819,.316,.14,4.28,'steel')
    for(let j=0;j<n;j++){
-    const x=x0+j*pitch,rot=crank*T-.32*j
+    const x=x0+j*pitch,rot=crank*T
     const active=j===4?lever:1
-    const raised=(j>=4?.171*sin(PI*ease((crank-.12-(7-j)*.147)/.244)):0)+(at('probe')?.131*sin(PI*p):0)
+    const carrying=at('verify','fault','finish')&&j>=4&&j<7
+    const raised=(carrying?.171*sin(PI*ease((crank-(at('verify')?.45:.11)-(6-j)*.147)/.244)):0)+(at('probe')?.131*sin(PI*p):0)
     {
      axleX(x,1.816,.303,.423,.315,'brass',true)
      gear(x+.176,1.816,.303,.477,.073,14,'bronze',rot,X)
-     every(8,(i,t)=>aroundX(x,1.816,.303,rot+t,()=>{
-       box(0,0,.435,.215,.061,.097,'steel',.012)
+     // Four individual pins and a five-tooth sector extend from the wheel.
+     const digit=Number(('0000'+entered)[j])||0
+     every(9,i=>aroundX(x,1.816,.303,rot+i*.45-1.8,()=>{
+       const proud=i<5?digit>=5:i-5<digit%5
+       box(0,0,proud?.469:.391,.215,.061,.097,'steel',.012)
      }))
      let shaftY=1.908
      aroundZ(x+.135,shaftY,.858,.134+(.429-raised)*(1-active)-raised*active,()=>{
@@ -313,8 +340,9 @@ export function modelsB(R,s) {
    box(0,0,0,4.613,.449,1.341,enamel,.11)
    for(let i=0;i<10;i++){
     let q=i%5, first=i<5
-    let selected=(at('small')?(keyTravel<.5?7:2):(keyTravel<.75?9:1))===i
-    let h=keyPress&&selected?.188*abs(sin((at('small')?2:4)*PI*keyTravel)):0
+    const contact=keyTravel>.75?.90:small?.12:min(.33,(floor(keyTravel*7.5)+.5)/7.5)
+    const selected=(keyTravel>.75?(small?2:1):(small?7:9))===i
+    const h=keyPress&&selected?.188*(1-ease(abs(keyTravel-contact)/.062)):0
     let x=(q-2)*.602,z=first?.321:-.292
     cyl(x,.218,z,.145,.069,'iron')
     torus(x,.254,z,.105,.016,'bronze')
@@ -326,19 +354,29 @@ export function modelsB(R,s) {
    }
    for(let r of pair){
     box(r*1.99,.263,0,.417,.097,.826,'iron',.047)
-    box(r*1.99,.406,r*.117,.367,.253,.415,r===1?'red':'cream',.069)
+    const travel=at('aligned')?.127*abs(sin(PI*p)):0
+    if(r===1)box(r*1.99,.406,r*.117,.367,.253,.415,'red',.069)
+    else for(const sign of pair){
+     const h=.406-(sign===(s.wrong?1:-1)?travel:0)
+     box(-1.99,h,.222*sign,.367,.253,.375,'red',.069)
+    }
    }
   })
   // Side crank and a separate clearing sweep.
   const cy=1.527,cz=-.023
   axleX(2.54,cy,cz,.284,.465,'steel',true)
-  aroundX(2.842,cy,cz,-T*crank-.637,()=>{
+  aroundX(2.842+.078*sin(PI*crank),cy,cz,-T*crank,()=>{
    rod([0,0,0],[0,-.963,0],.093,'brass')
    for(let y of [0,-.963])cyl(0,y,0,.161,.176,'brass',X)
    screw(.11,0,0,.09,X,.7)
    cyl(.366,-.963,0,.143,.594,'darkwood',X)
    torus(.644,-.963,0,.144,.026,'brass',X)
    ball(.666,-.963,0,.081,.132,.132,'wood')
+  })
+  aroundX(2.592,1.762,.617,.12-1.26*sin(PI*inputReset),()=>{
+   rod([0,0,0],[0,0,.521],.053,'steel')
+   ball(0,0,.521,.116,.079,.083,'cream')
+   screw(.071,0,0,.059,X,.64)
   })
   aroundZ(-2.259,2.409,.426,.211+1.483*sin(PI*clearAt),()=>{
    rod([0,0,0],[0,.622,.226],.065,'brass')
@@ -435,6 +473,9 @@ export function modelsB(R,s) {
    box(-1.602,Y0+.326,.416,.219,.146,.096,'bronze',.025)
    screw(-1.625,Y0+.333,.467,.048,Z,.634)
    box(-1.533,Y0,.589,.176,.036,.03,'cream',.009)
+   // A short rest sets the depth of the point. The inner edge of each
+   // cutting arm runs along the cone from the cedar to the graphite.
+   axleX(.181,Y0,0,.054,.108,'steel')
    // The cutting arms rotate about the same spindle as the hand crank.
    aroundX(.355,Y0,0,T*blade,()=>{
     axleX(.384,0,0,.219,.98,'steel')
@@ -443,6 +484,9 @@ export function modelsB(R,s) {
      box(.234,0,.405,.229,.172,.643,'steel',.035)
      rod([.19,0,.683],[-.632,.139,.531],.083,'iron')
      rod([.184,-.028,.582],[-.578,.101,.461],.044,'chrome')
+     path([[-.628,.124,.525],[-.741,0,.162],[-.319,0,.061],[-.238,0,.026],[.105,0,.257],[.176,0,.449]],.019,'steel')
+     rod([-.741,0,.162],[-.288,0,.047],.011,'chrome')
+     rod([-.488,.065,.493],[-.513,0,.111],.039,'iron')
      path([[-.632,.139,.531],[-.712,.13,.555],[-.842-.275*finger,.144,.583-.124*finger]],.048,'steel')
      screw(.237,.004,.735,.047,Z,.39)
     }))
@@ -602,7 +646,7 @@ export function modelsB(R,s) {
     screw(.206,y-.084+.64*i,1.138,.073,Z,.739*i)
     screw(2.174,y-.084+.559*i,1.141,.069,Z,.483*i)
    }
-   label('Nº  300',1.534,y+.453,1.142,.741,.185,'#d4b375')
+   label('Nº   11',1.534,y+.453,1.142,.741,.185,'#d4b375')
    torus(1.541,y-.084,1.129,.922,.008,'bronze',Z)
    box(.401,y-.084,1.135,.52,.022,.018,'brass',.007)
    cyl(1.541,y-.084,1.237,.356,.216,'iron',Z)
@@ -644,7 +688,7 @@ export function modelsB(R,s) {
     box(0,.261,0,.139,.062,.047,'brass',.009)
   }))
   screw(spool-.897,y,.015,.162,X)
-  // The swivel wire opens about its hinge pins, then closes over the roller.
+  // The swivel wire opens about its hinge pins, then closes over the line guide.
   aroundX(-.778,y,.015,rotor-.197,()=>{
    for(let sign of pair){
     rod([0,sign*.601,0],[-.103,sign*1.072,.015],.086,body)

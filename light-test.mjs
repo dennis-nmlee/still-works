@@ -7,7 +7,7 @@ const sharp=createRequire(import.meta.url)('sharp')
 assert.equal(Object.keys(volumes).length,19)
 let placements=0
 for(let id=2;id<=20;id++){
- const {info,data}=await sharp('lamp'+id+'.webp').ensureAlpha().raw().toBuffer({resolveWithObject:true})
+ const {info,data}=await sharp('lamp'+id+(id===19?'b':'')+'.webp').ensureAlpha().raw().toBuffer({resolveWithObject:true})
  assert.deepEqual([info.width,info.height,info.channels],[768,4224,4])
  const field=loadField(data,id),b=field.box
  assert(b.every(Number.isFinite)&&b.slice(3).every(x=>x>0))

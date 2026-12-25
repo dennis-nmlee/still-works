@@ -1,7 +1,7 @@
 import {glide,pageTurn} from './travel.js?v=8'
 import {$,btn,esc,icon,modal} from './ui.js?v=5'
-import {jobs} from './jobs.js'
-import {pad} from './engine.js'
+import {jobs} from './jobs.js?v=10'
+import {pad} from './engine.js?v=10'
 const key='<svg class="brass" viewBox="0 0 178 38" aria-hidden="true"><path d="M2 19h47m79 0h48m-67-2H81a10 10 0 1 0 0 4h15v6h4v-6h4v4h5zm-27-2h4m-4 8h4M70 16a3 3 0 1 0 0 6 3 3 0 1 0 0-6Z"/><circle cx="57" cy="19" r="1.5"/><circle cx="120" cy="19" r="1.5"/></svg>'
 const musicIcon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17.5V6l11-2v12M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16.5" rx="3" ry="2.5"/></svg>'
 const titles=['The spare key','A place for the album','Payment in kind','The long note','Before the race','Open Sunday']
@@ -128,7 +128,7 @@ export function createStory({db,fast,showAlbum,home,save,render,setScore,unlocke
    '<div class="letter"><div class="folio">Still Works</div><h2 tabindex="-1">At the workshop</h2>'+
    '<p>A game by Dennis Lee, made with OpenAI Codex.</p>'+
    '<p><b>Original score</b><br>“The Spare Key” and “On the Bench”<br>Created with OpenAI Sound.</p>'+
-   '<p><b>Art and sound</b><br>Blender, original 3D models, OpenAI imagery and mechanical sounds made in Web Audio.</p>'+
+   '<p><b>Art and sound</b><br>Blender, original 3D models, OpenAI illustrations and mechanical sounds made in Web Audio. Open the pictures on each bench to see its historical source.</p>'+
    '<p class="byline">Lora and Caveat · SIL Open Font License</p>'+
    '<p class="thanks">Thank you for taking the time to mend things.</p>'+
    '<div class="storyActions">'+action('backCredits',creditBack==='ending'?'Back to Sunday':'Back to the cover')+'</div></div></div>')

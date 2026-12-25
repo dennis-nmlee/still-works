@@ -974,34 +974,38 @@ function meter(){
  dirt(461,320)
 }
 function shaver(){
- const shift=D.fixed?sin(a*9)*11:D.fault?0:5*max(0,sin(a*9))
- block(44,202,512,242,56,'black',true)
- tray(58,186,484,257,52,'gold')
- gear(169,304,86,31,a,'steel');gear(302,301,56,20,-a*1.55)
- gear(390,301,38,14,a*2.21,'steel')
- const x=302+13*sin(-a*1.55), y=301+13*cos(-a*1.55)
- arm(x,y,303+shift+(D.fault&&!D.fixed?32:0),113,22,'steel')
- local(0,D.open&&!D.fixed?-22:0)
- screw(x,y,10)
- block(27,65,546,144,42,'black')
- block(51,92,498,90,15,'steel')
- local(300+shift,125)
- block(-231,12,462,32,4,'steel')
- for(let i=0;i<24;i++)block(-230+i*19, -46,13,78,4,'steel',true)
+ // Plan view of the spring drive. A transverse pin turns a three-arm rotor.
+ const portion=D.fixed?p:min(p,.38)+max(0,p-.62)
+ block(30,46,540,313,50,'black',true)
+ tray(45,60,510,283,44,'gold')
+ gear(126,236,64,30,-p*4*PI,'steel')
+ gear(221,246,37,18,p*20*PI/3)
+ gear(300,230,46,21,-p*40*PI/7,'steel')
+ gear(374,180,48,22,p*6*PI,'gold')
+ disc(374,180,126,'black')
+ ring(374,180,124,10,'steel')
+ local(374,180,portion*6*PI)
+ for(let n=0;n<3;n++){
+   local(0,0,n*PI*2/3)
+   arm(0,0,0,-96,24,'steel')
+   block(-20,-104,43,21,5,'steel',true)
+   end()
+ }
+ disc(0,0,31,'steel')
+ block(-5,-35,10,23,2,'gold')
  end()
- if(!D.open||D.fixed&&D.fault){
-  local(50,65,D.fault?-.052:0);c.translate(-50,-65)
-  block(50,65,500,107,22,'steel')
-  for(let i=0;i<42;i++)rect(65+i*11.4,74,5,68,3,'#1a1a18');end()
- }else{
-  for(let i=0;i<25;i++)block(59+i*19,62,9,32,4,'gold',true)
+ local(374,180,p*6*PI)
+ block(-27,-5,54,10,4,'gold');disc(0,0,9,'steel');end()
+ if(!D.open){
+   local(374,180)
+   disc(0,0,114,'steel')
+   for(let i=0;i<44;i++){
+    local(0,0,i*PI/22);rect(-3,42,6,65,3,'#171813');end()
+   }
+   ring(0,0,35,4,'black');end()
  }
- if(D.stage>=10||!clean)for(let i=0;i<68;i++){
-  const px=60+i*6.9, z=frac(i*.21)
-  if(D.fixed&&i<68*p)seg(px,178+130*frac(q+i*.06),px+9*z,183+130*frac(q+i*.06),'#dfd0b5',1.5)
-  else seg(px,72,px+18*z-9,47-z*24,'#eadaa6',2)
- }
- screw(78,171,12);screw(522,171,12);dirt(298,93);end()
+ screw(81,96,11);screw(518,310,11)
+ dirt(420,128)
 }
 function timer(){
  // Finished strips remain visible while being pulled free and tucked away.

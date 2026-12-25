@@ -1,4 +1,21 @@
 # Still Works · Animated workshop
+ 
+## Compare the parts · version 10
+
+The tests below use the release candidate locally in Chromium and Node. They are automated. No one is represented as having tested a physical phone, headphones, tactile feedback or a historic specimen.
+
+| Test | Observed result |
+| --- | --- |
+| Campaign | 20 functional repairs, 287 actions, 41 misfits, 60 part probes, 20 album pieces, replay and listening. |
+| Motion and evidence | 7,140 motion samples and 24,208 camera checks. Joint geometry and timing checks cover the rotary shaver, coin clutch, flag release and governor reserve. |
+| Sound | All 60 local probe pairs rendered differently. The largest difference between paired RMS levels was 2.7 dB. All 41 misfits produced a different sequence. See [sound tests](audio10-notes.md). |
+| Music | Both scores reached the output. Mute, zero gain, re-opening and two simulated interruptions passed. The music fell to 19% of its starting level during a stamp press. |
+| Browser package | Desktop 960 × 600, emulated touch 390 × 844 and 844 × 390. In a cross-site sandbox with folder requests blocked, the first two prints, reload after a wrong diagnosis, drag, source and undo passed. The package made no folder requests. |
+| Standalone offline | 103 cached media files, reload and continuation after the first print passed. |
+| Further verification | Human listening, first-time play duration, mobile hardware performance and any platform-specific storage restrictions need separate evaluation. |
+
+[Observed outputs by job](TESTS.md) · [Historical sources 1–10](field-a.md) · [Historical sources 11–20](field-b.md)
+
 
 [Play](https://dennis-nmlee.github.io/still-works/) · [Per-machine checks](TESTS.md) · [Mechanism notebook](REFERENCES.md)
 

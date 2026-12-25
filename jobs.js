@@ -13,7 +13,7 @@ failure press 0|Press the stamp|The last ticket reads 0099. What comes next?
 again press 1|Try another print|0000. The two nines turned, but the next wheel stayed still.
 open lift 3|Inspect the catches|0001. Bring the catches into the light to see the row of teeth.
 +clean brush 5|Brush the digits|Sweep the old ink out of the narrow grooves.
-+probe turn 4|Rock the handle|Compare the short catch on the left with the two that drop.
++probe turn 4|Rock the handle|The long finger finds a deep notch at nine. Watch the shorter fingers on its left.
 fixed fit 7|Seat the catch|At nine the gap is deep. Where should the small tip rest?|On the rim/In the notch|1|The tip rides above the tooth. The hundreds wheel stays still.|The catch drops as far as its neighbour.
 verify turn 4|Rock across nine|Try the return stroke without touching the paper.
 aligned dial 6|Set the selector|The raffle needs a new number on every ticket.|One each/Two each|0|The first pair are both 0098. The selector is holding the wheels for a second impression.|The repeat lever clears on every stroke.
@@ -26,12 +26,12 @@ print3 press 0|Print 0101|Advance the units wheel once more.
 finish press 0|Print 0102|One last impression to check all five numbers.
 `)
 
-job(4,'Snorkel pen','I run out of ink halfway down a shopping list.','That should get me as far as the bakery.','Ink study','Sac protector','Look for a bubble at the back while the tube is out.','The long plunger must trap air around the sac. The groove closes the air path at the rear.','Air escapes around the barrel|A brief puff at full travel|The nib hums on the paper',`
+job(4,'Pneumatic pen','I run out of ink halfway down a shopping list.','That should get me as far as the bakery.','Ink study','Barrel','Listen for a long hiss as the plunger goes in.','The rear ring traps air around the sac. Only at the end of the stroke should you hear a brief puff.','Air escapes around the barrel|A brief puff at full travel|The nib hums on the paper',`
 dry write 0|Try a line|The line fades before the nib reaches the margin.
 extend turn 2|Turn the end cap|Stop at the click. A hair-thin tube comes out beneath the nib.
 open lift 3|Lift the barrel|The rubber ink sac sits inside a slotted metal shield.
 +probe press 4|Test the sac|A squeeze makes it rebound. The leak is farther back.
-+clean cloth 5|Wipe the groove|A thread of dry ink runs under the rear seal.
++clean cloth 5|Wipe the groove|A fibre caught under the rear seal leaves a path for air.
 fixed fit 7|Seat the seal|The rubber ring must hold air as the plunger slides.|In the groove/On the lip|0|The lip pinches one edge. A thin hiss continues all the way down.|The ring sits flat in its groove.
 verify press 4|Test the air seal|Block the vent on the test jig and push gently.
 aligned slide 6|Centre the tube|The slit belongs under the feed channel.|Slit down/Slit to feed|1|The tube slides, but the nib gets no ink. Rotate the slit towards the feed.|The tube lines up with the feed.
@@ -39,7 +39,7 @@ close fit 8|Refit the barrel|Slide the shield home, leaving the tube extended.
 draw slide 9|Pull out the plunger|Keep the tube above the bottle as you pull.
 style dial 6|Choose an ink|The colour will stay on the page.|Indigo/Claret/Pine
 dip slide 6|Dip just the tube|Lower the thin tip below the surface.
-fill press 8|Push to the stop|Air compresses the sac. At the bottom the vent opens and ink enters.
+fill press 8|Push to the stop|Listen for the vent. Leave the tube in the ink as the sac springs back and fills.
 retract turn 10|Retract the tube|Lift the nib clear and turn the end cap snugly home.
 rough write 9|Try laid paper|Feel the fine ridges under the nib.
 finish write 11|Draw a long line|On smooth paper, draw from one margin to the other.
@@ -52,7 +52,7 @@ weight fit 3|Support the fabric|A weight holds the other loops down while you wo
 open lift 4|Lift the needle|Keep the old loop on a hook while the needle is out.
 clean brush 5|Brush the hinge|Sweep a twist of wool out from under the tongue.
 fixed fit 7|Set the latch|The hook needs room to take the next strand.|Closed/Open|1|The strand skims over the closed tongue. Lift the latch again.|The tongue swings clear of the hook.
-verify turn 4|Swing the tongue|Compare its free movement with the next latch.
+verify turn 4|Swing the tongue|Watch the latch close across the hook, then swing clear again.
 ladder thread 6|Rebuild the loop|Pull the loose bar through the last sound stitch.
 aligned thread 7|Return the loop|Follow the marked column up to the rim.|Marked slot/Next slot|0|The two strands cross. Lift this loop one slot back.|The strand hangs straight down.
 close fit 8|Lower the needle|Slide it back until its heel meets the cam.
@@ -67,7 +67,7 @@ trace look 1|Trace the seam|The first side stays straight. The needle misses the
 button fit 2|Lay down the button|Allow a little room for its thickness. The chalk opening is 16 mm long.
 open lift 3|Lift the cover|The metal pattern inside sets the path of the cloth.
 +clean brush 5|Brush the slot|Take the lint out from under the curved lip.
-+probe turn 4|Turn the handwheel|Watch the small toothed wheel as it reaches the bend.
++probe turn 4|Turn the handwheel|Watch the pinion at the bend. The cloth should move only when the needle is clear.
 fixed fit 7|Seat the template|The far end lifts as the teeth turn. Where should the lip sit?|Under the spring/Above the spring|0|The spring pushes the template up. The last stitches step out again.|The spring holds the curve level with the pinion.
 follow turn 8|Trace one circuit|The cloth clamp moves around the needle. The pinion stays in the slot.
 aligned fit 6|Choose the length|Try the button against each pattern. Match the 16 mm chalk opening.|21 mm/16 mm|1|The seam is straight but the button slides through without turning. The opening is too long.|There is just enough room to tip the button through.
@@ -78,7 +78,7 @@ slit cut 11|Open the slit|Run the guarded cutter between the two stitched rows.
 finish thread 11|Pass the button|Tip it through the slit and pull gently against the closed seam.
 `)
 job(3,'Twin-lens camera','Leave the dent by the finder, please. That’s how I know it’s Dad’s.','There’s the dent. And I can see the grain on the table again.','Square print','Shutter trim','Look through the lower lens after the shutter sounds. Is the light gone?','One leaf trails the others. Its return lever must reach the stop before you check the separate viewing screen.','The hood unfolds|A scrape after the snap|The leaves close together',`
-light press 0|Release the shutter|A lamp behind the empty camera makes any gap easy to see.
+light press 0|Release the shutter|The shutter is cocked. A lamp behind the empty camera makes any gap easy to see.
 slow test 1|Watch in slow motion|A thin crescent stays bright long after the first snap.
 trace look 2|Find the last leaf|Follow its small pin to the lever beside the lower lens.
 open lift 3|Lift the trim ring|The lower lens takes the photograph. Leave the dented finder alone.
@@ -103,7 +103,7 @@ open lift 3|Lift the pivot cap|The arm follows the fruit on a spring. The test e
 +clean cloth 5|Wipe the pivot|Use the damp cloth to lift the dried juice around the hinge.
 +probe slide 4|Check the spring|The long end has slipped off its seat. Look for a worn notch.
 fixed fit 7|Set the spring|Which seat draws the arm towards the test piece?|Outer peg/Inner notch|1|The arm returns away from the fruit. There is daylight between wood and guide.|The guide stays against the wood as the shoulder passes.
-close fit 8|Refit the cap|Leave the pivot free to swing beneath it.
+close fit 8|Refit the cap|The spring should keep the shoe against the wood as the curve falls away.
 centre fit 9|Centre a fresh apple|Replace the oval with an apple. Put the stem and blossom on the fork axis.
 aligned dial 6|Set cutting depth|Try a strip at the shoulder. Look for colour on the peel and very little flesh.|Shallow/Middle/Deep|1|A patch of skin survives at the shoulder. Use a fresh apple and move in one stop./The ribbon has a thick white back. Try one stop shallower on fresh fruit.|A thin red shaving curls away from the pale flesh.
 style look 10|Choose an apple|Take a fresh one for the album spiral.|Red/Green
@@ -135,20 +135,20 @@ spool turn 1|Roll the spool|The wire is still there. Its end stops short of the 
 +straight slide 2|Straighten the end|Ease the kink out against the smooth block beside the spool.
 clutch slide 4|Hold the clutch open|The little lever lifts the grip while the wire goes in.
 fixed thread 7|Thread the wire|Follow the straight path between the spool and the forming block.|First guide only/Both guides|1|The end bows beside the nose. Pull it back and catch the second opening.|The wire reaches the nose in a straight line.
-grip snap 8|Release the clutch|Try a light pull. The grip should hold on the feed stroke.
+grip snap 8|Release the clutch|Try a light pull. One grip prevents rollback. The other feeds wire as the handle rises.
 aligned slide 6|Set the feed length|Centre the wire across the forming block. Compare the two ends.|Short/To the far mark|1|The near leg folds but the far leg barely reaches the sheet. Pull the wire back one feed.|The same length projects past each side.
-form press 4|Watch a staple form|Follow one cut length as the former bends both legs around the block.
+form press 4|Watch a staple form|Follow the legs round the block. On the way up, watch the spool pay out the next length.
 close fit 8|Replace the cover|Keep the wire inside its guides.
 stack paper 10|Square three pages|Tap the edges together and slide one corner under the nose.
 fasten press 10|Staple the corner|Press through the stack and let the handle rise.
 finish paper 11|Turn the pages over|Run across both folded ends. They should lie flat and feel even.
 `)
 job(9,'Pinwheel calculator','I’m checking the old shop books. It loses a thousand at a time.','The December column finally agrees with the ledger.','Adding slip','Register cover','On the slip, 7 plus 2 works. What changes when three nines turn together?','A wheel passing zero raises a small lever. The carry rotor reads it and moves the next wheel one place. Check the column marks too.','Keys sink into the frame|A gap in the carry clicks|The reset sweeps back',`
-small press 0|Key in 7 and 2|The first line of the slip asks for 7 plus 2. The answer should be 9.
-sum turn 1|Crank the small sum|The window reads 9. No wheel has had to pass zero yet.
+small press 0|Set up 7 plus 2|One forward turn puts 7 in the total. Clear only the entry, then key in 2.
+sum turn 1|Add the 2|Crank forward again. Will any wheel have to pass zero to reach 9?
 reset dial 2|Clear the result|Sweep the reset lever until the whole row shows zero.
-nines press 1|Load 999 plus 1|The second line should give 1000. Watch the wheel to the left of the three nines.
-fault turn 2|Turn through zero|The nines roll over but the thousands window stays blank.
+nines press 1|Load 999 plus 1|Transfer 999, clear the entry and set 1. Watch the wheel left of the three nines.
+fault turn 2|Turn through zero|The nines roll over. Does the thousands wheel move?
 open lift 3|Lift the register cover|Follow the row of narrow carry levers behind the number wheels.
 +clean brush 5|Clear the sticky slot|Lift the dry residue beside the third lever.
 +probe slide 4|Compare the levers|Trace the end of the neighbouring lever to its little lifting pin.
@@ -157,13 +157,13 @@ verify turn 8|Turn the carry rotor|Follow the lifted lever as the next wheel mov
 aligned slide 6|Align the carriage|The final 1 on the slip belongs in the units column.|Tens mark/Units mark|1|The 1 now adds ten. The slip would read 1009. Move the carriage one place.|The last pinwheel lines up with the units window.
 close fit 8|Close the register|Keep the column marks lined up.
 clear dial 9|Check the reset|One sweep should bring every window back to zero.
-load press 10|Enter the second line|Start from 999 and add the single unit printed on the slip.
+load press 10|Enter the second line|Wind 999 into the total, clear the entry and key in 1 at the units mark.
 finish turn 11|Crank to 1000|Watch the carry travel from right to left. Match the four digits on the slip.
 `)
 job(10,'Pencil sharpener','I need a fine point for the veins on these leaf drawings.','I got six leaves out of that one point.','Shaded leaf','Cutter shield','Watch the pencil mark beside the rotating sleeve. Do they turn together?','The bent end of each cutter arm nudges a finger on the sleeve. The spring grip must carry the pencil with it.','Cedar seats in the sleeve|A skipping cutter arm|Shavings settle in the drawer',`
 point look 0|Roll the pencil|One face of the point is still flat.
 mark write 1|Add a witness line|Draw a short line along the wood where it enters the sleeve.
-crank turn 2|Crank slowly|The cutter turns. The pencil line keeps coming back to the same flat face.
+crank turn 2|Crank slowly|The cutter turns. The mark on the pencil stays still.
 open lift 3|Lift the shield|The bench locks the cutting edge. Follow the small bent end of an arm.
 +clean brush 5|Brush the fingers|Clear chips from the little projections around the sleeve.
 +probe slide 4|Check the arm|Move the guarded arm through its path. It just misses the next finger.
@@ -175,7 +175,7 @@ seat fit 9|Seat the pencil|Slide it in until the tip just touches the guide.
 sharpen turn 10|Sharpen the point|Follow the line through a complete turn. Watch for an even cone.
 finish write 11|Shade a leaf|Use the side for soft shade and the point for the fine veins.
 `)
-job(11,'Fishing reel','Could you sort the hump in the line before Saturday’s canal trip?','The line came off clean on the first cast.','Even winding','Side plate','One part goes round and another goes back and forth. Which one stops short?','A pin on the turning gear runs in a slot on the slide. The slide moves the spool while the bail wraps the line.','The bail snaps over|A rough gear hum|Line whispers through the roller',`
+job(11,'Fishing reel','Could you sort the hump in the line before Saturday’s canal trip?','The line came off clean on the first cast.','Even winding','Side plate','One part goes round and another goes back and forth. Which one stops short?','A pin on the turning gear runs in a slot on the slide. The slide moves the spool while the bail wraps the line.','The bail snaps over|A rough gear hum|Line whispers over the guide',`
 wind turn 0|Wind a few turns|Look at the ridge building against one end of the spool.
 bail snap 1|Flip the bail open|Ease off the line so you can watch the spool without adding another layer.
 open lift 3|Lift the side plate|The handle drives both the rotating bail and a sliding link.
@@ -186,7 +186,7 @@ fixed fit 7|Engage the pin|The gear pin must push the slide in both directions.|
 verify turn 8|Compare both motions|Turn the handle until the spool reaches each end of its travel.
 close fit 8|Refit the side plate|Check that the shaft can still move freely.
 unwind thread 9|Lift the loose line|Unwind the high ridge down to a level layer.
-aligned thread 6|Route the line|The little roller should turn when you pull the line.|Over the bail wire/Through the roller|1|A loose loop hangs beside the roller. Lift the line off the wire and try again.|A gentle pull turns the roller without leaving a loop.
+aligned thread 6|Route the line|Which path keeps the line in the polished groove?|Over the bail wire/In the guide|1|A loose loop hangs beside the guide. Lift the line off the wire and try again.|A gentle pull draws the line along the guide without leaving a loop.
 snap snap 10|Close the bail|Keep light tension on the line as the wire snaps over.
 finish turn 11|Wind a fresh layer|Carry the line to both rims and back. Check the spool from the side.
 `)
@@ -208,7 +208,7 @@ middle turn 9|Drive in second|Give the same input. The shell should return to it
 finish turn 11|Drive in third|One input turn takes the mark a full turn and another third, 480°.
 `)
 job(13,'Cylinder music box','It catches every time the little brass pin reaches the long tooth.','The last note carries right across the room.','Pin pattern','Wooden case','Follow the same pin for a turn. Does the little fan slow down at the same place?','The cylinder plucks the comb. The fast governor steadies the speed. A loose fibre or a dragging stop can slow both.','The winding key clicks|The governor whirs|Steel plucks ring through wood',`
-wind wind 0|Wind the key|Give the spring just enough travel for a short run.
+wind wind 0|Wind the key|Give the spring enough travel for three short runs.
 hear pluck 1|Listen to one turn|A note arrives late each time the same pin reaches the comb.
 track look 2|Trace the pin|The pin clears its tooth. The small spinning governor slows at the same time.
 open lift 3|Lift away the case|The movement stays on its padded stand with the spring secured.
@@ -272,8 +272,8 @@ back press 10|Back out the screw|Watch the brass head rise along the thread unti
 again dial 9|Return to forward|Rest the tip of the screw in its original hole.
 finish press 11|Seat it again|Follow the head down until the brass sits level with the grain.
 `)
-job(17,'Gumball machine','The barbershop opens Saturday. Nobody’s getting a sweet after their haircut.','First customer picked the red chair and got a sweet.','Gumball colour card','Wheel cover','Does the handle stop before the coin falls, or does it make a full empty turn?','The coin releases the crank. A separate pocket carries one ball to the chute. Check where the pocket stops.','Token rings against metal|Candy shifts in the globe|One hollow bounce',`
-small slide 0|Try the small token|The marked test token is too small. It comes back without releasing the crank.
+job(17,'Gumball machine','The barbershop opens Saturday. Nobody’s getting a sweet after their haircut.','First customer picked the red chair and got a sweet.','Gumball colour card','Wheel cover','Can you feel the weight of the wheel behind the handle with each token?','The right coin lets the crank drive the wheel. A pocket carries one ball to the chute. Check where the pocket stops.','Token rings against metal|Candy shifts in the globe|One hollow bounce',`
+small slide 0|Try the small token|The small token falls straight through. The handle turns freely without driving the wheel.
 token fit 1|Insert the right token|Use the sample marked for this slot. Listen for the coin inside.
 empty turn 2|Turn the handle|The crank reaches its stop. The cup stays empty.
 open lift 3|Lift the wheel cover|The bench holds the sweets above the wheel. Look along the chute.
@@ -287,32 +287,32 @@ style look 9|Load a test ball|Choose a colour to track from the globe to the cup
 load fit 10|Insert one token|The cup is empty. Use one correct token for the count.
 finish turn 11|Vend one gumball|Turn to the stop. Listen for a single bounce and check the cup.
 `)
-job(18,'Parking meter','We use this for chess at the café. Nobody trusts the little red flag.','It settled a very long argument about whose turn it was.','Expiry rubbing','Dial bezel','Watch the flag when the pointer reaches zero. Which one keeps moving?','The crank sets the pointer and holds the flag down. At zero a small trip lets the flag rise. Check the pivot and the pointer separately.','A coin descends|The winding ratchet clicks|A small flag flicks up',`
+job(18,'Parking meter','We use this for chess at the café. Nobody trusts the little red flag.','It settled a very long argument about whose turn it was.','Expiry rubbing','Dial bezel','Watch the flag when the pointer reaches zero. Which one keeps moving?','At zero a gap in the timing wheel frees the little arm that follows its rim. A spring lifts the flag. Compare the pivot and the pointer.','A coin descends|The winding ratchet clicks|A small flag flicks up',`
 coin slide 0|Drop in a test coin|Follow the coin to the lever behind the crank.
-wind wind 1|Wind to the stop|Turn fully and let the crank return. The pointer moves up the scale.
+wind wind 1|Wind to the stop|Turn fully and let the crank return. Only then does the pointer swing up the scale.
 expire turn 2|Advance to expiry|Use the bench drive to run down the time. The pointer stops but the flag stays hidden.
 open lift 3|Lift the dial bezel|The spring drive stays enclosed. Find the flag arm just behind the scale.
 +clean brush 5|Clean the pivot|Lift the grit from around the brass pin.
-+probe slide 4|Trip the catch|The latch moves away but the flag edge rubs the plate.
-fixed fit 7|Seat the pivot washer|The flag needs a small gap from the plate. Where should the spacer go?|Outside the arm/Between arm and plate|1|The arm still rubs the plate after the catch moves. Lift the washer back off.|The flag swings freely when the catch releases.
++probe slide 4|Follow the cam|The follower reaches the gap in the wheel. The flag still rubs the plate.
+fixed fit 7|Seat the pivot washer|The flag needs a small gap from the plate. Where should the spacer go?|Outside the arm/Between arm and plate|1|The arm still rubs the plate as the follower drops. Lift the washer back off.|The spring lifts the flag as the follower drops.
 verify snap 8|Release the flag|Compare the flick with the pointer tip. The tip is still above the zero line.
 aligned dial 6|Set the pointer|The timer is at its end stop. Match the pointer to the engraved scale.|Zero line/First tick|0|The flag rises with one division left. Move the pointer back a tick.|The tip rests on zero as the flag comes up.
 close fit 8|Seat the bezel|Keep the rim clear of the flag and pointer.
 load slide 9|Feed a fresh coin|Use the same test coin to start a new round.
-start wind 10|Wind and release|Watch the flag disappear when the handle returns.
+start wind 10|Wind and release|Watch the flag drop first. The pointer moves when the handle returns.
 finish turn 11|Reach expiry|Bring the pointer to zero at your own pace. The flag should rise on the line.
 `)
-job(19,'Clockwork shaver','This one goes in our travelling display. We’d like visitors to hear it run.','You can hear it from the next display case.','Test fibres','Cutter head','The gears keep turning. Can you hear the head slow down?','The spring turns a shaft. A drive pin has to sit inside the fork to move the cutter sideways beneath the guard.','A slow winding click|A broken mechanical buzz|Soft fibres land on felt',`
+job(19,'Clockwork shaver','This one goes in our travelling display. We’d like visitors to hear it run.','You can hear it from the next display case.','Test fibres','Cutter head','The gears keep turning. Can you hear the head slow down?','The centre post locates the rotor. The cross-pin pushes a short lug to turn all three arms beneath the slotted guard.','A slow winding click|A broken mechanical buzz|Soft fibres land on felt',`
 wind wind 0|Wind the handle|The sealed bench fixture keeps the head out of reach.
 run test 1|Start the drive|The gears keep turning while the sound from the head breaks up.
 lock slide 2|Set the stop|Lock the shaft in the fixture before moving the head.
-open lift 3|Lift the head|The cutter stays in the protected tray. The drive remains behind its screen.
-+clean brush 5|Brush the head|Sweep the clipped fibres out of the slots in the tray.
+open lift 3|Lift the head|Twist the collar clear of its lugs. The fixture keeps the rotor behind a screen.
++clean brush 5|Brush the head|Sweep the clipped fibres out through the open ends of the guard slots.
 +probe test 4|Run the bare drive|The enclosed shaft turns steadily without the head. The fixture stops it at the mark.
-fixed fit 7|Engage the coupling|Lower the head onto the stopped shaft. Where does the small moving pin belong?|Inside the fork/Beside the fork|0|The shaft turns past the outside of the fork. Only the gears can be heard. Lift just the head.|The pin carries the fork both ways on the test stand.
-verify turn 8|Check the stroke|The slow bench drive should move the cutter an equal distance each way.
-aligned fit 6|Seat the guard|Compare the gaps along the two long edges before the fixture will run.|One clip/Both clips|1|One corner lifts when the head moves. The bench holds the drive until the guard sits flat.|The guard sits level and both clips hold.
-close fit 8|Latch the head|Secure the protected assembly on the body.
+fixed fit 7|Engage the coupling|Lower the head over the centre post. Where will the lug pick up the cross-pin?|Against the pin/Above the pin|0|The lug sits too high. The pin passes underneath. Lift the head and try again.|The lug now bears against the cross-pin. Both share one turn.
+verify turn 8|Check two turns|Follow the marked arm under the safety screen. It should keep pace with the cross-pin.
+aligned fit 6|Seat the guard|The slotted plate must sit level above the rotor. Which tabs should hold its rim?|One tab/Both tabs|1|The opposite edge lifts. The fixture holds the drive until the rim sits flat.|Both tabs hold the guard level.
+close fit 8|Lock the collar|Give the collar a short twist to secure the head to the body.
 swatch slide 9|Fit a fibre strip|Slide the synthetic sample into the covered test channel.
 rewind wind 10|Wind for the test|Use the same short wind as before.
 finish test 11|Run the swatch|Listen for an even buzz and check for an unbroken row of short fibres.
@@ -330,8 +330,8 @@ proof2 paper 8|Check the margins|Draw a short test length through. The new impre
 chamber turn 4|Trace a chamber|The ring drum hesitates with the divider halfway across the opening.
 aligned dial 6|Index the drum|Each arrival needs one empty chamber directly below the slot.|At the click/Between clicks|0|The divider blocks the opening and the next strike cannot index. Turn to the nearest stop.|One chamber sits under the opening. The locating catch has dropped.
 close fit 8|Close the printer|Keep the paper straight under the lip as the lid settles.
-ring1 slide 9|Drop the first ring|The first return is at 14:06. Let the ring settle in the empty chamber.
-arrival1 press 10|Record 14:06|One strike prints the time and brings the next chamber under the slot.
+ring1 slide 9|Drop the first ring|The first return is at 14:06. Drop the ring in its small carrier into the chamber.
+arrival1 press 10|Record 14:06|One press advances the chamber, strikes the time and feeds the strip.
 ring2 slide 9|Drop the second ring|Move the simulated dial to 14:18 and place the second ring.
 arrival2 press 10|Record 14:18|Watch the chamber advance one place. The first mark should stay clear.
 finish look 11|Compare both times|Check each printed time against the dial at its return. Look for 14:06 and 14:18.

@@ -30,6 +30,8 @@ export function advance(s,k,g,drive){
   if(k==='expire'||k==='finish'){s.flag=drive&&s.remaining===60;s.remaining=0;s.pointer=g?0:1}
   break
  case 19:
+  // Preserve the original save key. One count is one complete
+  // rotor revolution in the two-turn bench check.
   if(k==='verify')s.stroke=drive?2:0
   if(k==='rewind')s.charge=1
   if(k==='finish'){s.trimmed=g&&a.swatch&&s.charge&&s.stroke===2;s.charge=0}
@@ -81,13 +83,16 @@ export function advance(s,k,g,drive){
   if(k==='finish')s.join=s.pages===3&&s.legs?.length===2&&s.legs.every(n=>n===5)
   break
  case 9:
-  if(k==='sum')s.value='0009'
-  if(['clear','reset'].includes(k))s.value='0000'
-  if(k==='nines'||k==='load')s.value='0999'
+  // Transfer the first entry, clear the input only, then set the second.
+  // Older saved games had only the result, so infer their pending entry.
+  if(k==='small'){s.value='0007';s.entry=2}
+  if(k==='sum')s.value=String(add(Number(s.value||7),s.entry??2,true)).padStart(4,'0')
+  if(['clear','reset'].includes(k)){s.value='0000';s.entry=0}
+  if(k==='nines'||k==='load'){s.value='0999';s.entry=1}
   if(k==='fault'||k==='verify'||k==='aligned'||k==='finish'){
    const operand=k==='finish'?Number(s.value):999
    if(k==='finish')s.addend=operand
-   s.value=String(add(operand,1,drive)).padStart(4,'0')
+   s.value=String(add(operand,s.entry??1,drive)).padStart(4,'0')
   }
   break
  case 10:
@@ -114,11 +119,20 @@ export function advance(s,k,g,drive){
    s.value=['Low','Direct','High'][s.degrees.length-1]
   }break
  case 13:
-  if(k==='wind'||k==='rewind')s.tension=1
+  // A restrained first wind supplies all three bench runs, including
+  // the comparison on felt. Keep partly played v9 repairs resumable.
+  if(k==='wind'||k==='rewind'){
+    s.reserveVersion=1
+    s.tension=k==='wind'?3:1
+  }
   if(['hear','test','bare','finish'].includes(k)){
-   s.beats=drive?[1,1,1,1,1,1]:[1,1,0,1]
-   if(k==='finish')s.ring=s.tension&&a.bare&&g&&s.beats.every(Boolean)
-   s.tension=0
+   if(!s.reserveVersion&&a.wind&&k!=='finish'){
+    s.reserveVersion=1
+    s.tension=3-Number(!!a.hear)-Number(!!a.test)
+   }
+   s.beats=s.tension>0?(drive?[1,1,1,1,1,1]:[1,1,0,1]):[]
+   if(k==='finish')s.ring=s.tension===1&&a.bare&&g&&s.beats.length===6&&s.beats.every(Boolean)
+   s.tension=Math.max(0,(s.tension||0)-1)
   }break
  case 14:
   if(k==='check')s.value='1:59'

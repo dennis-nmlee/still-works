@@ -1,4 +1,4 @@
-import {colors} from './engine.js'
+import {colors} from './engine.js?v=10'
 import {esc,tile} from './ui.js?v=5'
 import {pinLanes,flourish} from './hands.js'
 
@@ -27,7 +27,7 @@ export function piece(r){
  case 8:return sample(10)
  case 9:return mount('<span class="sum">999<br>+ &nbsp;1<br><b>'+esc(r.value)+'</b></span>','figures')
  case 10:return sample(8)
- case 11:return sample(11)
+ case 11:return tile(11,8)
  case 12:return mount((r.degrees||[270,360,480]).map(d=>'<span class="gearMark"><i style="--sweep:'+Number(d%360||360)+'deg"></i>'+Number(d)+'°</span>').join(''),'wheels')
  case 13:return mount('<span class="pinPaper">'+pinLanes.map((n,i)=>'<i style="left:'+(9+i*16)+'%;bottom:'+(7+5*n)+'%"></i>').join('')+'</span>','walnut')
  case 14:return mount((r.faces||['12:58','12:59','1:00','1:01']).map(f=>'<span class="flap">'+esc(f)+'</span>').join(''),'minutes')

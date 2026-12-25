@@ -7,7 +7,7 @@ Automated mechanics runs. The tests remove the primary connection after a good r
 |1 Numbering stamp|15|2|0098 0099 0100 0101 0102|Pass|
 |2 Buttonholer|14|2|16 mm · button through|Pass|
 |3 Twin-lens camera|15|2|No light leak · focus matched|Pass|
-|4 Snorkel pen|16|2|A continuous line|Pass|
+|4 Pneumatic pen|16|2|A continuous line|Pass|
 |5 Circular sock knitter|15|2|96 stitches · no gaps|Pass|
 |6 Apple peeler|14|3|Eight turns in one piece|Pass|
 |7 Label maker|15|2|15 mm · TOOLS|Pass|

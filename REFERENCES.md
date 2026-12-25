@@ -1,5 +1,7 @@
 # Still Works · Mechanism notebook
 
+The current research notes cover [jobs 1–10](field-a.md) and [jobs 11–20](field-b.md). Use those entries for the specific variant, drawing or patent behind each test. Where two references differ, the current notes identify the construction used on the bench.
+
 These are research notes for twenty fictional workshop jobs. Each entry identifies the documented principle and a useful test. A patent documents a possible construction. Even close relatives can have different layouts, springs and operating sequences. Faults, selectable positions and bench tests are game scenarios. The reference figures and photographs belong to their respective owners. No film frames, recordings, drawings or manual pages were copied into the game.
 
 The supplied manuals, museum entries, product pages and restoration notes were checked alongside the sources below. The supplied YouTube links were attempted too. Access yielded unavailable pages or metadata, including a useful description for job 10. No frame-by-frame or listening verification of those films was possible. The clip index is for future visual review.
@@ -102,23 +104,23 @@ All access to cutters, stored springs, guarded heads and clock drives is simulat
 
 **Test.** Follow the bit under light load. Seat, back out and reseat the same screw. The fictional between-detents slip is distinct from an intentional lock.
 
-## 17 · Gumball vendor
+## 17 · Gumball machine
 
-[Round Beaver product options](https://beavervending.com/product/round-beaver) and [RB series parts diagram](https://beavervending.com/round-beaver-parts). The coin mechanism and product dispensing assembly are distinct. Wheel selection varies with product size and material. The manufacturer identifies product sticking as a possible problem.
+The [Round Beaver specification](https://beavervending.com/product/round-beaver) describes the clutch and wheel options. The [single-coin unit](https://beavervending.com/product/ng-single-coin) checks coin dimensions. The [manufacturer’s FAQ](https://beavervending.com/faq) explains that an undersize coin can fall through a relief hole while the handle spins freely. [Maintenance notes](https://beavervending.com/product-maintenance) identify the wheel and brush housing separately.
 
-**Test.** A sample coin can be accepted while the product path remains empty. Verify the pocket reaches the chute and count exactly one ball for a valid test token. The bench uses a simplified single-ball wheel.
+**On the bench** the small test piece falls through and the clutch handle spins without turning the wheel. The right token turns the wheel, even if the chute is blocked. Remove the obstruction and centre the pocket to deliver one ball. The denominations, obstruction and one-ball setting illustrate one possible configuration.
 
 ## 18 · Parking meter
 
-[Duncan Parking Meter Corporation US2618371A](https://patentimages.storage.googleapis.com/60/06/37/954ded4ae4e699/US2618371.pdf#page=5). A valid coin permits the crank cycle. Fully moving and releasing the handle resets the indicator and warning flag. The spring-driven timer later releases the flag.
+[Sollenberger US2603288A](https://patents.google.com/patent/US2603288A/en) shows the expiry flag (28), follower (32), cam surface (33), control wheel (35) and pointer (41). [US4717008A, Figures 1–10](https://patents.google.com/patent/US4717008A/en) identifies the earlier device as a Duncan meter and describes the original sequence. A separate [Duncan patent US2618371A](https://patents.google.com/patent/US2618371A/en) describes a progressive warning, a different implementation.
 
-**Test.** Compare the pointer against zero at expiry. A working countdown with a stuck flag differs from an incorrectly indexed pointer. The time control compresses elapsed time.
+**On the bench** the winding cycle retracts the flag and the returning handle releases the pointer. At zero a gap in the rim lets the follower fall and the spring lifts the flag. A displaced washer prevents the flag from rising. The bench compresses an hour, models one tariff and omits the second trouble flag.
 
-## 19 · Clockwork dry shaver
+## 19 · Clockwork shaver
 
-[Science Museum Group, Thorens Riviera](https://collection.sciencemuseumgroup.org.uk/objects/co46167/thorens-riviera-clockwork-dry-shaver-razor) and [photographed winding handle and release](https://www.bobshop.co.za/thorens-riviera-spring-drive-clockwork-mechanical-dry-shaver-swiss-vintage-1954-1960/p/189416532) document the example. [GB2324060A](https://patents.google.com/patent/GB2324060A/en) describes a later clockwork drive and [US3319333A](https://patents.google.com/patent/US3319333A/en) a reciprocating head. These are family equivalents. The actual Riviera coupling geometry remains unverified.
+The [Science Museum Group, object 1983-233](https://collection.sciencemuseumgroup.org.uk/objects/co46167/thorens-riviera-clockwork-dry-shaver-razor) identifies the Thorens Riviera, made in Sainte-Croix, 1954–60. Two [1958](https://www.e-periodica.ch/cntmng?pid=neb-001%3A1958%3A84%3A%3A2290#page=3) [adverts](https://www.e-periodica.ch/cntmng?pid=neb-001%3A1958%3A84%3A%3A1772#page=2) describe interchangeable rotating heads. The 1955 Thorens [DE1718076U, Figures 1–2](https://patents.google.com/patent/DE1718076U/en) details the three-arm carrier (3), drive finger (5), bayonet fitting (6–7), shaft (9), cross-pin (10), centring post (11) and radial guard slots (20).
 
-**Test.** Compare the enclosed drive with the simulated head unloaded and engaged. Require the guard and use only synthetic fibres. The coupling offset is a game scenario.
+**On the bench** a high lug can miss the cross-pin. The output shaft turns while the rotary carrier pauses. Watch the brass witness dot on one arm for two complete verification turns. The simulated long-hair head uses the slotted-plate design. The fixture separates the guard for viewing and uses synthetic fibres. The casing, visible gears, mounts and exact number of slots are workshop interpretations. The patent does not identify the fitted head of every individual museum specimen.
 
 ## 20 · Pigeon-racing clock
 

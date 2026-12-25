@@ -1,4 +1,5 @@
 // Browser acceptance run. It can use the practice save only.
+import {probes} from './probes.js'
 export async function campaign({snapshot,jobs,busy}){
  const b=k=>document.querySelector('[data-do="'+k+'"]')
  const click=k=>{const t=b(k);if(!t||t.disabled)throw Error('Cannot press '+k);t.click()}
@@ -27,7 +28,14 @@ export async function campaign({snapshot,jobs,busy}){
     }
     click(o.options?'opt'+o.right:'act');await idle();n++
     check(snapshot().state.parts[o.key],j.id+' '+o.key)
-    if(o.key==='open'){click('tray');click('dismiss');check(snapshot().state.tray.length===1,'Tray')}
+    if(o.key==='open'){
+     const site=probes[j.id].fault
+     for(const n of [(site+1)%3,(site+2)%3,site]){
+      click('testSite'+n);while(!b('locate')||snapshot().state.survey.selected!==n)await new Promise(r=>requestAnimationFrame(r))
+      click('locate')
+      check(!!snapshot().state.survey.solved===(n===site),'Incorrect diagnosis '+j.id)
+     }
+     click('tray');click('dismiss');check(snapshot().state.tray.length===1,'Tray')}
     if(o.key==='clean'){click('undo');check(!snapshot().state.parts.clean,'Undo');click('act');await idle()}
    }
    check(snapshot().state.done,'Finish '+j.id)
@@ -45,7 +53,7 @@ export async function campaign({snapshot,jobs,busy}){
    if(j.id!==20)click('next')
   }
   check(snapshot().album[20].stamp==='0020','Last impression')
-  tag.textContent='PASS • '+tests+' jobs • '+n+' actions • '+wrongs+' wrong fits • 20 pieces • replay + listening'
+  tag.textContent='PASS • '+tests+' jobs • '+n+' actions • '+wrongs+' wrong fits • 60 probes • 20 pieces • replay + listening'
   document.title=tag.textContent
  }catch(e){tag.textContent='FAIL '+n+' '+e.message;document.title=tag.textContent;console.error(e)}
 }

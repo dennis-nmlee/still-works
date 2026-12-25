@@ -56,7 +56,7 @@ async function bake(id){
  for(let q of poses)a.push(Buffer.from(new Uint32Array([q.total]).buffer),...q.chunks)
  const pixels=execFileSync(process.env.BAKER||'./baker',[],{input:Buffer.concat(a),maxBuffer:32e6})
  const width=768,height=pixels.length/width
- const file='lamp'+id+'.webp'
+ const file='lamp'+id+(id===19?'b':'')+'.webp'
  const out=await sharp(pixels,{raw:{width,height,channels:1}}).webp({quality:91,effort:4}).toFile(file)
  const grid=JSON.stringify([...bounds,scale].map(x=>+x.toFixed(6)))
  console.log(id,grid,out.size,(Date.now()-t)/1000)

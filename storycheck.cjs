@@ -65,6 +65,7 @@ async function repair(p,j,collect){
     }else{
       const index=op.key==='style'&&op.options?op.options.length-1:op.right
       await click(p,op.options?'opt'+index:'act')
+      if(op.key==='open'){await click(p,'hint','more','more','guidePart')}
     }
     d=await state(p)
     if(!d.state.parts[op.key]){

@@ -1,9 +1,9 @@
-import {Radiance,access} from './radiance.js'
+import {Radiance,access} from './radiance.js?v=10'
 import {vertex,fragment,depthFrag} from './lighting.js?v=8'
 import {Assembly,unit,shape,pi,aim,add,projection,multiply,cos,sin,point} from './lathe.js?v=8'
-import {modelsA} from './modelsA.js?v=8'
-import {modelsB} from './modelsB.js?v=8'
-import {modelsC} from './modelsC.js?v=8'
+import {modelsA} from './modelsA.js?v=10'
+import {modelsB} from './modelsB.js?v=10'
+import {modelsC} from './modelsC.js?v=10'
 
 function program(gl,v,f){
  const p=gl.createProgram()
@@ -230,6 +230,11 @@ export class WorkshopCamera{
    y:3-10*el-10*Math.sin(this.pitch+q.lift)+q.macro*7*(q.origin[1]-q.center[1])/Math.max(...q.size),
    zoom:1.24+.52*q.macro+.26*Math.abs(Math.sin(this.pitch+q.lift))}
   const relative=aspect/q.aspect
+  const matrix=aim(add(q.origin,dir,dist),q.origin)
+  this.project=xyz=>{
+   const [x,y,z]=point(matrix,...xyz), f=-.5*relative/(lens*z)
+   return [.5+x*f/aspect,relative*.5-y*f]
+  }
   return {origin:q.origin,eye:add(q.origin,dir,dist),center:q.center,size:q.size,
    target,tan:lens/relative,offset:relative-1,active:this.active}
  }

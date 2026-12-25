@@ -13,7 +13,7 @@ assert(['localhost','127.0.0.1'].includes(new URL(base).hostname))
  p.setDefaultTimeout(45000)
  p.on('pageerror',e=>errors.push(e.message))
  const tap=k=>p.locator('[data-do='+k+']').first().tap()
- await p.goto(base+'?v=9')
+ await p.goto(base+'?v=10')
  await p.waitForFunction(()=>navigator.serviceWorker.controller!=null)
  await tap('direct')
  await tap('sound')
@@ -36,7 +36,7 @@ assert(['localhost','127.0.0.1'].includes(new URL(base).hostname))
  await tap('act')
  await p.waitForFunction(()=>JSON.parse(localStorage['still.workshop.4']).state.parts.again)
  const stats=await p.evaluate(async()=>{
-  const keys=await (await caches.open('still-works-9')).keys()
+  const keys=await (await caches.open('still-works-10')).keys()
   const files=keys.filter(r=>/\.(webp|mp3|woff2)$/.test(r.url))
   const missing=[]
   for(const f of files){

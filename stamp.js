@@ -230,6 +230,7 @@ export class Stamp{
   const x=(w-W)/2+zoom*(4+16*macro)*scale
   const mid=409-109*macro-125*shift
   const y=(h-H)/2+zoom*(Math.min(0,Math.max(h-end*600,h/2-mid*end))-(h-600*end)/2)
+  this.project=([a,b])=>[(x+a*scale)/w,(y+b*scale)/h]
   const show=bg=>{
    g.drawImage(bg,x,y,W,H)
    if(x>.01)g.drawImage(bg,0,0,19,600,0,y,x+1,H)

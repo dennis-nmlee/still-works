@@ -1,5 +1,21 @@
 # Still Works
 
+## 20 Machines to Mend · version 10
+
+[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=10) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Sound comparisons](audio10-notes.md) · [Credits](CREDITS.txt)
+
+Press the stamp and watch the two nines. When the mechanism opens, touch a letter or drag from the tip of its line. Listen for the part that does not return cleanly. Choose where to work. Ruling out a good part leaves the rest of the assembly alone. Turn on **Skip fault finding** in Sound & comfort for the guided route. Existing work and finished pieces stay in their original save.
+
+Open the picture button for a historical reference and an explanation of what changed for play. **How it works** opens that information during an inspection. Every machine has three local probes. The restored cabinet lets you compare an individual sound with the original fault under **Listening bench → Mix**.
+
+The source notes distinguish documented behaviour from the fictional faults. The workshop uses an unbranded model of each device. Travel, sound, finishes, elapsed time and reach into sealed mechanisms are interpretations. The bench stands and cutaways provide safe access in the game.
+
+### Build the browser ZIP
+
+From the game folder run `python3 package-itch.py`. The ZIP contains index.html at the root. In embedded mode the standalone offline installer is hidden. Progress uses local storage and stays within that browser and host. A new origin starts a separate save. For an isolated test extract the ZIP to a new folder and run `node embedded-test.cjs /path/to/extracted-build` with Playwright and Chromium available.
+
+The [photographic studies](studio.cjs) for jobs 2, 5, 6, 7, 8, 9, 11, 12, 18 and 19 are rendered from the workshop geometry. To reproduce these sheets run a server on port 8832, then run `node studio.cjs 2 5 6 7 8 9 11 12 18 19`. This writes the corresponding media files.
+
 [Play on GitHub Pages](https://dennis-nmlee.github.io/still-works/)
 
 ## Listening at the bench · version 9
@@ -31,7 +47,7 @@ Press the wooden handle. Watch the two nines roll over and listen for the missin
 - Slide on the machine toward the fitting you want to test. The matching button darkens. Pull back before lifting to withdraw, or lift when the label says **Release to fit**. For the apple peeler’s middle setting, slide down. Left-handed mode mirrors both the positions and the gesture. The same choices work with a tap.
 - Hold the machine during an assisted stroke to pause. Lift to resume. A crank, cleaning stroke or pen line can be picked up again after lifting your finger.
 - On the pen’s final sheet, move up and down as you draw across the page. The nib and album use the same path. Use **Result** after a replay to see that trial. The first sample stays in your book.
-- To keep the game offline, use the speaker button and **Save all 20 repairs offline**. It requests up to 27 MB of game content from this site and checks all 103 media files. Keep the tab open until it confirms completion. Then reopen the same game address in the same browser. Local progress stays in this browser profile. Clearing site data removes the save and the offline files.
+- To keep the game offline, use the speaker button and **Save all 20 repairs offline**. It requests up to 28 MB of game content from this site and checks all 103 media files. Keep the tab open until it confirms completion. Then reopen the same game address in the same browser. Local progress stays in this browser profile. Clearing site data removes the save and the offline files.
 
 ## Play and sound
 
@@ -78,7 +94,7 @@ A full run writes the nineteen lamp WebPs and volumes.js. For a single revision,
 
 ## Art, sound and scope
 
-The twelve album studies in keepsakes.webp, title illustration, six story pictures, original stamp cover and 20 atlases of 12 photographic-style views each, plus paper, walnut and two still lifes, are original AI-generated images made for this project using OpenAI image generation. The photographic views are illustrative. They can differ in lettering, part details and perspective. The primary view uses the animated model. Diagrams remain available in the hints. The optional cutaways are original layered Canvas drawings. Mechanical audio is generated from motion with original Web Audio synthesis, including individual music-box pitches. The two original scores were generated with OpenAI Sound for this game. See [sound sources](SOUND.md). No material was sampled from research footage.
+The twelve album studies in keepsakes.webp, title illustration, six story pictures, original stamp cover and 10 atlases of 12 photographic-style views each, plus paper, walnut and two still lifes, are original AI-generated images made for this project using OpenAI image generation. The photographic views are illustrative. They can differ in lettering, part details and perspective. The primary view uses the animated model. Diagrams remain available in the hints. The optional cutaways are original layered Canvas drawings. Mechanical audio is generated from motion with original Web Audio synthesis, including individual music-box pitches. The two original scores were generated with OpenAI Sound for this game. See [sound sources](SOUND.md). No material was sampled from research footage.
 
 The Lora and Caveat typefaces are bundled as Latin subsets under their respective SIL Open Font Licenses in Lora-OFL.txt and OFL.txt. The code and artwork are supplied for this game. No separate open-source licence is granted for them.
 

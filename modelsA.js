@@ -31,9 +31,12 @@ function fountain(R,s){
  const writing=s.kind==='write'||st.done
  const bottled=['draw','style','dip','fill','retract'].includes(k)
  const reach=pro(progress('extend'),.46,1)*(1-progress('retract'))
- const extension=pro(progress('draw'),.49,1)*(test('fill')&&s.latched?0:1-progress('fill'))
- const squeeze=test('probe')?p*.63:test('verify')?p*.76:test('fill')&&!s.latched?sin(PI*p)*.89:0
- const loaded=test('fill')?(s.latched?1:pro(p,.7,1)):a.fill?1:.04
+ // The vent is uncovered at the end of the inward stroke. During the
+ // thumb's return the rod stays down and the sac refills under the ink.
+ const extension=pro(progress('draw'),.49,1)*(test('fill')?(s.latched?0:1-pro(p,0,.965)):a.fill?0:1)
+ const breath=test('fill')&&s.latched?1-pro(p,.04,.97):a.fill?1:0
+ const squeeze=test('probe')?p*.63:test('verify')?p*.76:test('fill')?.89*(s.latched?1-breath:pro(p,.08,.965)):0
+ const loaded=.04+.96*breath
  const travel=st.done&&!active?1:p
  const trace=t=>[-1.55+3.27*t,.1,1.11+.96*(inkPoint(st.trace,t)-.5)]
  const dry=t=>[-1.55+3.27*t,.1,1.667+.046*sin(34*t)]
@@ -69,7 +72,7 @@ function fountain(R,s){
   torus(0,1.189,0,.332,.033,'#302420')
   torus(0,1.193,0,.311,.013,'glass')
   ball(0,1.196,0,.309,.013,.309,'glass')
-  const ripple=test('fill')?p:test('dip')?pro(p,.55,1):0
+  const ripple=test('fill')?breath:test('dip')?pro(p,.55,1):0
   if(ripple>.05&&ripple<.97)torus(.013,1.209,-.107,.031+.166*ripple,.008*sin(PI*ripple),'glass')
   cyl(1.08,.282,0,.352,.013,'bronze')
   cyl(1.08,.289,0,.311,.013,'black')
@@ -97,7 +100,6 @@ function fountain(R,s){
   rod([.901,.294,.187],[.775,.171,.185],.094,metal)
   torus(-1.156,0,0,.313,.025,'bronze','x')
   torus(1.101,0,0,.291,.016,'gold','x')
-  label('14K',-.362,0,.339,.193,.081,'#c9aa70')
  })
  if(bottled)R.max[1]=max(R.max[1],7.48)
  if(test('dry')||test('extend')||writing)R.max[0]=max(R.max[0],3.51)
@@ -198,6 +200,7 @@ function knitter(R,s){
  const cast='iron', trim='bronze', thread='#c2865f', stripe=s.color||'#b9573b'
  const turn=['fault','probe','row','finish'].includes(k)?p:0, crank=turn*TAU
  const row=progress('row')+progress('finish')
+ const startSlot=6 // carrier begins here, reaches the suspect slot at 42/48
  const needle=3.74+lift*.841
  const loop=progress('ladder'), repair=aligned
  const crossed=!!st.crossed||s.wrong&&k==='aligned'
@@ -264,11 +267,13 @@ function knitter(R,s){
  const yarn=[]
  for(let i=0;i<48;i++){
   const theta=i*TAU/48
-  const cam=cos(theta-crank-PI*.28)
+  const phase=theta-crank-startSlot*TAU/48
+  const cam=cos(phase-.169)
   const rising=max(0,(cam-.53)/.47)
-  const y=i===0?needle+.312*rising*seat:3.744+.312*rising
+  const y=(i===0?needle:3.744)+.312*rising
   const hurt=i===0
-  const col=row>0&&i<row*48?stripe:thread
+  const laid=(i+48-startSlot)%48<row*48
+  const col=laid?stripe:thread
   group(0,0,0,0,theta,0,()=>{
    // Hardened shank, hinge pin, hook and its separate hinged tongue
    box(0,y-.515,1.356,.076,1.011,.084,'chrome',.014)
@@ -276,7 +281,10 @@ function knitter(R,s){
    // The hook is open toward the spring tongue. Its throat catches the yarn.
    path([[0,y-.041,1.356],[0,y+.014,1.377],[0,y+.027,1.443],[0,y-.014,1.481],[0,y-.071,1.466]],.022,'chrome')
    box(.078,3.246,1.361,.04,.16,.194,trim,.014)
-   const swing=hurt?seat*(1-.79*sin(stroke('verify')*PI))*(1-rising):(1-rising)
+   // Rise opens each latch. On descent the old loop closes it over the
+   // new strand. A jammed tongue still rides the cam with its shank.
+   const free=pro(rising,.12,.79)
+   const swing=hurt?seat*(lift>.01?1-.91*sin(stroke('verify')*PI):free):free
    const a=.18+2.47*swing
    rod([0,y-.294,1.397],[0,y-.294+.241*cos(a),1.397+.213*sin(a)],.025,'steel')
    if(hurt){
@@ -286,14 +294,14 @@ function knitter(R,s){
    }
    // Stockinette V at each needle, with one long ladder at the bad slot
    if(!hurt||s.aligned)path([[-.069,3.692,1.162],[0,3.336,1.284],[.069,3.692,1.162]],.034,col)
-   if(row>.005&&i<48*row)path([[-.066,stripeHeight+.052,1.182],[0,stripeHeight-.168,1.29],[.066,stripeHeight+.052,1.182]],.032,stripe)
+   if(row>.005&&laid)path([[-.066,stripeHeight+.052,1.182],[0,stripeHeight-.168,1.29],[.066,stripeHeight+.052,1.182]],.032,stripe)
   })
-  const h=hurt?3.39+.254*loop+.114*repair:y-.123
+  const h=hurt&&!s.aligned?3.39+.254*loop+.114*repair:y-.123
   yarn.push([1.276*sin(theta),h,1.276*cos(theta)])
  }
  yarn.push(yarn[0])
  // Adjacent yarn segments remain connected while the cam travels
- for(let j=0;j<48;j++)rod(yarn[j],yarn[j+1],.034,j<row*48?stripe:thread)
+ for(let j=0;j<48;j++)rod(yarn[j],yarn[j+1],.034,(j+48-startSlot)%48<row*48?stripe:thread)
  const shift=.189*(k==='aligned'?mix(st.crossed?1:0,crossed&&s.wrong?1:0,p):crossed?1:0)
  if(!s.aligned){
   const y=3.144+loop*.514+.442*lift*loop-.381*repair
@@ -305,7 +313,7 @@ function knitter(R,s){
  }
  if(progress('mark')>0)path([[-.117,3.79,1.487],[-.149,3.522,1.534],[-.257,3.487,1.689],[-.224,3.473-.51*progress('mark'),1.765]],.038,'#e5bb4e')
  // Moving drive collar carries the guide, with wool drawing through its eye.
- const angle=crank+PI*.28
+ const angle=crank+startSlot*TAU/48
  group(0,0,0,0,angle,0,()=>{
   box(0,2.923,1.706,.385,.266,.282,cast)
   rod([0,2.994,1.793],[0,4.145,1.734],.064,'steel')
@@ -468,7 +476,7 @@ function camera(R,s){
    screw(.725*j,0,.495,.041,'z',.973*j)
    group(.687*j,.335,0,0,0,-1.098*j,()=>label(j<0?'No.':'4281',0,0,.497,.194,.073,'#e0c89d'))
   }
-  label('1 : 2.8',0,-.692,.497,.49,.102,'#e4d4b5')
+  label('1 : 3.5',0,-.692,.497,.49,.102,'#e4d4b5')
  })
  group(0,yLow,relief,0,0,0,()=>{
   cyl(0,0,.211,1.029,.203,'iron','z')
@@ -556,7 +564,11 @@ function buttonholer(R,s){
  const {st,a,p,k,active,test,progress,stroke,lift,clean,seat,aligned,wrong}=controls(s)
  const blk='black', metal='chrome',cotton='#b59a74'
  const working=['sample','probe','follow','sew'].includes(k),sewing=test('sample')||test('sew')
- const t=working?p:0
+ // Straight-stitch machine. A full revolution of the handwheel drives
+ // one penetration. The attachment moves the clamp between penetrations.
+ const strokes=32, beat=working?p*strokes:0, whole=Math.floor(beat)
+ const phase=beat-whole,feed=pro(phase,.65,.975)
+ const t=(whole+feed)/strokes
  const extra=test('aligned')?.286*mix(st.error?1:0,wrong?1:0,p):0
  const drift=(1-seat)*.273
  // Two straight runs and two half-circles. Fault at the right-hand end only.
@@ -571,7 +583,10 @@ function buttonholer(R,s){
   const [dx,dz]=slot(u)
   return [dx+drift*pro(dx,.22,.745),dz+drift*pro(dx,.38,.749)]
  }
+ const zig=i=>i%2?.066:-.066
  const [tx,tz]=follow(t)
+ const [cx,cz]=slot(t,mix(zig(whole),zig(whole+1),feed))
+ const [sx,sz]=slot(t)
  const needleX=2.178,cut=progress('slit'),button=progress('finish')
  const plateX=-.796-tx,plateZ=-.02-tz
  // With the pattern exposed the focus follows the guide pin and the lip.
@@ -605,8 +620,8 @@ function buttonholer(R,s){
   box(0,.053,0,1.763+2*extra,.034,.643,'iron',.016)
   const loop=samples(54,u=>{const [x,z]=slot(u,.143);return [x,.115,z]})
   path(loop,.077,'steel')
-  for(let i=0;i<38;i++){
-   const [x,z]=slot(i/38,.114),[x2,z2]=slot(i/38+.01,.114)
+  for(let i=0;i<39;i++){
+   const [x,z]=slot(i/39,.114),[x2,z2]=slot(i/39+.01,.114)
    group(x,.14,z,0,-atan2(z2-z,x2-x),0,()=>box(0,0,0,.036,.112,.134,'chrome',.011))
   }
   for(let j=Math.ceil(13*clean);j<13;j++){
@@ -616,7 +631,7 @@ function buttonholer(R,s){
   for(let x of [-.972-extra,.972+extra])screw(x,.092,0,.066,'y',.2+x)
   group(-.45,.048,.358,-Q,0,0,()=>label(extra?'21':'16',0,0,.006,.214,.11,'#151614'))
  })
- gear(-.796,1.593,-.02,.144,.173,13,'brass',-t*TAU*4,'y')
+ gear(-.796,1.593,-.02,.144,.173,13,'brass',-t*TAU*3,'y')
  cyl(-.796,1.834,-.02,.082,.404,'steel')
  // Retaining leaf sits over the far lip when the template is seated.
  path([[.919,1.381,.558],[.895,1.661,.553],[.741,1.713,.511],[.27,1.532+.269*(1-seat),.33]],.043,'brass')
@@ -644,7 +659,7 @@ function buttonholer(R,s){
   label('S T I T C H',0,.637,1.909,1.562,.249,'#e1bc75')
   label('16   •   21',0,.358,1.91,.873,.131,'#d3ae64')
   cyl(0,1.164,.962,.249,.144,metal)
-  group(0,1.295,.962,0,-t*TAU*4,0,()=>{
+  group(0,1.295,.962,0,-t*TAU*3,0,()=>{
    cyl(0,0,0,.328,.171,'cream')
    ring(28,r=>cyl(.325*sin(r),0,.325*cos(r),.014,.136,'brass'))
    box(0,.089,.203,.027,.01,.186,'#69452a',.004)
@@ -654,14 +669,13 @@ function buttonholer(R,s){
  })
  // Main handwheel, exposed slotted link, needle bar and needle eye
  cyl(-2.918,.842,0,.158,.575,metal,'x')
- group(-3.109,.842,0,t*TAU*12,0,0,()=>{
+ group(-3.109,.842,0,beat*TAU,0,0,()=>{
   cyl(0,0,0,.479,.185,'steel','x')
   torus(0,0,0,.478,.065,'iron','x')
   cyl(-.099,.244,0,.079,.208,'black','x')
  })
- const raise=a.sew||!working?1:.5+.5*cos(t*TAU*18)
- const dx=sewing?.047*sin(t*TAU*9):0
- const eye=needleX+dx
+ const raise=a.sew||!working?1:.5+.5*cos(phase*TAU)
+ const eye=needleX
  const up=.246+.514*raise
  path([[1.014,.714,-.537],[1.485,.814,-.537],[1.487,2.056,-.378],[needleX,2.11,-.361],[needleX,2.11,.788]],.097,'steel')
  group(0,0,.788,0,0,0,()=>{
@@ -679,8 +693,8 @@ function buttonholer(R,s){
  })
  // Cotton on a moving clamp, stitching track, trial button and slit
  const inspecting=a.sample&&!a.cloth
- const sample=sewing?t:inspecting||a.sew?1:0
- const clothX=needleX-tx+.589*progress('slit'),clothZ=-tz+.788
+ const sample=sewing?Math.floor(beat+.5)/strokes:inspecting||a.sew?1:0
+ const clothX=needleX-tx-(cx-sx)+.589*progress('slit'),clothZ=-tz-(cz-sz)+.788
  const clothY=.166+1.087*pro(cut,.73,1)
  group(clothX,clothY,clothZ,0,0,0,()=>{
   box(0,-.076-1.087*pro(cut,.73,1),0,2.309,.126,1.73,'iron',.057)
@@ -705,13 +719,13 @@ function buttonholer(R,s){
   for(let i=0;i<24;i++)rod([-1.31+i*.112,.046,1.138],[-1.325+i*.112,.046,1.176+.043*sin(i*61)],.011,cotton)
   path(samples(46,u=>{const [x,z]=slot(u,0,.192,.529);return [x,.061,z]}),.017,'cream')
   const seamFault=test('sample')||inspecting
-  for(let i=0;i<64&&i/64<sample;i++){
+  for(let i=0;i<strokes&&i/strokes<sample;i++){
    let stitch=(j,val)=>{
-    const [x,z]=slot(j/64,val,.192,.529)
+    const [x,z]=slot(j/strokes,val,.192,.529)
     const miss=seamFault?.265*pro(x,.255,.706):0
     return [x+miss,.091,z+miss]
    }
-   rod(stitch(i,i%2?.066:-.066),stitch(i+1,i%2?-.066:.066),.027,'#743a2d')
+   rod(stitch(i,zig(i)),stitch(i+1,zig(i+1)),.027,'#743a2d')
   }
   if(test('trace')&&p>0&&p<1){
    const [x,z]=slot(pro(p,.15,.85)),raise=1-pro(Math.min(p,1-p),0,.19)
@@ -884,7 +898,10 @@ function peeler(R,s){
  // Lead screw, captive slider, return spring and shielded edge
  const z=.783
  cyl(-1.216,1.698,z,.097,2.711,'steel','x')
- path(samples(119,f=>[-2.523+2.611*f,1.698+.102*sin(21*TAU*f-angle),z+.102*cos(21*TAU*f-angle)]),.021,'bronze')
+ // The 28-tooth fork gear drives the 18-tooth follower. A fixed nut
+ // must see the same point on the helix as the carriage traverses.
+ const shaft=angle*28/18, helix=TAU*(2.611/1.867)*8*28/18
+ path(samples(145,f=>[-2.523+2.611*f,1.698+.102*sin(helix*f-shaft),z+.102*cos(helix*f-shaft)]),.021,'bronze')
  for(let xx of [-2.48,.066])box(xx,1.651,.401,.244,.375,.912,enamel,.068)
  // Journal collars and oil cup retain the lead screw at the cast cheeks.
  for(let xx of [-2.48,.066]){
@@ -894,7 +911,7 @@ function peeler(R,s){
  }
  cyl(-2.678,1.698,z,.147,.078,'bronze','x')
  cyl(-2.611,1.698,z,.092,.125,'steel','x')
- screw(-2.726,1.698,z,.082,'x',angle)
+ screw(-2.726,1.698,z,.082,'x',-shaft)
  box(carriage,1.697,z,.437,.356,.414,'iron',.082)
  cyl(carriage,1.697,z+.24,.254,.223,trim,'z')
  torus(carriage,1.697,z+.363,.154,.039,'steel','z')
@@ -951,8 +968,11 @@ function embosser(R,s){
  const driver=marking?(st.done&&!active?1:pressTravel)*n:test('first')?pressTravel*2:test('check')?pressTravel*2:0
  const index=Math.max(0,Math.min(n-1,Math.floor(driver)))
  const wheelIdx=i=>Math.max(0,alphabet.indexOf(name[i]))
- const a0=marking?wheelIdx(index)+(wheelIdx(min(index+1,n-1))-wheelIdx(index))*pro(driver-index,.74,1):
-    a.emboss?wheelIdx(n-1):mix(10*progress('wheel'),wheelIdx(0),progress('style'))
+ // Move to the next character by the shorter arc, after the type leaves
+ // the tape. Preserve angular position across the A/slash boundary.
+ const distance=(i,j)=>(j-i+N*1.5)%N-N*.5
+ const a0=marking?wheelIdx(index)+distance(wheelIdx(index),wheelIdx(min(index+1,n-1)))*pro(driver-index,.74,1):
+    a.emboss?wheelIdx(n-1):10*progress('wheel')+distance(10,wheelIdx(0))*progress('style')
  const turn=-a0*TAU/N
  const press=driver?sin(driver*PI)**2:stroke('space')*.52
  const fed=Math.floor(driver)+pro(driver%1,.5,.98)
@@ -1094,11 +1114,12 @@ function embosser(R,s){
  box(-1.889,2.819-cut*.201,.955,.221,.187,.293,'black',.062)
  const fresh=!!a.trim, trimOn=progress('trim'), done=progress('finish')
  const checking=test('first')||test('check'),pitch=fresh||a.check||test('check')?.218:.062
- const count=marking||checking?Math.floor(driver+.5):a.emboss?n:fresh?0:a.first?2:0
+ const count=marking||checking?Math.floor(driver+.5):a.emboss?n:fresh?0:a.check||a.first&&!a.thread?2:0
  const text=fresh?name.slice(0,count):'KK'.slice(0,count)
- const length=.41+pitch*(marking||checking?fed:count)+.046*stroke('space')
+ const length=.41+pitch*(marking||checking?fed:count)
  const drop=pro(fresh?done:trimOn,.46,1)
  const clear=pro(lift,0,.9)*(1-route)
+ const removeTest=a.first&&progress('open')>.001
  const print=(len,txt,x,y,z,angle,pitch)=>{
   group(x,y,z,angle,0,.029+drift,()=>{
    box(-len/2,0,0,len,.375,.059,tape,.026)
@@ -1114,7 +1135,11 @@ function embosser(R,s){
  const retracting=!fresh&&a.first&&!a.check&&!test('check')
  const len=retracting?mix(length,.131,clear):length
  const baseY=fresh?.126:.079
- print(len,clear>.62?'':text,-1.91,mix(2.357,baseY,drop),mix(.981,fresh?1.386:.811,drop),mix(-.479,-1.48,drop),pitch)
+ if(removeTest&&progress('open')>.55){
+  const fall=pro(progress('open'),.55,1)
+  print(.534,'KK',-1.91+.89*fall,mix(2.357,.066,fall),.981-.215*fall,mix(-.479,-1.48,fall),.062)
+ }
+ print(len,removeTest&&!a.thread&&progress('open')>.55?'':text,-1.91,mix(2.357,baseY,drop),mix(.981,fresh?1.386:.811,drop),mix(-.479,-1.48,drop),pitch)
 }
 
 export function modelsA(R,s){

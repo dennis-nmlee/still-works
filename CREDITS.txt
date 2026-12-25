@@ -1,0 +1,13 @@
+STILL WORKS
+20 Machines to Mend
+A game by Dennis Lee, made with OpenAI Codex.
+
+The workshop depicts twenty historical machine families. Manufacturers are identified in the research notes for reference only. No endorsement or affiliation is implied. The owners and the faults are fictional. The proportions, mechanisms and demonstration timings are adapted for touch. These scenes are simulations. Do not use them as service instructions.
+
+3D geometry, animations, inspection diagrams, textures, type labels and Web Audio synthesis were made for this game. Blender was used for the numbering stamp. Original illustrations created using OpenAI image generation include the workshop scenes, still lifes and photographic-style studies. Some views are rendered from our 3D models. They are not documentary photographs.
+
+The Spare Key and On the Bench were made for this game with OpenAI Sound. The box plucks individual synthesised steel teeth. No sound or pictures were extracted from research videos, publications, manuals or other games. Original writing and code were produced with AI assistance.
+
+Lora and Caveat are used under the SIL Open Font License. See Lora-OFL.txt and OFL.txt in this package. Source URLs and limitations appear in the illustrated views and the accompanying field notes.
+
+No tracking, network account or paid download is required. Save data lives in your current browser. The embedded game requires a connection to load its assets.

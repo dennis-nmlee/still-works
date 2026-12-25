@@ -1,6 +1,6 @@
 // Grids are traced once against this game's actual closed and opened mesh.
 // The camera and the parts are still free to turn. Lighting never owns a pose.
-import {volumes} from './volumes.js'
+import {volumes} from './volumes.js?v=10'
 const N=96*80*64
 const sat=t=>Math.max(0,Math.min(1,t))
 const ease=t=>t*t*(3-2*t)
@@ -45,7 +45,7 @@ export class Radiance{
      this.start=performance.now()
      this.refresh?.()
     }
-    img.src='lamp'+s.id+'.webp'
+    img.src='lamp'+s.id+(s.id===19?'b':'')+'.webp'
    }
   }
   this.mix=!this.data?0:s.reduced?1:ease(sat((performance.now()-this.start)/590))

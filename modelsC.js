@@ -191,7 +191,7 @@ export function modelsC(R,s){
   box(pillar,1.55,.422,.456,1.876,.137,'black',.067)
   box(-.322,2.544,0,2.585,.581,.894,'iron',.154)
   box(-.403,2.543,.479,1.475,.281,.058,'black',.027)
-  stamp(-.396,2.547,.518,'Nº 40',.142,.56,'#dac187')
+  stamp(-.396,2.547,.518,'Nº 15',.142,.56,'#dac187')
   // Machined relief around the foot and the slider lock.
   for(const t of pair){
    box(-.227,.334,t*.876,4.214,.038,.048,'steel',.018)
@@ -579,7 +579,7 @@ export function modelsC(R,s){
    hinge(-.678,1.771+t*.419,1.782)
    box(t*.628,1.661,1.161,.092,1.564,.295,'steel')
   }
-  // Coin plate hinged to the left. The crank is locked on a small token.
+  // Coin plate hinged to the left. On an undersize token only the clutch handle turns.
   yRot(-.68,1.771,1.779,-coverOpen,()=>{
    box(.68,0,0,1.321,1.541,.169,'steel',.114)
    box(.68,0,.092,1.164,1.401,.066,'chrome',.08)
@@ -597,22 +597,24 @@ export function modelsC(R,s){
    }
    disk(.68,-.1,.151,.423,.119,'iron')
    ring(.68,-.1,.212,.392,.03,'chrome')
-   zRot(.68,-.1,.226,-tau*drive+.067*sin(at('small')*pi),()=>{
+   zRot(.68,-.1,.226,-tau*(drive+ease(at('small'),.6,1)),()=>{
     disk(0,0,.093,.292,.196,'steel')
     disk(0,0,.209,.223,.093,'bronze')
     box(0,0,.305,.919,.159,.187,'chrome',.073)
     screw(0,0,.409,.064)
    })
   })
-  // One small coin fails the slot and comes back to the bench. Each
-  // accepted coin is occluded by the housing before leaving the scene.
+  // An undersize token falls past the carrier through its relief hole.
   for(const [name,x] of [['small',-.74],['token',-.264],['load',.312]]){
    const small=name==='small'
-   if(a[name]&&!small)continue
-   const t=progress(name),f=small?sin(pi*t):t
+   const well=small?.174:.254
+   disk(x,.009,2.572,well,.016,'green','y')
+   ring(x,.016,2.572,well,.014,'bronze','y')
+   if(a[name])continue
+   const t=progress(name),f=small?ease(t,0,.63):t
    const lift=ease(f,0,.634),into=ease(f,.635,1)
-   const z=2.572-.253*lift-(small?.277:.834)*into
-   xRot(x*(1-lift),.043+2.209*lift,z,-pi/2,()=>{
+   const z=2.572-.253*lift-.834*into
+   xRot(x*(1-lift),.043+2.209*lift-(small?1.32*ease(t,.62,.82):0),z,-pi/2,()=>{
     coin(0,0,0,small?.155:.241,small?'1':'5',0,small?'bronze':'brass')
    })
   }
@@ -643,15 +645,15 @@ export function modelsC(R,s){
   break
  }
  case 18:{
-  // The pointer moves along an engraved arc. A separate latch allows
-  // the flag to rise at zero, independent of the dial adjustment.
+  // The pointer moves along an engraved arc. A sprung follower drops
+  // into the timing cam gap at zero, independently of dial adjustment.
   const wind=at('wind')+at('start')
   const expire=at('expire')+at('finish')
   const stroke=wind?ease(wind,.05,.79):0
   const turnAngle=wind?pi*.91*(stroke-ease(wind,.79,1)):0
   const lift=at('probe')
   let time=(state.remaining||0)/60
-  if(k==='wind'||k==='start')time=stroke
+  if(k==='wind'||k==='start')time=ease(wind,.905,1)
   if(k==='expire'||k==='finish')time=1-expire
   if(state.done&&!s.moving)time=0
   const offset=(a.expire?1:k==='expire'?ease(expire,.786,1):k==='finish'&&!s.good?1:0)*(1-set)/30
@@ -754,7 +756,7 @@ export function modelsC(R,s){
     box(.92*side,2.884,1.256,.089,2.205,.073,'steel')
     for(const h of [1.83,3.883])screw(.92*side,h,1.301,.056)
    }
-   const shaft=-turnAngle+sin(pi*at('probe'))*.851+progress('verify')*.611+set*.54
+   const shaft=-2.61*(wind?stroke:time)-.43*sin(pi*lift)
    for(const [i,[x,y,r,n]] of [[-.239,3.43,.506,32],[.511,3.234,.289,18],[.312,2.593,.397,24],[-.343,2.215,.381,24]].entries()){
     gear(x,y,1.308,r,.123,n,i%2?'steel':'brass',shaft*(i%2?-1:1)*32/n,'z')
     disk(x,y,1.394,r*.293,.071,'bronze')
@@ -767,10 +769,19 @@ export function modelsC(R,s){
     })
     screw(x,y,1.434,.075,'z',shaft)
    }
-   rod([-.566,2.275,1.484],[-.426,3.47,1.484],.058,'brass')
-   rod([-.426,3.47,1.484],[-.08+sin(pi*lift)*.19,3.925,1.484],.058,'brass')
-   pin(-.423,3.465,1.513)
-   disk(-.08,3.928,1.325,.051,.336,'steel')
+   // A short gap in the rim releases the flag follower at zero.
+   zRot(-.239,3.43,1.469,shaft,()=>{
+    arc(0,0,0,.424,.041,1.41,1.41+tau-.43,'steel',35)
+    for(let j=0;j<3;j++){
+     const q=j*tau/3
+     rod([0,0,0],[.424*cos(q),.424*sin(q),0],.029,'steel')
+    }
+   })
+   const release=.11*(1-ease(Math.abs(shaft),0,.18))
+   rod([-.613,3.864,1.545],[-.08,3.917-release,1.545],.036,'brass')
+   pin(-.613,3.864,1.562,.056)
+   disk(-.08,3.917-release,1.485,.051,.179,'chrome')
+   rod([-.08,3.917-release,1.479],[-.08,3.917-release,1.186],.029,'steel')
    for(const t of pair){
     box(t*1.102,2.661,1.237,.187,2.739,.643,'iron',.064)
     box(t*1.168,2.7,1.309,.069,2.48,.579,'steel',.031)
@@ -810,6 +821,8 @@ export function modelsC(R,s){
    stamp(-1.157,-.786,.269,'METER',.163,.716,'#32271d')
   })
   for(const [name,x] of [['coin',-.651],['load',.101]]){
+   disk(x,.009,2.197,.323,.016,'green','y')
+   ring(x,.018,2.197,.319,.018,'bronze','y')
    if(a[name])continue
    const f=progress(name),lift=ease(f,0,.53),into=ease(f,.531,1)
    group(x*(1-lift)-.522*lift,.043+3.292*lift-.16*into,2.197+.342*lift-.838*into,-pi*.5*(1-lift),-pi*.5*lift,0,()=>{
@@ -821,20 +834,28 @@ export function modelsC(R,s){
   break
  }
  case 19:{
-  // Spring motor, eccentric drive pin, fork and longitudinal cutter.
+  // Rotary head after Thorens DE1718076U, figs. 1 and 2. A transverse
+  // pin turns a lug beneath a three-arm carrier on a centring post.
   const wind=at('wind')+at('rewind')
   const test=at('run')+at('probe')+at('verify')+at('finish')
   const cycles=k==='verify'?2:8
-  // Keep a single phase on the driven gears when the head is lifted.
   const turns=8*(+!!a.run + +!!a.probe + +!!a.finish)+2*(+!!a.verify)+cycles*test
   const cam=tau*turns
   const idle=k==='probe'
   const smooth=s.fixed||k==='verify'
-  const jam=smooth?0:ease(test,.327,.386)-ease(test,.649,.702)
-  const cutter=idle?0:.079*sin(cam)*(1-jam)
+  // Two lost turns in the middle of an eight-turn drive cycle. The
+  // carrier waits through a quarter cycle while the cross-pin runs free.
+  const missed=smooth?0:Math.max(0,Math.min(2,(test-.375)*8))
+  const spin=idle?0:cam-missed*tau
+  const slip=smooth?0:ease(test,.321,.375)-ease(test,.625,.668)
   const removed=access*(1-fit)
-  const headLift=.637*removed+.153*sin(at('fixed')*pi)+.142*sin(at('close')*pi)
+  const offSeat=+!!(state.error&&!s.fixed||repairing&&s.wrong)
+  const badPlacement=repairing&&s.wrong?ease(locked,0,.9):0
+  const descent=offSeat?Math.max(state.error?1-(repairing?ease(locked,0,.37):0):0,badPlacement):0
+  const clearance=.265*descent
+  const headLift=.886*ease(removed,.15,1)-clearance+.164*slip
   const guardLift=access*(1-set)
+  const center=.32
   const color='#e3cc98'
   // Bakelite shell with a metal band and side-mounted winding key.
   box(0,1.287,0,3.143,2.549,1.874,color,.462)
@@ -883,26 +904,10 @@ export function modelsC(R,s){
   stamp(.182,2.028,.951,'RUN',.088,.249,'#4b3721')
   stamp(1.14,2.028,.946,'0',.105,.078,'#4b3721')
   for(let i=-2;i<=2;i++)box(.447+.387*stop+i*.033,2.012,1.082,.014,.157,.014,'chrome',.004)
-  // A recessed interior remains shaded after the head is lifted.
+  // Shaft, stepped gears and a stationary collar carrying the bayonet lugs.
   box(0,2.661,0,2.789,.056,1.558,'iron',.024)
   box(0,2.69,0,2.641,.032,1.397,'black',.015)
-  for(const sign of pair){
-   // Sliding guides support the raised head on the rear rail while
-   // its follower is clear of the eccentric.
-   cyl(1.061*sign,2.731,-.57,.122,.103,'bronze')
-   rod([1.061*sign,2.743,-.57],[1.061*sign+.237*removed,2.835+headLift,-.57+.134*removed],.072,'chrome')
-   ring(1.061*sign,2.763,-.57,.098,.014,'brass','y')
-   box(.979*sign,2.719,.561,.259,.081,.186,'iron',.034)
-   screw(.979*sign,2.77,.561,.044,'y',.193*sign)
-   box(.303*sign,2.741,.629,.479,.079,.096,'bronze',.039)
-   screw(1.233*sign,2.667,.673,.071,'y',.593*sign)
-  }
-  yRot(.777,2.794,0,cam,()=>{
-   gear(0,0,0,.402,.16,24,'brass',0,'y')
-   cyl(0,.116,0,.138,.155,'steel')
-   cyl(0,.218,.079,.073,.211,'chrome')
-  })
-  for(const [x,r,h,n,m,q] of [[.031,.372,.147,22,'steel',-cam*12/11],[-.559,.236,.118,14,'bronze',cam*12/7]]){
+  for(const [x,r,h,n,m,q] of [[.32,.394,.155,24,'brass',cam],[-.414,.36,.151,22,'steel',-cam*12/11],[-.986,.232,.134,14,'bronze',cam*12/7]]){
    gear(x,2.792,0,r,h,n,m,q,'y')
    yRot(x,2.792+h*.5,0,q,()=>{
     ring(0,0,0,.695*r,.009,'bronze','y')
@@ -911,78 +916,125 @@ export function modelsC(R,s){
     for(let i=0;i<5;i++)cyl(.53*r*sin(tau*i/5),0,.53*r*cos(tau*i/5),r*.091,.009,'iron')
    })
   }
-  // With the cover off, the fork's alignment with the pin is visible.
-  group((1-fit)*.237*access,headLift,removed*.134,0,0,0,()=>{
-   box(0,2.821,-.591,2.768,.146,.271,'steel',.061)
-   for(const sign of pair){
-    box(1.329*sign,2.986,0,.161,.433,1.43,'steel',.076)
-    disk(1.329*sign,3.195,0,.641,.166,'steel','x')
-    disk(1.424*sign,3.197,0,.227,.038,'bronze','x')
-    ring(1.409*sign,3.195,0,.542,.028,'chrome','x')
-    ring(1.413*sign,3.195,0,.502,.011,'iron','x')
-    box(1.306*sign,2.826,.674,.126,.336,.127,'bronze',.044)
-    pin(1.306*sign,2.854,.736,.042,'chrome')
-    screw(1.453*sign,3.197,0,.139,'x',.713)
-   }
-   group(cutter,0,0,0,0,0,()=>{
-    for(const t of pair){
-     box(.777+.114*t,2.965,0,.055,.307,.364,'chrome',.023)
-     box(.777+.117*t,2.964,.314,.054,.065,.431,'chrome',.018)
-    }
-    box(.727,2.964,.556,.549,.157,.082,'steel',.031)
-    cyl(0,3.212,0,.355,2.212,'iron','x')
-    for(let i=-13;i<=13;i++)cyl(.083*i,3.212,0,.482,.031,'chrome','x')
-   })
-   // Curved foil strips with fine horizontal perforation rows. A lifted
-   // corner exposes the cutting block and its moving centreline.
-   group(0,3.184+.118*guardLift,-.281*guardLift,guardLift*-.437,0,.128*guardLift,()=>{
-    for(const sign of pair){
-     ring(1.163*sign,0,0,.566,.055,'chrome','x')
-     box(0,-.156,.583*sign,2.431,.218,.17,'steel',.071)
-     screw(sign*1.068,-.156,.666,.059)
-    }
-    for(let j=0;j<=21;j++){
-     const q=-.061+j*pi/20
-     xRot(0,0,0,-q,()=>{
-      box(0,0,.56,2.294,.075,.025,j%4===0?'chrome':'steel',.01)
-      if(j<13)for(let i=-9;i<=9;i++){
-       box(.111*i+(j%2)*.033,0,.576,.055,.025,.008,'iron',.004)
-      }
+  for(const sign of pair){
+   box(1.255*sign,2.772,0,.143,.206,1.171,'steel',.034)
+   for(const z of [-.56,.56])screw(1.252*sign,2.89,z,.055,'y',.61)
+   box(-.416,2.775,.669*sign,1.741,.164,.107,'bronze',.042)
+   cyl(center,2.813,.661*sign,.125,.235,'steel')
+   box(center,2.944,.66*sign,.255,.078,.119,'brass',.018)
+  }
+  disk(-.903,2.906,0,.311,.038,'glass','y')
+  ring(center,2.922,0,.639,.044,'steel','y')
+  yRot(center,0,0,cam,()=>{
+   cyl(0,2.951,0,.125,.237,'steel')
+   cyl(0,3.152,0,.061,.252,'chrome')
+   cyl(0,3.027,0,.039,.683,'brass','x')
+   for(const side of pair)disk(side*.337,3.027,0,.043,.022,'chrome','x')
+  })
+  // The bench yoke keeps the removable cartridge and its slotted
+  // guard coaxial. In the open view the front of the sleeve is cut away.
+  for(const side of pair){
+   const x=center+.711*side
+   cyl(x,2.812,-.43,.069,.221,'bronze')
+   rod([x,2.903,-.43],[x,3.232+headLift,-.43],.038,'chrome')
+   rod([x,3.232+headLift,-.43],[center+.584*side,3.232+headLift,-.316],.03,'steel')
+  }
+  const collarTurn=-.431*ease(access,0,.182)
+  group(center,headLift,0,0,0,0,()=>{
+   yRot(0,0,0,collarTurn,()=>{
+    for(const h of [2.989,3.209,3.272])ring(0,h,0,.704,.034,h===3.209?'bronze':'chrome','y')
+    for(let i=0;i<48;i++){
+     const q=i*tau/48
+     const reveal=ease(access,.04,.25)*ease(cos(q+collarTurn),-.52,.45)
+     yRot(0,0,0,q,()=>{
+      box(0,3.104+.108*reveal,.702,.091,.222*(1-reveal)+.009,.051,i%2?'steel':'chrome',.006)
+      if(i%12===0)box(0,3.252,.744,.069,.065,.025,'brass',.008)
      })
     }
    })
-   if(clean<1)for(let i=0;i<19;i++)if(clean<(i+1)/19){
-    const x=-.954+i*.101+.17*clean
-    rod([x,3.418+.076*sin(i*3),.537],[x+.071,3.541+.068*cos(i*2),.54],.012,'fabric')
+   // Three radial arms. An isolated witness dot makes one complete turn
+   // distinguishable from the passing of a single blade.
+   yRot(0,0,0,spin,()=>{
+    cyl(0,3.19,0,.164,.109,'bronze')
+    box(-.251,3.104,.081,.112,.228,.084,'steel',.012)
+    box(-.198,3.191,.081,.171,.073,.091,'steel',.016)
+    ring(0,3.239,0,.115,.017,'brass','y')
+    for(let j=0;j<3;j++)yRot(0,0,0,j*tau/3,()=>{
+     box(0,3.203,.361,.148,.083,.53,'bronze',.029)
+     box(0,3.267,.538,.153,.083,.247,'steel',.017)
+     box(.053,3.332,.56,.043,.053,.224,'chrome',.008)
+     screw(0,3.253,.301,.047,'y',.55)
+     if(!j)cyl(0,3.317,.49,.035,.014,'brass')
+    })
+   })
+   // Guard slots are real gaps. The retaining tabs travel with the plate
+   // and the final short twist engages the bayonet under both lugs.
+   const plateLift=.417*guardLift
+   for(const sign of pair){
+    const x=sign*.733
+    cyl(x,3.307+plateLift*.5,0,.036,.166+plateLift,'chrome')
+    cyl(x,3.293,0,.064,.075,'bronze')
    }
+   group(0,3.39+plateLift,0,0,collarTurn,.078*guardLift,()=>{
+    cyl(0,0,0,.498,.059,'steel')
+    for(const r of [.232,.334,.443])ring(0,.03,0,r,.009,r===.334?'iron':'chrome','y')
+    disk(0,.033,0,.151,.019,'chrome','y')
+    for(let j=0;j<48;j++)yRot(0,0,0,j*tau/48,()=>{
+     box(0,0,.59,.058,.052,.257,'chrome',.011)
+     if(j%24===12){
+      box(0,-.045,.743,.124,.16,.079,'brass',.011)
+      box(0,-.113,.719,.121,.045,.112,'steel',.008)
+     }
+    })
+    if(clean<1)for(let i=0;i<15;i++)if(clean<(i+1)/15){
+      const x=(i-7)*.069, edge=Math.sqrt(.592*.592-x*x)
+      rod([x,.025,edge],[x+.041,.058+.035*sin(i*4),edge+.105+.078*clean],.012,'fabric')
+    }
+   })
   })
-  // The comb works on the edge of a synthetic test strip.
+  // A bowed backing carries the synthetic fibres along the arc of the
+  // guard. After shearing, the free ends settle onto the lined tray.
   {
    const feed=progress('swatch')
    const cut=state.trimmed&&k!=='finish'?1:at('finish')*+s.good
-   group(0,.107+3.345*ease(feed,0,.753),2.269-1.344*ease(feed,.56,1),0,0,0,()=>{
-    box(0,0,.301,2.469,.125,.747,'green',.061)
+   const raise=ease(feed,0,.633),insert=ease(feed,.643,1)
+   const base=.127+3.297*raise,front=2.085-2.085*insert
+   // The rack cradles the swatch between tests. The two runners
+   // at the top of the fixture locate its backing against the guard.
+   box(center,.039,2.803,1.873,.078,1.088,'darkwood',.038)
+   box(center,.077,2.804,1.774,.016,1.012,'green',.008)
+   for(const sign of pair){
+    const x=center+sign*.844
+    rod([x,2.689,.658],[x,3.342,.827],.049,'bronze')
+    rod([x,3.342,.819],[x,3.342,1.153],.043,'steel')
+    ring(x,2.73,.663,.071,.018,'bronze','y')
+   }
+   group(center,base,front,0,0,0,()=>{
+    box(0,0,1.009,1.824,.104,.344,'green',.043)
     for(const sign of pair){
-     box(1.149*sign,-.016,.338,.122,.165,.696,'brass',.051)
-     screw(1.149*sign,.071,.503,.041,'y')
-     const q=.613*ease(feed,0,.477)
-     rod([1.149*sign,-.053,.336],[1.286*sign,-.053-.691*sin(q),.336-.691*cos(q)],.049,'steel')
+     box(sign*.851,.021,1.008,.086,.127,.341,'bronze',.021)
+     screw(sign*.851,.096,1.009,.031,'y',.832)
     }
-    for(let i=0;i<29;i++){
-     const x=-1.061+i*.076
-     const len=.377-.206*ease(cut,i/29-.036,i/29+.031)
-     const y=.076+.037*sin(i*4.761)
-     rod([x,.026,.119],[x+.02*sin(i*3),y,-len],.018,'fabric')
-     if(cut>i/29){
-      const fall=ease(cut,i/29,Math.min(1,i/29+.251)),h=3.441*fall
-      const drift=.146*sin(i*41)*fall
-      rod([x+drift,.022-h,-.211+.931*fall+drift],[x+.097+drift,.022-h-.094*(1-fall),-.306+.94*fall+drift],.012,'fabric')
+    for(let i=0;i<25;i++){
+     const x=(i-12)*.049,y=.008+.009*sin(i*2.33)
+     const edge=Math.sqrt(.62*.62-x*x)
+     const crossing=i/30
+     const trim=ease(cut,crossing,crossing+.035)
+     const z=edge-.068+.213*trim
+     const lean=.009*sin(i*5)
+     rod([x,.017,.906],[x+lean,y,z],.017,'fabric')
+     if(cut>crossing){
+      const fall=ease(cut,crossing,crossing+.16),out=ease(fall,0,.43),h=3.397*ease(fall,.42,1)
+      const drift=.171*sin(i*41)*fall,w=edge-.068+out*(1.323-edge+.165*cos(i*3.33))
+      rod([x+lean+drift,y-h,w],[x+drift,y-h+.021,w+.201],.014,'fabric')
      }
     }
    })
   }
-  if(k==='clean')R.focus(0,3.418+headLift,.56+removed*.134,1.424)
-  else R.focus(k==='wind'||k==='rewind'?1.654:.404,k==='wind'||k==='rewind'?1.442:3.17,.297,1.59)
+  if(k==='clean')R.focus(center,3.4+headLift+.417*guardLift,.5,1.012)
+  else if(k==='wind'||k==='rewind')R.focus(1.654,1.442,.297,1.59)
+  else if(k==='probe'||k==='fixed')R.focus(center,3.307,0,1.291)
+  else R.focus(center,3.311+headLift,.187,1.307)
   break
  }
  case 20:{
