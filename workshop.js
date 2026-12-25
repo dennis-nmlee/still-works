@@ -93,6 +93,116 @@ export function build(R,s){
  return {center,size,target:R.target||[...center,Math.max(...size)*.29]}
 }
 export const dirs={2:[.37,.54],3:[.34,.18],4:[.28,.54],5:[.41,.68],6:[.27,.31],7:[.12,.59],8:[.45,.39],9:[.26,.56],10:[.42,.33],11:[.31,.38],12:[.43,.39],13:[.21,.73],14:[.28,.22],15:[.44,.31],16:[.22,.34],17:[.26,.17],18:[.26,.2],19:[.22,.47],20:[.29,.46]}
+// The two renderers share the same lens, fitting and motion. Never derive the
+// framing from a moving crank or needle. Only reconsider it at a rest pose.
+const lens=Math.tan(.205),panMs=1400
+const look=(a,b)=>[sin(a)*cos(b),sin(b),cos(a)*cos(b)]
+const lerp=(a,b,t)=>a+(b-a)*t
+const blend=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t))
+// Moving the eye alone cannot change a shadow. Match all instance records,
+// including label UVs and materials, before reusing the light pass.
+export function changedScene(R,s,center,extent){
+ if(s.moving){R.lightKey=null;return true}
+ const key=[s.id,...center,extent].join('/')
+ let changed=R.lightKey!==key
+ R.lightKey=key
+ for(const b of R.batches.values()){
+  const n=b.n*32
+  if(!changed&&b.storedN===n){
+   let i=0
+   while(i<n&&b.data[i]===b.stored[i])i++
+   if(i===n)continue
+  }
+  changed=true
+  if(!b.stored||b.stored.length<n)b.stored=new Float32Array(n)
+  b.stored.set(b.data.subarray(0,n))
+  b.storedN=n
+ }
+ return changed
+}
+function fit(size,dir,aspect){
+ const view=aim(dir,[0,0,0])
+ let distance=.1
+ for(let i=0;i<8;i++){
+  const [x,y,z]=point(view,(i&1?.5:-.5)*size[0],(i&2?.5:-.5)*size[1],(i&4?.5:-.5)*size[2])
+  distance=Math.max(distance,Math.max(Math.abs(x)/aspect,Math.abs(y))/lens+z)
+ }
+ return (distance+1)*1.014
+}
+export class WorkshopCamera{
+ constructor(refresh){
+  this.refresh=refresh
+  this.redraw=()=>{this.pending=null;if(this.active)this.refresh?.()}
+ }
+ sample(s,bounds,aspect,t=performance.now()){
+  const [az,el]=dirs[s.id]||[.26,.36],base=look(az,el)
+  const fresh=this.id!==s.id,instant=fresh||s.fast||s.reduced
+  const peek=!!s.peek
+  const tag=[s.id,s.open,s.key,peek,s.fault,s.done].join('/')
+  if(fresh||tag!==this.tag){
+   this.tag=tag
+   // Small changes at the edge of the object (tape, a single tooth,
+   // loose yarn) should never make the whole machine drift on the bench.
+   const ref=this.bounds,extent=ref&&Math.max(...ref.size)
+   if(fresh||bounds.size.some((v,i)=>Math.abs(v-ref.size[i])>extent*.09||
+      Math.abs(bounds.center[i]-ref.center[i])>extent*.045))this.bounds=bounds
+   this.target=bounds.target
+   // The nib traverses the sheet. Frame its whole line, even on a regrip.
+   if(s.id===4&&s.kind==='write')this.target=[.085,.10,1.11,1.93]
+  }
+  const {size,center}=this.bounds,target=this.target,prev=this.goal
+  // Ignore half-pixel aspect differences caused by adaptive resolution.
+  const ratio=!fresh&&Math.abs(aspect/prev.aspect-1)<.004?prev.aspect:aspect
+  const origin=peek?target.slice(0,3):center
+  const distance=peek?Math.max(2.4,(target[3]||1.32)/(Math.min(ratio,1)*lens)):fit(size,base,ratio)
+  const goal={size,center,origin,distance,aspect:ratio,macro:+peek}
+  if(instant){
+   this.id=s.id;this.current=this.goal=goal;this.from=null
+   this.yaw=s.orbit||0;this.pitch=s.tilt||0
+  }else if(prev.size!==size||prev.aspect!==ratio||prev.macro!==+peek||
+       prev.distance!==distance||prev.origin.some((v,i)=>v!==origin[i])){
+   // A second tap or an undo starts at the last frame the player saw.
+   this.from=this.current;this.start=t;this.goal=goal
+  }
+  if(this.from){
+   // A background tab or a stalled software renderer must not skip the
+   // rest of a pan on the first frame back. Stretch only that long gap.
+   if(this.start<t)this.start+=Math.max(0,t-this.last-125)
+   const a=this.from,b=this.goal,u=Math.min(1,Math.max(0,(t-this.start)/panMs))
+   const f=u*u*(3-2*u)
+   // Interpolating logarithmic distance gives uniform perceived zoom.
+   this.current={size:blend(a.size,b.size,f),center:blend(a.center,b.center,f),
+    origin:blend(a.origin,b.origin,f),aspect:lerp(a.aspect,b.aspect,f),
+    distance:a.distance*(b.distance/a.distance)**f,macro:lerp(a.macro,b.macro,f)}
+   if(u===1){this.current=this.goal;this.from=null}
+  }
+  // Direct inspection follows the finger with a short, non-oscillating
+  // response. Cap the first sample after a long pause or dropped frame.
+  const dt=fresh?0:Math.max(0,Math.min(this.active?100:17,t-this.last))
+  const dy=(s.orbit||0)-this.yaw,dp=(s.tilt||0)-this.pitch
+  const yaw=Math.atan2(sin(dy),cos(dy)),turning=Math.abs(yaw)+Math.abs(dp)>.0006
+  if(turning){
+   const k=Math.min(1-Math.exp(-dt/65),dt*.004/Math.hypot(yaw,dp))
+   this.yaw+=yaw*k;this.pitch+=dp*k
+  }else{this.yaw=s.orbit||0;this.pitch=s.tilt||0}
+  this.last=t
+  this.active=!!this.from||turning
+  if(this.active&&this.pending==null&&this.refresh&&typeof requestAnimationFrame==='function')
+   this.pending=requestAnimationFrame(this.redraw)
+  if(!this.active&&this.pending!=null){cancelAnimationFrame(this.pending);this.pending=null}
+  const q=this.current,dir=look(az+this.yaw,Math.max(.075,Math.min(1.35,el+this.pitch)))
+  // A rotating object can need more clearance. Do not zoom inward when
+  // the narrow side turns toward the viewer, especially on tall phones.
+  let dist=q.distance
+  if(q.macro<1&&(this.yaw||this.pitch))
+   dist+=(1-q.macro)*Math.max(0,fit(q.size,dir,q.aspect)-fit(q.size,base,q.aspect))
+  // If a new row of choices changes canvas height, hold the top of the
+  // projected image still, then pan to its new centre over the same curve.
+  const relative=aspect/q.aspect
+  return {origin:q.origin,eye:add(q.origin,dir,dist),center:q.center,size:q.size,
+   target,tan:lens/relative,offset:relative-1,active:this.active}
+ }
+}
 export class Bench{
  constructor(canvas,refresh){
   this.canvas=canvas
@@ -124,31 +234,18 @@ export class Bench{
   g.useProgram(this.colour.p)
   for(const [k,v] of ['env','grain','face','depth'].entries())g.uniform1i(this.colour[v],k)
   g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.clearColor(0,0,0,0)
-  this.frames=0;this.bounds={}
+  this.frames=0;this.cam=new WorkshopCamera(refresh)
  }
  draw(s,w,h){
   const g=this.g,R=this.R
   if(g.isContextLost())throw Error('The graphics context was interrupted')
   if(s.id!==this.job||this.atlas.cells.size>96){this.atlas.reset();this.job=s.id}
   if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h}
-  const now=build(R,s)
-  const [az,el]=dirs[s.id]||[.26,.36]
-  const azimuth=az+(s.orbit||0),elevation=Math.max(.075,Math.min(1.35,el+(s.tilt||0)))
-  const dir=[sin(azimuth)*cos(elevation),sin(elevation),cos(azimuth)*cos(elevation)]
-  // No zoom pumping when the player lifts a lid, winds a handle or moves a tool.
-  const tag=[s.id,s.open,s.key,!!s.peek].join('/')
-  if(!this.basis||this.basis.tag!==tag)this.basis={...now,tag}
-  const {size,center,target}=this.basis,extent=Math.max(...size)
-  const origin=s.peek?target.slice(0,3):center
-  const aspect=w/h, fov=.41, tan=Math.tan(fov/2)
-  const view=aim(dir,[0,0,0])
-  let distance=.1
-  for(let i=0;i<8;i++){
-    const [x,y,z]=point(view,(i&1?.5:-.5)*size[0],(i&2?.5:-.5)*size[1],(i&4?.5:-.5)*size[2])
-    distance=Math.max(distance,Math.max(Math.abs(x)/aspect,Math.abs(y))/tan+z)
-  }
-  distance=s.peek?Math.max(2.4,(target[3]||1.32)/(Math.min(aspect,1)*tan)):(distance+1)*1.014
-  const eye=add(origin,dir,distance),camera=multiply(projection(fov,aspect,.13,150),aim(eye,origin))
+  const aspect=w/h
+  const {size,center,target,origin,eye,tan,offset}=this.cam.sample(s,build(R,s),aspect)
+  const extent=Math.max(...size),lensMatrix=projection(2*Math.atan(tan),aspect,.13,150)
+  lensMatrix[9]=offset
+  const camera=multiply(lensMatrix,aim(eye,origin))
   const sun=unit([-.575,.707,.412]),ls=Math.max(extent*.98,4)
   const light=multiply([1/ls,0,0,0,0,1/ls,0,0,0,0,-1/(ls*2),0,0,0,-1,1],aim(add(center,sun,ls*2),center))
   repairTool(R,s,target)
@@ -161,22 +258,25 @@ export class Bench{
    g.drawElementsInstanced(g.TRIANGLES,b.indexCount,g.UNSIGNED_SHORT,0,b.n)
   }
   const a=this.shade,sh=this.shadowWidth
-  g.bindFramebuffer(g.FRAMEBUFFER,this.frame);g.viewport(0,0,sh,sh)
-  g.clear(g.DEPTH_BUFFER_BIT);g.useProgram(a.p);g.uniformMatrix4fv(a.camera,false,light)
-  g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.12,1.5)
-  for(const b of batches){
-    if(!b.vao)buffered(g,b)
-    g.bindBuffer(g.ARRAY_BUFFER,b.buffer)
-    g.bufferData(g.ARRAY_BUFFER,b.data,g.DYNAMIC_DRAW,0,32*b.n)
-    if(!b.glass&&b.shape!=='plate')draw(b)
+  if(changedScene(R,s,center,extent)){
+   g.bindFramebuffer(g.FRAMEBUFFER,this.frame);g.viewport(0,0,sh,sh)
+   g.clear(g.DEPTH_BUFFER_BIT);g.useProgram(a.p);g.uniformMatrix4fv(a.camera,false,light)
+   g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.12,1.5)
+   for(const b of batches){
+     if(!b.vao)buffered(g,b)
+     g.bindBuffer(g.ARRAY_BUFFER,b.buffer)
+     g.bufferData(g.ARRAY_BUFFER,b.data,g.DYNAMIC_DRAW,0,32*b.n)
+     if(!b.glass&&b.shape!=='plate')draw(b)
+   }
+   g.disable(g.POLYGON_OFFSET_FILL)
+   g.bindFramebuffer(g.FRAMEBUFFER,null);
   }
-  g.disable(g.POLYGON_OFFSET_FILL)
-  g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,w,h)
+  g.viewport(0,0,w,h)
   g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
   const p=this.colour
   g.useProgram(p.p);g.uniformMatrix4fv(p.camera,false,camera);g.uniformMatrix4fv(p.light,false,light)
   g.uniform3fv(p.eye,eye);g.uniform3fv(p.centre,center);g.uniform1f(p.scale,extent);g.uniform2f(p.pixel,1.3/sh,1.3/sh)
-  g.uniform1i(p.simple,Number(s.reduced||s.low))
+  g.uniform1i(p.simple,Number(s.reduced||s.low||this.cam.active))
   for(const b of batches)if(!b.glass)draw(b)
   g.enable(g.BLEND);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false)
   for(const b of batches)if(b.glass)draw(b)

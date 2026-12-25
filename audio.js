@@ -182,7 +182,7 @@ export class BenchAudio {
     this.tone=c.createBiquadFilter();this.tone.type='lowpass';this.tone.Q.value=-2;
     this.tone.frequency.value=8900;
     const filter=c.createBiquadFilter();filter.type='highpass';filter.frequency.value=75;filter.Q.value=-2;
-    const comp=c.createDynamicsCompressor();
+    const comp=this.soundtrack=c.createDynamicsCompressor();
     comp.threshold.value=-14;comp.knee.value=12;comp.ratio.value=5.6;comp.attack.value=.003;comp.release.value=.16;
     const limiter=c.createWaveShaper();
     limiter.curve=Float32Array.from({length:2049},(_,i)=>.925*Math.tanh(1.48*(i-1024)/1024));
@@ -329,7 +329,7 @@ export class BenchAudio {
     if(e.id===7&&e.kind==='press'&&g.p<.41&&e.p>=.41)this._hit(e,'drive','vinyl',.074,0,1.22);
     if(e.id===1&&e.staged){
       const thresholds=e.wheels===3?[.345,.527,.715]:e.wheels===2?[.395,.611]:[.50];
-      const u=e.kind==='turn'?e.p:e.latched?1-e.p:0;
+      const u=e.kind==='turn'?Math.max(0,(e.p-.32)/.68):e.latched?1-e.p:0;
       let deltaTime=0;
       g.rolls??=0;
       while(g.rolls<thresholds.length&&u+.007>=thresholds[g.rolls]){

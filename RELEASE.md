@@ -4,7 +4,21 @@
 
 This release uses a ray-traced numbering stamp and nineteen interactive 3D assemblies. The case, moving parts and lighting stay together during play. Open the picture icon for the existing 240 photographic-style studies. Some details differ from the interactive models.
 
-## Public deployment
+## The spare key
+
+The [story fixture](story-test.html) runs in an isolated save. It covers five chapters, both Sunday scenes, 287 operations, the final stamp, 20 album entries, cabinet and credits. The [local Playwright test](storycheck.cjs) also exercises repairs without the story.
+
+| Emulated check | Result |
+|---|---|
+| 390 × 844 story and 375 × 667 direct route | Both reached the album. The label, print times, selected first page and 0020 mark survived. Four chapter interruptions recovered. Earlier saves reopened. |
+| 320 × 568 | Placement choice, chapter access, story switch, alternate ending and credits worked. |
+| Motion | 24,208 sampled checks across 253 pans in the shared camera controller. The stamp uses a separate rendered camera track. |
+| Music | Both tracks decoded in Chromium. Measured gain fell from 0.286 to 0.054 on partial contact and recovered above 0.21. Music off produced zero output with the bench stationary. |
+| Browser checks | Story, accelerated campaign, sound and 60 reopen checks passed locally in Chromium. |
+
+The scripted campaigns accelerate gestures. They measure state and controls. Emulated video can repeat frames. Phone speed, speaker quality and play time need real devices and players.
+
+## Earlier public deployment
 
 GitHub Pages served the animated build from commit [c0e01a2](https://github.com/dennis-nmlee/still-works/commit/c0e01a220deac6aaf4352876f024331cd4872db4). The live accelerated campaign reached the full album, including both times and the 0020 stamp. The live reopen check passed all 60 cases. A separate browser check operated the stamp and turned and tilted the sock knitter. This cloud browser used the CPU fallback for 3D. The original sound test expected the muted game to initialise audio. The revised test checks the silent start and subsequent mute and unmute operations separately.
 
@@ -26,9 +40,10 @@ The model tests run with Node 24 using these commands.
 ```sh
 node test.mjs
 node motion-test.mjs
+node camera-test.mjs
 node audio-offline.mjs
 ```
 
 ## Limits
 
-These checks use desktop emulation and deterministic tests. There were no physical iPhone or Android runs, headphone or speaker listening panel, sustained device frame-rate measurements or human playtest timing. The stamp uses two camera angles and sampled positions. Later models are original visual approximations with procedurally lit surfaces. Ink, yarn, contact, spring and tool effects are simplified. There is no newly filmed live-action footage. The repairs remain shorter guided sequences. An initial visit needs connectivity. Offline replay covers resources the browser has cached and retained.
+These checks use desktop emulation and deterministic tests. There were no physical iPhone or Android runs, headphone or speaker listening panel, sustained device frame-rate measurements or human playtest timing. The stamp uses a sampled path between wide and inspection views. Later models are original visual approximations with procedurally lit surfaces. Ink, yarn, contact, spring and tool effects are simplified. There is no newly filmed live-action footage. The repairs remain shorter guided sequences. An initial visit needs connectivity. Offline replay covers resources the browser has cached and retained.

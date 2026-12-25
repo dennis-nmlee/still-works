@@ -1,18 +1,34 @@
 import {jobs} from './jobs.js'
 import {create,pilot,pad,clone,operations,step,act,dial,view,commit,increment,calibrated,coupled,hints,colors} from './engine.js'
-import {BenchAudio} from './audio.js'
+import {BenchAudio} from './audio.js?v=6'
 import {draw} from './mechanism.js'
 import {$,btn,icon,esc,tile,modal,photograph,load} from './ui.js?v=5'
 import {record} from './record.js?v=5'
 
+import {createStory,after} from './story.js?v=6'
+import {panBench,snapshot} from './travel.js?v=6'
+import {Score} from './score.js?v=6'
 const params=new URLSearchParams(location.search)
 const test=Number(params.get('job')),sandbox=!!jobs[test]||params.has('qa')||params.has('record')
 const store=sandbox?'still.test.4.'+(params.get('qa')||test||1):'still.workshop.4'
 const fresh=()=>({state:create(jobs[test]?test:1),album:{},past:[],last:null,end:0,opt:{closeup:true,mute:false,contact:.8,mechanism:.85,ambience:0,haptics:.4,profile:'balanced',smooth:false,left:false,captions:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,size:100}})
 let db=fresh()
 try{if(!params.has('fresh'))db=JSON.parse(localStorage.getItem(store))||db}catch{}
+const withStory=!sandbox||params.get('qa')==='story'
+const fast=params.has('qa')&&!params.has('natural')
+if(withStory){
+ db.story??={enabled:true,started:false,pending:false}
+ db.opt.music??=false;db.opt.volume??=.55
+}
 let s=db.state,opt=db.opt,listen=null,practice=false,past=db.past,historyPoint=db.last,saving=true
 let audio=new BenchAudio(), panel=$('panel'),cv=$('mechanism'),ctx=cv.getContext('2d'),field=$('object')
+const score=new Score(audio,notice)
+let story
+function setScore(){
+ const page=story?.page
+ const silent=listen||page==='ending'||!page&&(s.id===13||ending()||s.id===20&&s.done)
+ score.sync(silent?'':page?'sunday':'bench',opt)
+}
 let motion=null,raf,delay,reportId,alt=0,shown=0,batch=false
 let slowFrames=0,prior=0
 const find=k=>document.querySelector('[data-do="'+k+'"]')
@@ -23,7 +39,7 @@ function save(){
 function notice(t){clearTimeout(reportId);$('status').textContent=t;reportId=setTimeout(()=>$('status').textContent='',2800)}
 function setup(){
 
- audio.setup(opt)
+ audio.setup(opt);setScore()
  document.body.className=[opt.reduced?'reduced':'',opt.left?'left':''].join(' ')
  document.documentElement.style.fontSize=opt.size+'%'
  find('sound').innerHTML=icon(opt.mute?'muted':'sound')
@@ -45,18 +61,33 @@ function progress(){
  let n=Object.keys(s.parts).length, j=jobs[s.id]
  return (listen?'Listening':practice?'Replay':sandbox?'Practice':s.done?'Restored':'Job')+' '+pad(s.id)+' / 20 <b aria-label="'+n+' of '+j.steps.length+'">'+j.steps.map((o,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</b>'
 }
-import {Stamp} from './stamp.js'
-import {Bench} from './workshop.js'
-import {Software} from './software.js'
+import {Stamp} from './stamp.js?v=6'
+import {Bench} from './workshop.js?v=6'
+import {Software} from './software.js?v=6'
 let stage,soft,turning=false,orbitTouch=null,rendererId=0
 const strip=$('print'),live=$('live'),fallback=$('soft'),press=$('press')
-function refresh(){if(!motion)paint()}
+function refresh(){const m=motion;if(!m)paint();else if(finger)paint(m.p,m.phase,m.o,m.v)}
 const stampView=new Stamp(press,refresh)
 let forceSoft=params.has('software')||params.get('qa')==='rapid'
 live.addEventListener('webglcontextlost',ev=>{ev.preventDefault();forceSoft=true;refresh()})
 live.addEventListener('webglcontextrestored',()=>{stage=null;forceSoft=false;refresh()})
+let studyKey=''
 function surface(name){
- if(field.dataset.surface!==name)field.dataset.surface=name
+ if(field.dataset.surface===name)return
+ if(field.dataset.surface==='photo'&&!fast&&!opt.reduced)panBench(field,-1)
+ field.dataset.surface=name
+ if(name!=='photo')studyKey=''
+}
+async function showStudy(v,ix){
+ const key=v.id+'-'+ix
+ const glide=!fast&&!opt.reduced&&field.dataset.surface&&studyKey!==key
+ const card=glide&&field.dataset.surface==='photo'?snapshot(field):undefined
+ const ok=await photograph(v.id,ix,v,true)
+ if(s.angle!==ix||s.id!==v.id||ok===undefined)return
+ if(!ok){s.angle=null;render();notice('That reference image is not cached yet.');return}
+ if(glide)panBench(field,1,card)
+ studyKey=key
+ field.dataset.surface='photo'
 }
 function setSlip(state,op,p){
  let items=null
@@ -83,11 +114,11 @@ function physical(state,op,p,phase){
  const wrong=motion&&op?.wrong?motion.choice!==op.right:!!state.error
  if(state.id===1&&['again','open','retry'].includes(k))state={...state,n:k==='open'?1:0}
  const d={...data,key:k,state,latched:!!motion?.latched,moving:!!motion,wrong,choice:motion?.choice??state.settings[k]??null,
-  reduced:opt.reduced,left:opt.left,peek:!!state.peek,detail:opt.closeup!==false,orbit:state.orbit||0,tilt:state.tilt||0,listening:!!listen,done:state.done&&!listen&&!ending()}
+  fast,reduced:opt.reduced,left:opt.left,peek:!!state.peek,detail:opt.closeup!==false,orbit:state.orbit||0,tilt:state.tilt||0,listening:!!listen,done:state.done&&!listen&&!ending()}
  if(state.id===1&&k==='fixed'&&!motion&&wrong)d.p=1
- if(rendererId!==state.id){if(rendererId===1)stampView.clear();rendererId=state.id}
+ if(rendererId!==state.id){if(rendererId&&!fast&&!opt.reduced&&(!story?.page||story.page==='ending'))panBench(field,state.id===1?-1:1);if(rendererId===1)stampView.clear();rendererId=state.id}
  setSlip(state,op,p)
- if(state.angle!=null&&!motion&&!ending()&&!state.peek){surface('photo');return true}
+ if(state.angle!=null&&!motion&&!ending()&&!state.peek&&field.dataset.surface)return true
  let low=params.has('lite')||!!motion&&slowFrames>=5
  const cssW=field.clientWidth||360,cssH=field.clientHeight||440
  const ratio=Math.min(devicePixelRatio||1,(state.id===1?740:low?414:790)/Math.max(cssW,cssH))
@@ -102,7 +133,7 @@ function physical(state,op,p,phase){
   }catch(err){console.warn('Using CPU rendering',err);forceSoft=true}
  }
  try{
-  soft ||= new Software(fallback)
+  soft ||= new Software(fallback,refresh)
   soft.draw(d,w,h)
   surface('soft');return true
  }catch(err){console.error(err);return false}
@@ -153,6 +184,7 @@ function tell(op){
  return t
 }
 function render(){
+ setScore()
  clearTimeout(delay)
  const j=jobs[s.id],o=current(),v=visibleState(o),first=!listen&&!s.done&&o?.index===0
  const end=ending(),done=s.done&&!end&&!listen
@@ -190,7 +222,7 @@ function render(){
  if(end)ix=o.photo
  if(!listen&&!done&&s.id===1&&s.angle==null&&o.key==='open')ix=0
  shown=ix
- if(s.angle!=null)photograph(v.id,ix,v,true).then(ok=>{if(ok===false){s.angle=null;refresh();notice('That reference image is not cached yet.')}})
+ if(s.angle!=null)showStudy(v,ix)
  field.setAttribute('aria-label',o?.label||'See result')
  $('tell').textContent=turning?'Drag to turn · Tap the arrow to work':s.angle!=null?'Reference view · Tap the back arrow to work':done&&s.id!==1?s.proof:tell(o)
  $('cut').classList.toggle('show',!!(s.peek||listen||s.travel))
@@ -206,7 +238,7 @@ const quiet=o=>o.key==='tuck'
 function start(o,choice,x=.5,name=''){
  if(motion||!o)return
  if(turning||s.angle!=null){turning=false;s.angle=null;render()}
- audio.unlock()
+ score.allow();audio.unlock();setScore();score.touch(true)
  const v=visibleState(o),e={...view(v,o,s.travel),part:o.label,mode:listen?.mode||'all',x,force:.35,dir:1,speed:.25}
  if(o.options&&o.wrong)e.good=choice===o.right
  if(o.key==='verify')e.good=coupled(s)
@@ -250,6 +282,7 @@ function stop(cancel=false){
  cancelAnimationFrame(raf);motion=null
  const {e,o,v,choice}=m
  if(!quiet(o))audio.release(e)
+ score.touch(false)
  if(!m.latched||cancel){
    if(!cancel&&rotate(o.kind))s.travel=m.p
    render();return
@@ -262,7 +295,7 @@ function stop(cancel=false){
  }
  if(ending()){
    db.end++
-   if(db.end===3){db.album[20]={...commit(s),stamp:'0020'};save();render();album();return}
+   if(db.end===3){db.album[20]={...commit(s),stamp:'0020'};save();render();if(story&&db.story.enabled)story.finish();else album();return}
    render();return
  }
  const old=clone(s)
@@ -284,22 +317,28 @@ function stop(cancel=false){
 }
 function animate(m){
  if(!m)return
- if(params.get("qa")==="rapid"){move(1);stop();return}
+ if(fast&&["rapid","story"].includes(params.get("qa"))){move(1);stop();return}
  const {o}=m,slow=listen?.slow||o.key==='slow'
  const special=m.v.id===1&&o.kind==='press'
- const duration=params.get('qa')==='run'?20:special&&!opt.reduced?((m.e.wheels>1?1830:1000)*(slow?2:1)):(opt.reduced?260:rotate(o.kind)?820:o.kind==='press'?520:640)*(slow?2:1)
+ const scale=opt.pace==='extra'?1.55:opt.pace==='brisk'?.74:1
+ const camera=m.v.id===1&&['open','close'].includes(o.key)
+ const duration=fast?20:opt.reduced?330:Math.round(scale*(slow?2:1)*(
+   camera?2350:special?(m.e.wheels>1?2920:2180):m.v.id===1&&o.kind==='turn'?2700:
+   rotate(o.kind)?1860:({brush:1940,cloth:1890,write:2180,press:1500,snap:1280,look:1210,paper:1880,thread:1840,fit:1590})[o.kind]||1530))
+ let elapsed=0,previous=performance.now()
  const base=m.p,t0=performance.now(),spring=['press','snap'].includes(o.kind)
  function tick(t){
   if(m!==motion)return
-  const u=bound((t-t0)/duration)
+  elapsed+=Math.min(fast||opt.reduced?1000:72,Math.max(0,t-previous));previous=t
+  const u=bound(elapsed/duration)
   if(special){
    if(u>=.46&&!m.latched)move(1)
-   move(u<.46?.5-.5*Math.cos(Math.PI*u/.46):u<.54?1:1-(u-.54)/.46)
+   move(u<.46?.5-.5*Math.cos(Math.PI*u/.46):u<.54?1:.5+.5*Math.cos(Math.PI*(u-.54)/.46))
    if(u>=1)stop();else raf=requestAnimationFrame(tick)
    return
   }
   const q=spring?Math.min(u/.65,1):u
-  const p=spring&&u>.65?1-((u-.65)/.35)**2:base+(1-base)*(.5-.5*Math.cos(Math.PI*q))
+  const p=spring&&u>.65?(.5+.5*Math.cos(Math.PI*(u-.65)/.35)):base+(1-base)*(.5-.5*Math.cos(Math.PI*q))
   if(spring&&u>.65&&!m.latched)move(1)
   move(bound(p))
   if(u>=1)stop();else raf=requestAnimationFrame(tick)
@@ -320,7 +359,7 @@ field.addEventListener('pointerdown',ev=>{
  finger={id:ev.pointerId,x,y,dx:x,dy:y,a,t:performance.now(),p:m.p,dist:0,angle:Math.atan2(y-a.height/2,x-a.width/2),sweep:0}
 })
 field.addEventListener('pointermove',ev=>{
- if(orbitTouch?.id===ev.pointerId){s.orbit=orbitTouch.ori+(ev.clientX-orbitTouch.x)*.012;s.tilt=Math.min(.94,Math.max(-.46,orbitTouch.tilt+(ev.clientY-orbitTouch.y)*.008));paint();return}
+ if(orbitTouch?.id===ev.pointerId){s.orbit=orbitTouch.ori+(ev.clientX-orbitTouch.x)*.006;s.tilt=Math.min(.94,Math.max(-.46,orbitTouch.tilt+(ev.clientY-orbitTouch.y)*.004));paint();return}
  const f=finger;if(ev.pointerId!==f?.id||!motion)return
  const {a}=f,x=ev.clientX-a.x,y=ev.clientY-a.y,k=motion.o.kind
  const dx=x-f.dx,dy=y-f.dy
@@ -329,9 +368,9 @@ field.addEventListener('pointermove',ev=>{
  const ang=Math.atan2(y-a.height/2,x-a.width/2),diff=ang-f.angle
  f.sweep+=Math.atan2(Math.sin(diff),Math.cos(diff));f.angle=ang
  let p
- if(k==='press')p=(y-f.y)/Math.min(a.height*.34,113)
- else if(k==='brush'||k==='cloth')p=f.dist/Math.min(245,a.width*.6)
- else if(rotate(k))p=f.p+Math.max(Math.abs(f.sweep)/5.2,Math.abs(x-f.x)/(.42*a.width),Math.abs(y-f.y)/156)
+ if(k==='press')p=(y-f.y)/Math.min(a.height*.41,155)
+ else if(k==='brush'||k==='cloth')p=f.dist/Math.min(288,a.width*.76)
+ else if(rotate(k))p=f.p+Math.max(Math.abs(f.sweep)/5.2,Math.abs(x-f.x)/(.55*a.width),Math.abs(y-f.y)/204)
  else p=Math.hypot(x-f.x,y-f.y)/Math.min(160,a.width*.36)
  f.dx=x;f.dy=y;move(bound(p),bound(x/a.width))
 })
@@ -341,11 +380,11 @@ field.addEventListener('pointerup',ev=>{
  const f=finger;finger=null
  if(f.dist<5&&performance.now()-f.t<820)animate(motion)
  else if(motion?.o.kind==='press'&&motion.p>0){
-   const m=motion,from=m.p,t0=performance.now(),duration=opt.reduced?75:Math.max(120,(m.latched?(m.e.wheels>1?650:355):305)*from)
+   const m=motion,from=m.p,t0=performance.now(),duration=opt.reduced?115:Math.max(225,(m.latched?(m.e.wheels>1?1110:825):610)*from)
    function springBack(t){
     if(m!==motion)return
     const u=bound((t-t0)/duration)
-    move(from*(1-u)**1.35)
+    move(from*(.5+.5*Math.cos(Math.PI*u)))
     if(u===1)stop();else raf=requestAnimationFrame(springBack)
    }raf=requestAnimationFrame(springBack)
  }else stop()
@@ -359,11 +398,12 @@ field.addEventListener('click',ev=>{
  else if(ev.detail===0&&!motion)auto(o)
 })
 field.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)field.click()}})
-function sleep(){orbitTouch=null;finger=null;stop(true);batch=false;audio.suspend();save()}
-document.addEventListener('visibilitychange',()=>document.hidden?sleep():audio.resume())
+function sleep(){score.silence();orbitTouch=null;finger=null;stop(true);batch=false;audio.suspend();save()}
+function wake(){if(!document.hidden){audio.resume();setScore()}}
+document.addEventListener('visibilitychange',()=>document.hidden?sleep():wake())
 window.addEventListener('pagehide',sleep)
-window.addEventListener('pageshow',()=>{if(!document.hidden)audio.resume()})
-new ResizeObserver(()=>{if(!motion){if(s.angle!=null)photograph(visibleState().id,shown,visibleState(),true);paint()}}).observe(field)
+window.addEventListener('pageshow',wake)
+new ResizeObserver(()=>{if(!motion){if(s.angle!=null)showStudy(visibleState(),shown);paint()}}).observe(field)
 
 function piece(r,mini=false){
  const id=r.id,c=colors[r.choice]||({Ochre:'#a16826',Cherry:'#c24530',Lemon:'#f4c02e',Mint:'#6eba9f'})[r.choice]||'#3d5347'
@@ -380,13 +420,15 @@ function piece(r,mini=false){
  return tile(id,11)
 }
 function album(){
- const arr=Object.values(db.album)
+ const arr=Object.values(db.album),featured=db.story?.featured
+ if(featured)arr.sort((a,b)=>Number(b.id===featured)-Number(a.id===featured))
  modal(arr.length===20?'Twenty small things':'The paper album','<p class="soft">'+arr.length+' of 20 pieces'+(arr.length===20?' · The last slip is safe between the pages.':'')+'</p>'+
- (arr.length?'<div class="grid">'+arr.map(r=>btn('piece'+r.id,piece(r,true)+'<small>'+pad(r.id)+'</small>'+jobs[r.id].sample)).join('')+'</div>':'<p>The first space is for a strip of five consecutive numbers.</p>')+btn('cabinet','Open the cabinet','primary'),'wide')
+ (story&&arr.length===20?btn('storyEnd','Read the ending','secondary'):'')+(story?btn('toBook','The workshop story','secondary'):'')+
+ (arr.length?'<div class="grid">'+arr.map(r=>btn('piece'+r.id,piece(r,true)+'<small>'+pad(r.id)+(featured===r.id?' · First page':'')+'</small>'+jobs[r.id].sample,featured===r.id?'featured':'')).join('')+'</div>':'<p>The first space is for a strip of five consecutive numbers.</p>')+btn('cabinet','Open the cabinet','primary'),'wide')
 }
 function showPiece(id){
  const r=db.album[id]||commit(s),j=jobs[id]
- modal(j.sample,'<div class="paper">'+piece(r)+'<div class="piece">'+(id===1||id===20?'':esc(r.proof))+'</div>'+esc(id!==7?r.choice:'')+'</div><p class="hand">'+esc(j.reply)+'</p><p>'+j.relation+'</p><div class="row">'+btn('album','Album','secondary')+btn('listen'+id,'Listen','primary')+'</div>')
+ modal(j.sample,'<div class="paper">'+piece(r)+'<div class="piece">'+(id===1||id===20?'':esc(r.proof))+'</div>'+esc(id!==7?r.choice:'')+'</div><p class="hand">'+esc(j.reply)+'</p><p>'+j.relation+'</p>'+(story&&db.album[id]?'<p class="anecdote">'+after[id]+'</p>'+btn('feature'+id,db.story.featured===id?'Restore page order':'Put on the first page','secondary'):'')+'<div class="row">'+btn('album','Album','secondary')+btn('listen'+id,'Listen','primary')+'</div>')
 }
 function cabinet(){
  const name=esc(db.album[7]?.choice||'Workshop')
@@ -430,15 +472,16 @@ function switchSound(){
 function preferences(){
  const label=(n,t,html)=>'<label class="line">'+t+html+'</label>'
  const check=(n,t)=>label(n,t,'<input data-pref="'+n+'" type="checkbox" '+((n==='closeup'?opt[n]!==false:opt[n])?'checked':'')+'>')
- const range=(n,t,min=0,max=100)=>label(n,t,'<input type="range" data-pref="'+n+'" min="'+min+'" max="'+max+'" value="'+(n==='size'?opt.size:opt[n]*100)+'">')
- modal('Sound & comfort',check('mute','Sound off')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','Close-up'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
- (!navigator.vibrate?'<p class="soft">Vibration is unavailable in this browser.</p>':'')+check('smooth','Soften scratches')+check('captions','Sound captions')+check('left','Left-handed tools')+check('closeup','Close-up on stamp return')+check('reduced','Reduce motion')+range('size','Text size',100,145)+
+ const range=(n,t,min=0,max=100)=>label(n,t,'<input type="range" data-pref="'+n+'" min="'+min+'" max="'+max+'" value="'+(n==='size'?opt.size:(opt[n]??.55)*100)+'">')
+ modal('Sound & comfort',check('mute','Mute all sounds')+check('music','Background music')+range('volume','Music volume')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','Close-up'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
+ (!navigator.vibrate?'<p class="soft">Vibration is unavailable in this browser.</p>':'')+check('smooth','Soften scratches')+check('captions','Sound captions')+check('left','Left-handed tools')+check('closeup','Follow the wheels on stamp return')+label('pace','Movement','<select data-pref="pace">'+[['slow','Slow'],['extra','Extra slow'],['brisk','Moderate']].map(([k,t])=>'<option value="'+k+'" '+((opt.pace||'slow')===k?'selected':'')+'>'+t+'</option>').join('')+'</select>')+check('reduced','Reduce motion')+range('size','Text size',100,145)+
  '<p class="soft">Drag on the machine or use a large button. Lift and continue a long turn. A short press on a handle springs back without a print. Progress stays in this browser.</p>'+btn('dismiss','Done','primary'))
 }
 panel.addEventListener('input',ev=>{
  const b=ev.target,n=b.dataset.pref;if(!n)return
  opt[n]=b.type==='checkbox'?b.checked:b.type==='range'?Number(b.value)/(n==='size'?1:100):b.value
- setup();save()
+ if(n==='music'&&opt.music&&!opt.volume){opt.volume=.55;panel.querySelector('[data-pref=volume]').value=55}
+ score.allow();setup();if(!opt.mute)audio.unlock();save()
 })
 panel.addEventListener('click',ev=>{if(ev.target===panel&&ev.clientX<panel.getBoundingClientRect().left)panel.close()})
 function hint(level){
@@ -453,7 +496,7 @@ function hint(level){
    const canvas=$('slowview'),t=performance.now()
    function show(now){
     if(!canvas.isConnected||!panel.open)return
-    let v=view(s,o,(1-Math.cos((now-t)/680))/2,(now-t)/4200)
+    let v=view(s,o,(1-Math.cos((now-t)/1050))/2,(now-t)/6500)
     if(s.id===1){v.value='0099';v.kind='turn';v.fixed=level===3}
     if(opt.reduced)v.p=.68
     draw(canvas.getContext('2d'),v)
@@ -485,6 +528,11 @@ function choose(i,name){
 document.addEventListener('click',ev=>{
  let el=ev.target.closest('[data-do]');if(!el||motion||el.disabled)return
  let k=el.dataset.do,j=jobs[s.id],o=current()
+ score.allow()
+ if(story?.handle(k)){
+   if(k==='score')setup()
+   return
+ }
  audio.unlock()
  if(k==='act')auto(o)
  if(k==='alt')auto(operations(s)[1])
@@ -522,7 +570,7 @@ document.addEventListener('click',ev=>{
    }
  }
  if(k==='next'&&s.done&&s.id<20&&!practice&&!listen){
-  s=create(s.id+1);past=[];historyPoint=null;render();window.scrollTo(0,0)
+  s=create(s.id+1);past=[];historyPoint=null;db.state=s;if(!story?.next())render();window.scrollTo(0,0)
  }
  if(k.startsWith('box')){
    const id=+k.slice(3)
@@ -530,6 +578,7 @@ document.addEventListener('click',ev=>{
    else home()
  }
  if(k.startsWith('listen'))audition(+k.slice(6))
+ if(k.startsWith('feature')&&story){const id=+k.slice(7);if(db.album[id]){db.story.featured=db.story.featured===id?null:id;save();album()}}
  if(k.startsWith('piece'))showPiece(+k.slice(5))
  if(k.startsWith('replay'))replay(+k.slice(6))
  if(k==='slow'){listen.slow=!listen.slow;mix()}
@@ -538,8 +587,11 @@ document.addEventListener('click',ev=>{
  if(k==='record')el.textContent=record(audio,$('work'),cv)?'Stop capture':'Record'
 })
 if(params.has('record'))document.body.insertAdjacentHTML('beforeend',btn('record','Record','','style="position:fixed;bottom:0;left:0;background:#112820;color:white"'))
+if(withStory)story=createStory({db,fast,showAlbum:album,home,save,render,setScore})
 setup();render()
-if(db.end===3&&s.id===20&&s.done)album()
+if(story)story.cover()
+else if(db.end===3&&s.id===20&&s.done)album()
+document.documentElement.classList.remove('starting')
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!sandbox)navigator.serviceWorker.register('sw.js').catch(()=>{})
 
 if(['rapid','run'].includes(params.get('qa')))import('./qa.js?v=5').then(({campaign})=>campaign({snapshot:()=>JSON.parse(localStorage.getItem(store)),jobs,busy:()=>!!motion}))

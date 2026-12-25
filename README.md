@@ -2,6 +2,14 @@
 
 [Play on GitHub Pages](https://dennis-nmlee.github.io/still-works/)
 
+## The spare key
+
+Nell needs someone to mind the workshop while she organises Sunday’s raffle. Choose the story on the cover to take the key. Five short chapters follow twenty repairs. Decide where visitors will see the album and choose a favourite sample with **Put on the first page**. Sunday’s visitors respond to your choices. You can see the other ending from the epilogue.
+
+Choose **Just the repairs** to go straight to the first job. Both routes share one local save and support earlier saves. The workshop emblem opens the chapters, story switch and title page. Use **Music off** on the cover to turn on the optional score. The speaker button opens the volume and movement settings. **Slow** is the default. **Extra slow** and **Moderate** change assisted strokes. Direct drags still follow your hand. Reduced motion disables camera travel.
+
+## At the bench
+
 Press the wooden handle. Watch the two nines roll over and listen for the missing third click. The magnifier moves in close. On jobs 2–20 tap the circular arrow and drag to turn or tilt the machine, then tap the arrow again to work. The picture icon opens twelve reference views per machine. The drawer icon opens the cabinet.
 
 ## Play and sound
@@ -14,25 +22,27 @@ Press the wooden handle. Watch the two nines roll over and listen for the missin
 
 ## Run from source
 
-Use a current browser. From the directory containing index.html run `python3 -m http.server 8080` and open [localhost](http://localhost:8080/). There is no build step, remote library, account, key, advertising, analytics or paid dependency. HTTPS Pages installs a service worker for the game shell and keeps visited image sheets when storage permits. Allow an online visit for unvisited jobs. Browser eviction, disabled storage and private mode limit offline use.
+Use a current browser. From the directory containing index.html run `python3 -m http.server 8080` and open [localhost](http://localhost:8080/). There is no build step, remote library, account, key, advertising, analytics or paid dependency. HTTPS Pages installs a service worker for the game shell and keeps visited image sheets and requested music when storage permits. Allow an online visit for unvisited jobs. Browser eviction, disabled storage and private mode limit offline use.
 
 ## Edit and test
 
 - jobs.js contains the English repair cards, owner notes, diagnostic text, choice outcomes and hint sources. engine.js contains persistent state, operation dependencies and the numbering, ink and loop models. output.js contains the other functional tests. game.js binds events and handles the campaign. workshop.js, lathe.js, lighting.js and modelsA.js through modelsC.js implement the 3D workbench. software.js draws the same assembly without WebGL. stamp.js and frames.js select rendered regions. ui.js, mechanism.js and audio.js handle the interface, optional diagrams and sound.
 - [Browser playtest](RELEASE.md) · [Mechanism notebook](REFERENCES.md) · [Sound notes](SOUND.md) · [All twenty results](TESTS.md)
 - [Isolated job](https://dennis-nmlee.github.io/still-works/?job=5) accepts numbers 1 through 20. Append `&fresh` for an empty practice state. The ordinary campaign uses a separate local storage entry. Add &software to use the CPU renderer or &lite to cap GPU resolution.
-- Run `node test.mjs`, `node motion-test.mjs` and `node audio-offline.mjs` on a current Node version. Optional renderer tests use `node mech.cjs` with @napi-rs/canvas installed. [Accelerated UI checks](https://dennis-nmlee.github.io/still-works/?qa=run&fresh) exercise the game through its controls in a separate test save. [Audio](https://dennis-nmlee.github.io/still-works/audio.html), [cutaways](https://dennis-nmlee.github.io/still-works/mech.html) and [phone viewport lab](https://dennis-nmlee.github.io/still-works/phone.html) run in a browser.
+- Run `node camera-test.mjs`, `node test.mjs`, `node motion-test.mjs` and `node audio-offline.mjs` on a current Node version. Optional renderer tests use `node mech.cjs` with @napi-rs/canvas installed. [Accelerated UI checks](https://dennis-nmlee.github.io/still-works/?qa=run&fresh) exercise the game through its controls in a separate test save. [Audio](https://dennis-nmlee.github.io/still-works/audio.html), [cutaways](https://dennis-nmlee.github.io/still-works/mech.html) and [phone viewport lab](https://dennis-nmlee.github.io/still-works/phone.html) run in a browser.
 - `?record&fresh` exposes a local gameplay recorder for supported browsers. It recomposes live game canvases and text and captures only the game audio bus. No microphone or upload is used.
+
+- story.js and story.css contain the chapters, conditional prose, cover and credits. travel.js coordinates page and bench pans. score.js mixes music with touch sounds. Run the isolated [story check](story-test.html) or use `STORY_URL=http://127.0.0.1:8080/ node storycheck.cjs` with Playwright and its Chromium browser installed.
 
 ## Rendering and sources
 
-The stamp has 582 pre-rendered full images and matching regions. Its 27 plunger positions, two return branches, brush path, carry pick, selector and final ticket settings share a Blender model. Load each set of images as needed. The [art source](stamp-art.zip) includes a packed animated scene, geometry generator, render and atlas scripts and credits.
+The stamp has 718 pre-rendered full images and matching regions. Its 27 plunger positions, two return branches, brush path, carry pick, selector and final ticket settings share a Blender model. Load each set of images as needed. The [art source](stamp-art.zip) includes a packed animated scene, geometry generator, render and atlas scripts and credits.
 
-The other 19 machines use perspective 3D geometry with joint transforms, a shadow map, rough surface textures and environment reflections. WebGL 2 uses instanced geometry. A more economical software rasterizer keeps the same mechanisms available on devices without WebGL 2. Each operation drives its own travel from the player's gesture. The pitch and yaw persist separately for each active repair. The workshop background is a render from the stamp scene. The lighting probe is derived from the Blender interior environment by Greg Zaal (Poly Haven, CC0). Oswald and DM Mono are used on the rendered stamp under the SIL Open Font License 1.1. Font notices are in the art source.
+[Camera source](stamp-camera.zip) adds the path between work and inspection and the corresponding render tools. The stamp moves through 47 intermediate positions. The other 19 machines use perspective 3D geometry with joint transforms, a shadow map, rough surface textures and environment reflections. WebGL 2 uses instanced geometry. A more economical software rasterizer keeps the same mechanisms available on devices without WebGL 2. Each operation drives its own travel from the player's gesture. The pitch and yaw persist separately for each active repair. The workshop background is a render from the stamp scene. The lighting probe is derived from the Blender interior environment by Greg Zaal (Poly Haven, CC0). Oswald and DM Mono are used on the rendered stamp under the SIL Open Font License 1.1. Font notices are in the art source.
 
 ## Art, sound and scope
 
-The cover and 20 atlases of 12 photographic-style views each, plus paper, walnut and two still lifes, are original AI-generated images made for this project using OpenAI image generation. The photographic views are illustrative. They can differ in lettering, part details and perspective. The primary view uses the animated model. Diagrams remain available in the hints. The optional cutaways are original layered Canvas drawings. Audio is generated from motion with original Web Audio synthesis, including individual music-box pitches. No material was sampled from research footage.
+The title illustration, six story pictures, original stamp cover and 20 atlases of 12 photographic-style views each, plus paper, walnut and two still lifes, are original AI-generated images made for this project using OpenAI image generation. The photographic views are illustrative. They can differ in lettering, part details and perspective. The primary view uses the animated model. Diagrams remain available in the hints. The optional cutaways are original layered Canvas drawings. Mechanical audio is generated from motion with original Web Audio synthesis, including individual music-box pitches. The two original scores were generated with OpenAI Sound for this game. See [sound sources](SOUND.md). No material was sampled from research footage.
 
 The Lora and Caveat typefaces are bundled as Latin subsets under their respective SIL Open Font Licenses in Lora-OFL.txt and OFL.txt. The code and artwork are supplied for this game. No separate open-source licence is granted for them.
 

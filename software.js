@@ -1,8 +1,8 @@
 // CPU path for devices without a WebGL 2 context. The workshop generates one
 // set of articulated model matrices for both renderers. The nearest visible
 // fragment wins in a reciprocal depth buffer, including on intersecting parts.
-import {Assembly,shape,aim,add,point,unit} from './lathe.js'
-import {build,repairTool,dirs} from './workshop.js'
+import {Assembly,shape,aim,point,unit} from './lathe.js'
+import {build,repairTool,WorkshopCamera,changedScene} from './workshop.js?v=6'
 
 const {sin,cos,sqrt,abs,min,max,ceil,floor}=Math
 const sun=unit([-.575,.707,.412]),light=aim(sun,[0,0,0])
@@ -104,7 +104,8 @@ for(let i=0;i<noise.length;i++){
 }
 const at=(x,y)=>noise[((x|0)&255)+(((y|0)&255)<<8)]
 export class Software{
- constructor(canvas){
+ constructor(canvas,refresh){
+  this.cam=new WorkshopCamera(refresh)
   this.canvas=canvas
   this.ctx=canvas.getContext('2d',{alpha:true})
   this.atlas=new Letterpress(canvas)
@@ -128,35 +129,24 @@ export class Software{
  draw(s,width,height){
   const begin=performance.now()
   if(this.job!==s.id||this.atlas.cells.length>127){this.atlas.clear();this.job=s.id}
-  const R=this.R,now=build(R,s)
-  const [a,b]=dirs[s.id]||[.26,.36],az=a+(s.orbit||0)
-  const el=max(.075,min(1.35,b+(s.tilt||0)))
-  const dir=[sin(az)*cos(el),sin(el),cos(az)*cos(el)]
-  const tag=[s.id,s.open,s.key,!!s.peek].join('/')
-  if(!this.basis||this.basis.tag!==tag)this.basis={...now,tag}
-  const {size,center,target}=this.basis
-  const origin=s.peek?target.slice(0,3):center
-  const aspect=width/height,tan=Math.tan(.205),view=aim(dir,[0,0,0])
-  let distance=.1
-  for(let i=0;i<8;i++){
-   const [x,y,z]=point(view,(i&1?.5:-.5)*size[0],(i&2?.5:-.5)*size[1],(i&4?.5:-.5)*size[2])
-   distance=max(distance,max(abs(x)/aspect,abs(y))/tan+z)
-  }
-  distance=s.peek?max(2.4,(target[3]||1.32)/(min(aspect,1)*tan)):(distance+1)*1.014
-  const eye=add(origin,dir,distance),camera=aim(eye,origin)
+  const R=this.R
+  const {size,center,target,origin,eye,tan,offset,active}=this.cam.sample(s,build(R,s),width/height,begin)
+  const camera=aim(eye,origin),moving=s.moving||active
   const slow=s.low||this.slow
-  const budget=s.moving?(slow?54944:105625):258048
+  const budget=moving?(slow?54944:105625):258048
   const factor=min(1,sqrt(budget/max(1,width*height)))
   const w=max(1,Math.round(width*factor)),h=max(1,Math.round(height*factor))
   this.resize(w,h)
-  this.realtime=s.moving;this.z.fill(0);this.glass.fill(0);this.ids.fill(0);this.tint.fill(0)
-  this.shadow.fill(-1e4)
+  this.realtime=moving;this.z.fill(0);this.glass.fill(0);this.ids.fill(0);this.tint.fill(0)
+  this.cy=h*.5*(1+offset)
   const zoom=this.zoom=h/(2*tan)
   const extent=this.extent=max(...size)
   this.center=center;this.view=camera;this.eye=eye
   this.lscale=this.side/(max(extent*.94,3.7)*2)
   this.lightCentre=point(light,...center)
   repairTool(R,s,target)
+  this.reuseDepth=!changedScene(R,s,center,extent)&&active
+  if(!this.reuseDepth)this.shadow.fill(-1e4)
   this.count=R.count
   let slot=0
   for(let b of R.batches.values()){
@@ -167,14 +157,22 @@ export class Software{
     const x=m[12],y=m[13],z=m[14],r=sqrt(m[16]*m[16]+m[17]*m[17]+m[18]*m[18])
     const dist=-(x*camera[2]+y*camera[6]+z*camera[10]+camera[14])
     if(dist+r<.13)continue
+    if(this.reuseDepth){
+     // Off-screen parts can still cast shadows. Only skip them once the
+     // light pass is available. Use the far side for a conservative test.
+     const right=camera[0]*x+camera[4]*y+camera[8]*z+camera[12]
+     const up=camera[1]*x+camera[5]*y+camera[9]*z+camera[13]
+     const far=(dist+r)/zoom
+     if(abs(right)>w*.5*far+r||up>this.cy*far+r||-up>max(0,h-this.cy)*far+r)continue
+    }
     let sizePx=r*zoom/max(dist,.15)
     if(sizePx<.43)continue
     const item=this.materials[++slot]||(this.materials[slot]=new Float32Array(6))
     for(let j=0;j<3;j++)item[j]=m[20+j]**2.2
     item[3]=m[23];item[4]=m[24];item[5]=type
     const density=zoom/max(.18,dist)
-    const small=sizePx<(s.moving?50:24)||b.shape==='pin'||s.moving&&b.shape==='ring'&&sizePx<84
-    const tiny=s.moving&&(
+    const small=sizePx<(moving?50:24)||b.shape==='pin'||moving&&b.shape==='ring'&&sizePx<84
+    const tiny=moving&&(
       b.shape==='box'?m[19]*density<.95:
       b.shape==='pin'||b.shape==='cyl'?max(m[16],m[18])*density<3.4:
       sizePx<10)
@@ -184,13 +182,13 @@ export class Software{
   this.compose()
   this.ctx.putImageData(this.image,0,0)
   this.frames++
-  if(s.moving&&performance.now()-begin>48)this.slow=true
+  if(moving&&performance.now()-begin>48)this.slow=true
  }
  submit(geometry,m,index,tiny){
   const {verts,indices,tmp}=geometry
   const sx=m[16],sy=m[17],sz=m[18],kind=m[26],r=tiny&&kind<=1?0:m[19]
   const camera=this.view,L=this.lightCentre,S=this.lscale,half=this.side*.5
-  const cx=this.w*.5,cy=this.h*.5
+  const cx=this.w*.5,cy=this.cy
   const glass=m[25]===5, label=kind===5?this.atlas.cells[m[28]]:null
   let ax=1e5,bx=-1e5,ay=1e5,by=-1e5
   for(let i=0,n=0;i<verts.length;i+=6,n+=12){
@@ -210,9 +208,11 @@ export class Software{
    const yy=cy-this.zoom*d*(camera[1]*X+camera[5]*Y+camera[9]*Z+camera[13])
    ax=min(ax,xx);bx=max(bx,xx);ay=min(ay,yy);by=max(by,yy)
    tmp[n]=xx;tmp[n+1]=yy;tmp[n+2]=d
-   tmp[n+3]=half+S*(light[0]*X+light[4]*Y+light[8]*Z+light[12]-L[0])
-   tmp[n+4]=half+S*(light[1]*X+light[5]*Y+light[9]*Z+light[13]-L[1])
-   tmp[n+5]=light[2]*X+light[6]*Y+light[10]*Z
+   if(!this.reuseDepth){
+    tmp[n+3]=half+S*(light[0]*X+light[4]*Y+light[8]*Z+light[12]-L[0])
+    tmp[n+4]=half+S*(light[1]*X+light[5]*Y+light[9]*Z+light[13]-L[1])
+    tmp[n+5]=light[2]*X+light[6]*Y+light[10]*Z
+   }
    tmp[n+6]=m[0]*u+m[4]*v+m[8]*w
    tmp[n+7]=m[1]*u+m[5]*v+m[9]*w
    tmp[n+8]=m[2]*u+m[6]*v+m[10]*w
@@ -220,7 +220,7 @@ export class Software{
    tmp[n+10]=label?(m[29]+m[31]*(.5-.5*y))*58:py+.64*pz
   }
   let onScreen=bx>=0&&ax<this.w&&by>=0&&ay<this.h
-  if(!glass&&!label&&(!tiny||max(bx-ax,by-ay)>4.6))this.raster(tmp,indices,3,index,false,null)
+  if(!this.reuseDepth&&!glass&&!label&&(!tiny||max(bx-ax,by-ay)>4.6))this.raster(tmp,indices,3,index,false,null)
   if(onScreen)this.raster(tmp,indices,0,index,glass,label)
  }
  raster(v,I,shift,index,glass,label){
@@ -277,7 +277,7 @@ export class Software{
   const scale=1/this.zoom, texel=1/this.lscale
   const rx=view[0]*scale,ry=view[4]*scale,rz=view[8]*scale
   for(let y=0,i=0;y<h;y++){
-   const ty=(h*.5-y)*scale
+   const ty=(this.cy-y)*scale
    let dx=view[1]*ty-view[2]-w*.5*rx,dy=view[5]*ty-view[6]-w*.5*ry,dz=view[9]*ty-view[10]-w*.5*rz
    for(let x=0;x<w;x++,i++,dx+=rx,dy+=ry,dz+=rz){
     const pixel=4*i,id=ids[i],glass=this.glass[i]>z[i]?this.tint[i]/255:0

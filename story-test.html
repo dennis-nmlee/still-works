@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Still Works · Story check</title>
+<style>body{margin:20px;background:#112820;color:#ffe6b6;font:16px/1.5 system-ui}iframe{width:min(100%,390px);height:760px;float:right;border:0}output{white-space:pre-wrap}h1{font:2rem Georgia,serif}</style>
+<h1>Still Works · Story check</h1><output id="results">Starting…</output>
+<script type="module">
+import {jobs} from './jobs.js'
+const log=document.getElementById('results')
+const frame=document.createElement('iframe'),key='still.test.4.story'
+const save=()=>JSON.parse(localStorage.getItem(key))
+const real=localStorage.getItem('still.workshop.4')
+const check=(b,n)=>{if(!b)throw Error(n)}
+const doc=()=>frame.contentDocument
+const story=()=>doc().getElementById('story').dataset.page
+function tap(...names){
+ for(const name of names){
+  const root=doc().querySelector('dialog[open],#story:not([hidden])')||doc().getElementById('work')
+  const b=root.querySelector('[data-do="'+name+'"]')
+  check(b&&!b.disabled,'Missing control '+name)
+  b.click()
+ }
+}
+async function go(reset){
+ const ready=new Promise(y=>frame.onload=y)
+ frame.src='./?qa=story&software'+(reset?'&fresh':'')
+ if(!frame.isConnected)document.body.appendChild(frame)
+ await ready
+ check(story()==='cover','Cover')
+}
+async function test(){
+ await go(true)
+ check(!save().opt.music,'Initial music setting')
+ tap('begin');check(story()==='intro','Intro');tap('enter','sound')
+ doc().querySelector('[data-pref=mute]').click()
+ tap('dismiss')
+ let count=0,chapters=1
+ for(const job of jobs.slice(1)){
+  log.textContent='Job '+job.id+' of 20 · '+job.name+'\n'+count+' actions'
+  check(save().state.id===job.id,'Progression')
+  for(const op of job.steps){
+   tap(op.options?'opt'+op.right:'act')
+   check(save().state.parts[op.key],'Operation '+op.key)
+   count++
+  }
+  check(save().state.done,'Functional test')
+  if(job.id===20)break
+  if(job.id===3){tap('album','piece3','feature3','dismiss');check(save().story.featured===3,'First page')}
+  tap('next')
+  if(job.id%4===0){
+   check(story()==='chapter','Chapter '+job.id)
+   if(job.id===4){await go(false);tap('begin');check(story()==='chapter','Chapter resume');tap('bench')}
+   else tap('enter')
+   chapters++
+  }
+  await new Promise(r=>setTimeout(r,15))
+ }
+ tap('act','act')
+ check(!save().album[20],'Early album')
+ tap('act')
+ check(story()==='ending'&&save().album[20].stamp==='0020','Epilogue')
+ const text=doc().getElementById('story').innerText
+ tap('otherEnding');check(doc().getElementById('story').innerText!==text&&save().story.place==='bench','Other ending')
+ tap('credits');check(story()==='credits','Credits')
+ tap('backCredits','seeAlbum');check(doc().querySelectorAll('.grid button').length===20,'Album')
+ tap('storyEnd','seeAlbum','cabinet')
+ check(doc().querySelectorAll('.drawers button:enabled').length===20,'Cabinet')
+ check(real===localStorage.getItem('still.workshop.4'),'Original save changed')
+ log.textContent=document.title='PASS · '+chapters+' chapters · '+count+' actions · 2 endings · 20 pieces · cabinet · credits'
+}
+test().catch(e=>{log.textContent=document.title='FAIL · '+log.innerText+' · '+e.message})
+</script></html>

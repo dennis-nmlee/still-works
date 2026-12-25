@@ -1,6 +1,12 @@
 # Bench sound
 
-All sounds in this game are original procedural synthesis in `audio.js`, supplied with the game’s editable source under the same terms. No samples, audio libraries, recordings, film extracts, tunes or third-party audio assets are used. The music box uses individual comb pitches selected for this game. There is no background score.
+The mechanical sounds are original procedural synthesis in `audio.js`. The music box uses individual comb pitches selected for this game. No recordings from reference media were used.
+
+## Optional music
+
+OpenAI Sound generated two original instrumentals for Still Works. The Spare Key (`sunday.mp3`, 62 seconds) is the story waltz. On the Bench (`bench.mp3`, 132 seconds) is the quieter repair piece. Both are bundled for this game under the same distribution terms as its artwork. The music is off on a fresh save. Enabling it requests the tracks as they are needed from the same site. Playback requires a gesture and uses no external service.
+
+`score.js` shares the Web Audio output, eases the music down to 19% of its current level during contact and brings it back after release. Listening mode, the music box and the last printing sequence leave space for the mechanism. The closing scene stays quiet. The score can return in the credits. Sound & comfort controls the music independently of contact and mechanism levels.
 
 ## Controls and sound path
 
@@ -8,7 +14,7 @@ A gesture creates a touch, moves through a normalized stroke, optionally reaches
 
 Each contact family has thirteen calculated variants. A seeded excitation changes onset, damping, modal weights, roughness and spectral balance. Motion uses filtered noise and a quiet resonant oscillator. The contact, drive and result buses feed a short bench reflection, low and high cuts, compression and a soft limiter. Room noise is off initially. Close listening raises detail, softer impacts lower mechanism transients, and smoothing attenuates high frequencies. Only one audio context is needed. Suspending stops active voices and clears pending vibration.
 
-Vibration uses the browser's Vibration API when available. The amount changes pulse duration. Hardware amplitude control and feedback on iOS Safari are unavailable through this implementation. No microphone, downloads or network access are needed.
+Vibration uses the browser's Vibration API when available. The amount changes pulse duration. Hardware amplitude control and feedback on iOS Safari are unavailable through this implementation. The bench synthesiser needs no microphone or sample downloads.
 
 ## Test records
 
