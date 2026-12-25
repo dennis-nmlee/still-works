@@ -1,18 +1,18 @@
-import {jobs} from './jobs.js?v=11'
-import {create,pilot,pad,clone,operations,step,act,dial,view,commit,increment,calibrated,coupled,hints,colors} from './engine.js?v=11'
-import {BenchAudio} from './audio.js?v=11'
-import {draw} from './mechanism.js?v=11'
+import {jobs} from './jobs.js?v=12'
+import {create,pilot,pad,clone,operations,step,act,dial,view,commit,increment,calibrated,coupled,hints,colors} from './engine.js?v=12'
+import {BenchAudio} from './audio.js?v=12'
+import {draw} from './mechanism.js?v=12'
 import {$,btn,icon,esc,tile,modal,photograph,load} from './ui.js?v=5'
 import {record} from './record.js?v=5'
 
-import {createStory,after} from './story.js?v=11'
+import {createStory,after} from './story.js?v=12'
 import {panBench,snapshot} from './travel.js?v=8'
-import {turns as rotate,phaseAt,regrip,fitting,lineTo,flourish} from './hands.js?v=11'
-import {offlineCard,inspectCache,saveAll} from './offline.js?v=11'
+import {turns as rotate,phaseAt,regrip,fitting,lineTo,flourish} from './hands.js?v=12'
+import {offlineCard,inspectCache,saveAll} from './offline.js?v=12'
 import {Score} from './score.js?v=9'
-import {listeningLayers,listeningParts,runKey,listeningState} from './listening.js?v=11'
-import {inspection,notes} from './inspect.js?v=11'
-import {probes} from './probes.js?v=11'
+import {listeningLayers,listeningParts,runKey,listeningState} from './listening.js?v=12'
+import {inspection,notes} from './inspect.js?v=12'
+import {probes} from './probes.js?v=12'
 const hosted=window.self!==window.top||document.documentElement.hasAttribute('data-embedded')
 const params=new URLSearchParams(location.search)
 const test=Number(params.get('job')),sandbox=!!jobs[test]||params.has('qa')||params.has('record')
@@ -27,11 +27,12 @@ if(withStory){
  db.opt.music??=false;db.opt.volume??=.55
 }
 if(db.opt.volume===0)db.opt.music=false
+db.opt.intimate??=true
 let s=db.state,opt=db.opt,listen=null,practice=false,past=db.past,historyPoint=db.last,saving=true
 let audio=new BenchAudio(), panel=$('panel'),cv=$('mechanism'),ctx=cv.getContext('2d'),field=$('object')
-import {decisions,needsDecision,chooseRepair} from './decisions.js?v=11'
-import {shape,layout,prompt,cleanTime,sweeping,strokes,follow} from './strokes.js?v=11'
-import {makeGuide,lap} from './guide.js?v=11'
+import {decisions,needsDecision,chooseRepair} from './decisions.js?v=12'
+import {shape,layout,prompt,cleanTime,sweeping,strokes,follow} from './strokes.js?v=12'
+import {makeGuide,lap} from './guide.js?v=12'
 const guide=makeGuide(field)
 const trial=()=>!listen&&!ending()&&needsDecision(s)
 const slot=()=>s.pick?.key===current()?.key?s.pick?.slot:undefined
@@ -135,9 +136,9 @@ function progress(){
  let n=Object.keys(s.parts).length, j=jobs[s.id]
  return (listen?'Listening':practice?'Replay':sandbox?'Practice':s.done?'Restored':'Job')+' '+pad(s.id)+' / 20 <b aria-label="'+n+' of '+j.steps.length+'">'+j.steps.map((o,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</b>'
 }
-import {Stamp} from './stamp.js?v=11'
-import {Bench} from './workshop.js?v=11'
-import {Software} from './software.js?v=11'
+import {Stamp} from './stamp.js?v=12'
+import {Bench} from './workshop.js?v=12'
+import {Software} from './software.js?v=12'
 let stage,soft,turning=false,orbitTouch=null,rendererId=0
 const strip=$('print'),live=$('live'),fallback=$('soft'),press=$('press')
 function refresh(){const m=motion;if(!m)paint();else if(finger)paint(m.p,m.phase,m.o,m.v)}
@@ -307,8 +308,8 @@ function render(){
   if(!listen&&s.id===1&&o.key==='open')controls+=btn('retry','Replay second print','secondary')
   if(!listen&&s.id===1&&o.key==='print2')controls+=btn('batch','Finish strip','secondary')
  }
- if(byButtons()&&!listen&&!done&&!end&&!o.options&&o.index>0&&['brush','cloth','turn','wind','pluck','write','thread'].includes(o.kind)&&!o.parallel&&!o.key.startsWith('print')&&o.key!=='finish'){
-   controls+=btn('againHere',icon('turn'),'try','title="Try without advancing" aria-label="Try without advancing"')
+ if(byButtons()&&!listen&&!done&&!end&&!o.options&&o.index>0&&(sweeping(o)||!o.parallel&&['turn','wind','pluck','write','thread'].includes(o.kind))&&!o.key.startsWith('print')&&o.key!=='finish'){
+   controls+=btn('againHere',icon('turn'),'try',(s.travel?'disabled ':'')+'title="Try without advancing" aria-label="Try without advancing"')
  }
  if(survey.on())controls=survey.controls()
  $('controls').innerHTML=controls
@@ -352,6 +353,30 @@ const positionBar=n=>{$('track').style.transform='scaleX('+n+')'}
 const byHand=o=>!!o?.options&&o.key!=='style'&&!!o.wrong
 const guidedLine=o=>s.id===4&&o?.key==='finish'
 const quiet=o=>o.key==='tuck'
+// The microphone follows the contact patch, never the gesture guide. These
+// spans match repairTool in workshop.js, excluding the lift off the surface.
+const sweepWidth={3:.29,4:.55,5:.32,6:.4,7:.45,9:.40,11:.51,14:.62,16:.62,19:.56,20:.67}
+function sweepContact(m,p,elapsed){
+ const {e}=m,theta=p*strokes*Math.PI,touch=Math.sin(theta),weight=Math.abs(touch)
+ const travel=-.5*Math.cos(theta),vertical=e.id===16,cam=(forceSoft?soft:stage)?.cam
+ let point
+ if(e.id===1){
+   // The bristles in the stamp atlas run from x=118 to 434 at native size.
+   point=stampView.project?.([276+316*travel,313])
+ }else if(cam?.target){
+   const [x,y,z,r]=cam.target
+   point=cam.project([x+(vertical?.095*Math.sin(theta*3):travel*r*(sweepWidth[e.id]||.68)),
+     y+.023+.043*(1-weight)+(vertical?travel*r*.85:0),z+.03+.03*touch])
+ }
+ e.x=Number.isFinite(point?.[0])?bound(point[0]):.5+(vertical?0:.45*travel)
+ // Unload at each reversal. Smooth velocity over a few frames so uneven
+ // input delivery does not modulate the friction noise on a steady drag.
+ const rate=bound(Math.abs(p-m.p)*cleanTime/Math.max(6,elapsed))
+ const speed=rate*Math.abs(Math.sin((p+m.p)*.5*strokes*Math.PI))
+ e.speed=elapsed?e.speed+(speed-e.speed)*(1-Math.exp(-elapsed/54)):0
+ e.force=.21+.56*weight
+ e.dir=touch<0?-1:1
+}
 function start(o,choice,x=.5,name=''){
  if(motion||!o||survey.on()||trial())return
  if(turning||s.angle!=null){turning=false;s.angle=null;render()}
@@ -367,6 +392,7 @@ function start(o,choice,x=.5,name=''){
   e.staged=true
  }
  motion={o,v,e,name,choice,p:s.travel,at:performance.now(),phase:v.phase,trace:guidedLine(o)&&s.travel?clone(s.trace||[]):[],latched:false}
+ if(sweeping(o))sweepContact(motion,s.travel,0)
  $('controls').classList.add('busy')
  if(!quiet(o))audio.touch(e)
  $('cut').classList.add('show')
@@ -380,8 +406,12 @@ function move(p,x,inkY){
  if(o.kind==='press'&&m.latched)p=Math.min(p,m.p)
  let dp=p-m.p
  if(!dp)return
- e.latched=m.latched;e.p=p;e.dir=dp>0?1:-1;e.force=.28+.65*p;e.x=x??e.x
- e.speed=bound(Math.abs(dp)*300/Math.max(6,t-m.at))
+ e.latched=m.latched;e.p=p
+ if(sweeping(o))sweepContact(m,p,t-m.at)
+ else{
+   e.dir=dp>0?1:-1;e.force=.28+.65*p;e.x=x??e.x
+   e.speed=bound(Math.abs(dp)*300/Math.max(6,t-m.at))
+ }
  m.at=t;m.p=p
  if(guidedLine(o)){
    if(!m.trace.length)lineTo(m.trace,0,inkY==null?flourish(0):.5)
@@ -476,7 +506,7 @@ function animate(m){
   if(sweeping(o)){
    const v=base+(1-base)*u
    if(!opt.captions)$('tell').textContent=(m.repeat?'Practice · ':'')+cue(o,v)
-   move(v,.5-.23*Math.cos(3*Math.PI*v))
+   move(v)
    if(u>=1)stop();else raf=requestAnimationFrame(tick)
    return
   }
@@ -515,7 +545,7 @@ function followFinger(f,t){
  const next=Math.abs(delta)<=limit?f.goal:m.p+Math.sign(delta)*limit
  if(next!==m.p){
    const y=f.inkY??.5
-   move(bound(next),brush?.5-.25*Math.cos(next*3*Math.PI):f.pan,y)
+   move(bound(next),f.pan,y)
  }
  if(brush&&f.track.pass!==lap(o,m.p)&&m.p<1){
   f.track=guide.track;f.point=0;f.xx=f.track.pts[0][0];f.yy=f.track.pts[0][1]
@@ -559,7 +589,7 @@ function beginTrace(ev,o){
  if(!m)return
  field.setPointerCapture(ev.pointerId)
  finger={id:ev.pointerId,a,m,track,point:base,xx,yy,
-  x,y,prev:base,inkY:m.trace.at(-1)?.[1]??.5,goal:m.p,last:performance.now(),duration:durationOf(m),pan:x/a.width}
+  x:xx,y:yy,gripX:x-xx,gripY:y-yy,prev:base,inkY:m.trace.at(-1)?.[1]??.5,goal:m.p,last:performance.now(),duration:durationOf(m),pan:x/a.width}
 }
 field.addEventListener('pointerdown',ev=>{
  if(finger||orbitTouch||held!=null||ev.button>0||ev.isPrimary===false||story?.page||panel.open)return
@@ -583,7 +613,10 @@ field.addEventListener('pointerdown',ev=>{
 field.addEventListener('pointermove',ev=>{
  if(orbitTouch?.id===ev.pointerId){s.orbit=orbitTouch.ori+(ev.clientX-orbitTouch.x)*.006;s.tilt=Math.min(.94,Math.max(-.46,orbitTouch.tilt+(ev.clientY-orbitTouch.y)*.004));paint();return}
  const f=finger;if(!f||ev.pointerId!==f.id||!motion||f.isEnd)return
- const {a,m,track}=f,x=ev.clientX-a.x,y=ev.clientY-a.y
+ // A thumb can grab the edge of the ring, including while the camera is
+ // settling. Keep that grip offset through the drag instead of snapping the
+ // tool to the centre of the finger and losing part of the intended travel.
+ const {a,m,track}=f,x=ev.clientX-a.x-f.gripX,y=ev.clientY-a.y-f.gripY
  const pass=sweeping(m.o)
  if(!f.started&&Math.hypot(x-f.x,y-f.y)<4)return
  f.started=true
@@ -596,8 +629,14 @@ field.addEventListener('pointermove',ev=>{
  f.point=result.p
  const done=result.p>=.93
  if(done&&pass)f.isEnd=true
- f.goal=((done?1:result.p)+(pass?track.pass:0))/(pass?strokes:1)
- if(pass)f.goal=Math.max(m.p,f.goal)
+ f.goal=done?1:result.p
+ if(pass){
+   // Keep follow()'s path validation, but interpolate between guide points.
+   // Both sweep layouts are linear along the main axis, including returns.
+   const axis=m.v.id===16?1:0,lo=track.pts[0][axis],hi=track.pts.at(-1)[axis]
+   const u=bound(((axis?y:x)-lo)/(hi-lo))
+   f.goal=Math.max(m.p,(track.pass+(done?1:u))/strokes)
+ }
  f.pan=bound(x/a.width)
  if(guidedLine(m.o)){
    f.inkY=bound(.5+(y-track.pts[0][1])/Math.min(160,a.height*.56))
@@ -606,7 +645,11 @@ field.addEventListener('pointermove',ev=>{
  }
  if(!opt.captions&&!done)$('tell').textContent=cue(m.o,m.p)
  if(done&&!opt.captions)$('tell').textContent=pass&&track.pass<2?(m.o.kind==='cloth'?'Let the cloth reach the edge':'Let the bristles reach the edge'):'Lift to finish'
- if(!f.running){f.running=true;f.last=performance.now();followFinger(f,f.last)}
+ if(!f.running){
+   f.running=true
+   if(pass&&!fast)raf=requestAnimationFrame(t=>followFinger(f,t))
+   else{f.last=performance.now();followFinger(f,f.last)}
+ }
 })
 function unhold(){
  held=null
@@ -665,7 +708,7 @@ window.addEventListener('pagehide',sleep)
 window.addEventListener('pageshow',wake)
 new ResizeObserver(()=>{if(!motion){if(s.angle!=null)showStudy(visibleState(),shown);paint()}}).observe(field)
 
-import {piece} from './album.js?v=11'
+import {piece} from './album.js?v=12'
 function album(){
  const arr=Object.values(db.album),featured=db.story?.featured
  if(featured)arr.sort((a,b)=>Number(b.id===featured)-Number(a.id===featured))
@@ -732,7 +775,7 @@ function preferences(){
  const label=(n,t,html)=>'<label class="line">'+t+html+'</label>'
  const check=(n,t)=>label(n,t,'<input data-pref="'+n+'" type="checkbox" '+((n==='closeup'?opt[n]!==false:opt[n])?'checked':'')+'>')
  const range=(n,t,min=0,max=100)=>label(n,t,'<input type="range" data-pref="'+n+'" min="'+min+'" max="'+max+'" value="'+(n==='size'?opt.size:(opt[n]??.55)*100)+'">')
- modal('Sound & comfort',check('mute','Mute all sounds')+check('music','Background music')+range('volume','Music volume')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','Close-up'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
+ modal('Sound & comfort',check('mute','Mute all sounds')+check('intimate','Close microphone')+check('music','Background music')+range('volume','Music volume')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','More detail'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
  (!navigator.vibrate?'<p class="soft">Vibration is unavailable in this browser.</p>':'')+check('smooth','Soften scratches')+check('captions','Sound captions')+check('left','Left-handed tools')+check('buttons','Use large buttons for gestures')+check('guided','Skip fault finding')+check('closeup','Follow the wheels on stamp return')+label('pace','Movement','<select data-pref="pace">'+[['slow','Slow'],['extra','Extra slow'],['brisk','Moderate']].map(([k,t])=>'<option value="'+k+'" '+((opt.pace||'slow')===k?'selected':'')+'>'+t+'</option>').join('')+'</select>')+check('reduced','Reduce motion')+range('size','Text size',100,145)+
  '<p class="soft">Start on the green ring and follow the dots. Lift and regrip to continue a turn. For fittings, choose a position first, then guide the part into place. With large buttons enabled, hold the machine to pause a stroke. Progress stays in this browser.</p>'+(sandbox||hosted?'':offlineCard())+btn('dismiss','Done','primary'))
  if(!sandbox&&!hosted)inspectCache()
@@ -748,7 +791,9 @@ panel.addEventListener('input',ev=>{
    panel.querySelector('[data-pref=music]').checked=opt.music
  }
  if(n==='music'&&opt.music&&!opt.volume){opt.volume=.55;panel.querySelector('[data-pref=volume]').value=55}
- score.allow();setup();if(!opt.mute)audio.unlock();save()
+ score.allow();setup();if(!opt.mute)audio.unlock()
+ if(n==='intimate')audio.prepare?.(visibleState().id)
+ save()
 })
 panel.addEventListener('click',ev=>{if(ev.target===panel&&ev.clientX<panel.getBoundingClientRect().left)panel.close()})
 function hint(level){
@@ -918,7 +963,7 @@ else if(db.end===3&&s.id===20&&s.done)album()
 document.documentElement.classList.remove('starting')
 if(!hosted&&'serviceWorker'in navigator&&window.isSecureContext&&!sandbox)navigator.serviceWorker.register('sw.js').catch(()=>{})
 
-if(['rapid','run'].includes(params.get('qa')))import('./qa.js?v=11').then(({campaign})=>campaign({snapshot:()=>JSON.parse(localStorage.getItem(store)),jobs,busy:()=>!!motion}))
+if(['rapid','run'].includes(params.get('qa')))import('./qa.js?v=12').then(({campaign})=>campaign({snapshot:()=>JSON.parse(localStorage.getItem(store)),jobs,busy:()=>!!motion}))
 // Run an ordinary first repair and capture the game's own frames and master bus.
 if(params.has('record')&&params.has('fresh')&&s.id===1){
  let d=document.createElement('button');d.textContent='Capture stamp trial';d.style='position:fixed;bottom:0;right:0;background:#102924;color:#fff';document.body.append(d)

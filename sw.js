@@ -1,4 +1,4 @@
-const name='still-works-11', files='./ index.html guide.js?v=11 decisions.js?v=11 strokes.js?v=11 inspect.js?v=11 probes.js?v=11 anchors.js?v=11 field-a.js field-b.js Lora-OFL.txt OFL.txt title.webp chapters.webp game.js?v=11 offline.js?v=11 hands.js?v=11 album.js?v=11 story.js?v=11 score.js?v=9 listening.js?v=11 travel.js?v=8 story.css?v=11 bench.css?v=11 ui.js?v=5 engine.js?v=11 jobs.js?v=11 output.js?v=11 record.js?v=5 mechanism.js?v=11 audio.js?v=11 cover.webp stamp.js?v=11 frames.js workshop.js?v=11 lathe.js?v=8 lighting.js?v=8 modelsA.js?v=11 modelsB.js?v=11 modelsC.js?v=11 software.js?v=11 radiance.js?v=11 volumes.js?v=11 sw-bench.webp sw-light.webp sw-initial00.webp type.woff2 note.woff2 paper.webp'.split(' ')
+const name='still-works-12', files='./ index.html listen.html listen.js?v=12 guide.js?v=12 decisions.js?v=12 strokes.js?v=12 inspect.js?v=12 probes.js?v=12 anchors.js?v=12 field-a.js field-b.js Lora-OFL.txt OFL.txt title.webp chapters.webp game.js?v=12 offline.js?v=12 hands.js?v=12 album.js?v=12 story.js?v=12 score.js?v=9 listening.js?v=12 travel.js?v=8 story.css?v=12 bench.css?v=12 ui.js?v=5 engine.js?v=12 jobs.js?v=12 output.js?v=12 record.js?v=5 mechanism.js?v=12 audio.js?v=12 cover.webp stamp.js?v=12 frames.js workshop.js?v=12 lathe.js?v=8 lighting.js?v=8 modelsA.js?v=12 modelsB.js?v=12 modelsC.js?v=12 software.js?v=12 radiance.js?v=12 volumes.js?v=12 sw-bench.webp sw-light.webp sw-initial00.webp type.woff2 note.woff2 paper.webp'.split(' ')
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(name)
  await c.addAll(files.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))
@@ -24,7 +24,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 })()))
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url)
- if(e.request.method!=='GET'||!u.href.startsWith(self.registration.scope)||u.search&&!/^\?v=(?:[56789]|10|11)$/.test(u.search))return
+ if(e.request.method!=='GET'||!u.href.startsWith(self.registration.scope)||u.search&&!/^\?v=(?:[56789]|10|11|12)$/.test(u.search))return
  e.respondWith((async()=>{
    const c=await caches.open(name)
    const nav=e.request.mode==='navigate'

@@ -49,6 +49,9 @@ async function run(){
       const a=new BenchAudio({context:ctx,clock:()=>t})
       a.setup({haptics:0});a.unlock()
       const pack=await a.prepare(id)
+      check(pack?.passes?.length===3&&pack.passes.every(x=>x.numberOfChannels===2&&x.duration===pack.brush.duration),id+' stereo passes')
+      if(id===6)check(pack.motor.duration>6.3&&pack.motor.numberOfChannels===2,'Missing continuous fruit contact')
+      check(pack.handling?.duration>2.8&&pack.seats?.length===5,id+' handling layers')
       check(pack&&pack.brush.duration>7&&pack.taps.length,id+' missing or invalid foley')
       const surface=pack.brush.getChannelData(0),motor=pack.motor.getChannelData(0)
       let similarity=0
@@ -57,12 +60,13 @@ async function run(){
       }
       previous.push({surface,motor})
       check(similarity<.7,id+' aligned repeat or invalid source')
-      const sourceCounts={brush:0,mechanism:0,offsets:[]}
+      const sourceCounts={brush:0,mechanism:0,offsets:[],rotors:0,passes:[]}
       const create=ctx.createBufferSource.bind(ctx)
       ctx.createBufferSource=()=>{
         const src=create(),start=src.start.bind(src)
         src.start=(...args)=>{
-          if(src.buffer===pack.brush){sourceCounts.brush++;sourceCounts.offsets.push(args[1])}
+          if(src.buffer===pack.brush||pack.passes?.includes(src.buffer)){sourceCounts.brush++;sourceCounts.passes.push(src.buffer);sourceCounts.offsets.push(args[1])}
+          if(src.buffer===a.shaver&&a.shaver)sourceCounts.rotors++
           if(src.buffer===pack.motor||pack.taps.includes(src.buffer))sourceCounts.mechanism++
           return start(...args)
         }
@@ -89,6 +93,9 @@ async function run(){
       stroke('clean',.1,cleanTime/1000)
       stroke('clean',8.6,.8,true)
       stroke(({13:'wind',18:'coin'})[id]||runKey(id),10.4,2.6)
+      if(id===19)check(sourceCounts.rotors===1,'Shaver motor must start once for the entire run')
+      const [first,next,resumed]=sourceCounts.passes
+      check(first!==next&&next===resumed,id+' surface must change on repeat, persist through hold')
       check(sourceCounts.brush===3,id+' unexpected number of brush layers')
       check(Math.abs(sourceCounts.offsets[2]/pack.brush.duration-.32)<.01,id+' jumped on regrip')
       check(sourceCounts.mechanism>0,id+' source not triggered by its operation')

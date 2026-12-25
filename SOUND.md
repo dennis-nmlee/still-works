@@ -1,5 +1,9 @@
 # Bench sound
 
+[Compare ASMR and Classic](https://dennis-nmlee.github.io/still-works/listen.html?v=12) · [Version 12 audio design and test record](audio12-notes.md)
+
+The new default plays one near-field stereo pack per machine. Turning off **Close microphone** selects the earlier workshop packs described below. Both modes play locally and require no microphone access. Keep the same speaker level and begin low when comparing. The sound comparison page leaves campaign saves and preferences untouched.
+
 [Version 10 · 60 contact points, material synthesis, case resonance, levels and reproduction steps](audio10-notes.md)
 
 [Version 11 · Contact sources and listening checks](audio11-notes.md)

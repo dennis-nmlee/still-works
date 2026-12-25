@@ -1,4 +1,4 @@
-import {refineChoices} from "./decisions.js?v=11"
+import {refineChoices} from "./decisions.js?v=12"
 // A card describes visible actions, their mechanical properties and branch outcomes.
 export const jobs=[null]
 function job(id,name,owner,reply,sample,part,clue,relation,sounds,steps){

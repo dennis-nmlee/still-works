@@ -1,40 +1,161 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#172c27">
 <title>Listening bench · Still Works</title>
-<link rel="stylesheet" href="bench.css?v=11">
+<link rel="modulepreload" href="audio.js?v=12">
+<link rel="modulepreload" href="jobs.js?v=12">
+<link rel="preload" href="m1.webp" as="image">
 <style>
-main,nav{height:auto;overflow:visible}body{overflow:auto;background:#162b26;color:#f3ead3}main{max-width:560px;margin:auto;padding:24px 16px;gap:14px}
-nav{display:flex;justify-content:space-between}nav a{padding:12px 0;color:#f1d59a;font-size:1rem}
-#player{background:#f4efdf;color:#182f27;padding:16px 16px 22px;box-shadow:0 12px 36px #0004;border-radius:8px}
-select{width:100%;font-size:1.05rem;margin:5px 0 12px;background:#faf6ed}
-#photoArea{position:relative;aspect-ratio:1.72;overflow:hidden;border-radius:4px}
-#photoArea .tile{position:absolute;width:100%;height:auto;inset:50% 0 auto;transform:translateY(-50%)}
-h1{font-size:2.2rem}h2{font-size:1.4rem;margin:14px 0 5px}
-#rack{display:grid;grid-template-columns:1fr 1fr;gap:8px}button{line-height:1.2}
-button[aria-pressed=true]{background:#21503f;color:white;border-color:#12372b}
-#read{min-height:3.3em;padding-bottom:8px}progress{display:block;width:100%;height:7px;accent-color:#bf8d4a;margin:18px 0 8px}
-#stop{width:100%;margin-top:8px}#stop:disabled{opacity:.55}
-#comfort{display:flex;align-items:center;gap:12px;min-height:48px}#start{line-height:1.35}p:last-child{color:#d8cfb9}
+@font-face{font-family:Book;src:url(type.woff2);font-display:swap}
+:root{color-scheme:light;--ink:#182c25;--gold:#f4d39c;--ivory:#fff7e6;--wood:url('paper.webp');--edge:clamp(12px,4vw,22px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:1rem/1.34 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:var(--ivory);background:#211710;overflow-wrap:anywhere;padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+body::before{content:"";z-index:-1;position:fixed;inset:0;background:radial-gradient(ellipse at 21% -30%,#70402344,#120a049e 80%),linear-gradient(#170e094d,#170d0855),var(--wood) 0 100%/221% 204%}
+main{max-width:476px;margin:auto}
+button,select,a,label{touch-action:manipulation;color:inherit;cursor:pointer}
+button,select{font:inherit;border:0;padding:0;background:transparent;min-height:48px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:3px}
+button:disabled{cursor:default}
+button:active:not(:disabled){transform:translateY(1px)}
+svg{flex:none;display:block;width:1.25rem;height:1.25rem;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+h1,p{margin:0}
+nav,nav a,.brand,#machine,.transport,#comfort,#meters,.strip{display:flex;align-items:center}
+nav{gap:0 15px;flex-wrap:wrap;justify-content:space-between;margin:0 6px 4px;text-shadow:0 1px 4px #120a04}
+.brand{font:1rem Book,Georgia,serif;letter-spacing:.13em;gap:8px}
+.brand svg{color:var(--gold);width:27px;height:27px}
+nav a{min-height:48px;gap:6px;color:#ffe8c1;font-size:.915rem;text-decoration:none}
+nav a:hover{text-decoration:underline}
+#player{container-type:inline-size;position:relative;isolation:isolate;border-radius:17px;padding:15px var(--edge) 6px;background:radial-gradient(ellipse at 25% -16%,#43605694,transparent 78%),linear-gradient(135deg,#233e33,#142921 68%,#172f28);box-shadow:0 1px 0 #452916 inset,0 0 0 1px #1a130d,0 5px 0 #0b1915,0 20px 28px #090704ac,0 0 0 3px #2a3f36 inset,0 2px 2px 2px #657668 inset,0 -3px 2px 2px #101f1a inset}
+#player::before{content:"";position:absolute;inset:7px;border-radius:12px;background:var(--wood) 100% 100%/218% 202%;mix-blend-mode:overlay;opacity:.13;pointer-events:none;z-index:-1}
+h1{position:relative;padding-inline:17px;font:normal 1.55rem/1.25 Book,Georgia,serif;text-align:center;color:var(--gold);text-shadow:0 1px #080e0d}
+h1::before,h1::after{content:"";position:absolute;top:calc(50% - 6px);width:11px;height:11px;border-radius:50%;background:linear-gradient(136deg,#988367,#decd9e 41%,#432e19 44% 53%,#ead4a7 57%,#765532);box-shadow:0 0 2px 1px #100d06,0 1px 0 1px #768778}
+h1::before{left:1px}h1::after{right:1px;transform:rotate(55deg)}
+#machine{margin:7px 0 9px;border-block:1px solid #e1c89847;padding:1px 0}
+#machine button{display:grid;place-items:center;flex:none;width:48px;min-height:48px;color:#f1d8aa}
+#prev{margin-left:-7px}
+#next{margin-right:-7px}
+.picker{flex:auto;min-width:0;position:relative}
+.picker svg{position:absolute;right:1px;top:calc(50% - 9px);width:1rem;pointer-events:none;color:var(--gold)}
+#jobs{position:absolute;inset:0;appearance:none;opacity:0;width:100%;z-index:2;font-size:1rem;color:#142820}
+.picker:focus-within{outline:2px solid var(--gold);outline-offset:1px;border-radius:3px}
+#label{display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;min-height:48px;padding-inline:0 1.18em;font-size:1.065rem;line-height:1.1;font-weight:550}
+#number,.time{font:normal .94rem/1.1 ui-monospace,'Courier New',monospace;letter-spacing:.035em;color:var(--gold);font-variant-numeric:tabular-nums}
+#picture{position:relative;aspect-ratio:1.225;border:2px solid #090f0b;border-radius:8px;overflow:hidden;box-shadow:0 1px #809284,0 -1px 1px #14221c;background:#2b281d}
+#picture::after{content:"";position:absolute;inset:0;box-shadow:inset 0 2px 10px 2px #120a06a0;pointer-events:none}
+.tile{position:absolute;left:0;top:50%;transform:translateY(-50%);background-size:306% 408%;width:100%;aspect-ratio:1;opacity:0;transition:opacity .44s}
+.tile.shown{opacity:1}
+#read{line-height:1.34;text-wrap:balance;font-size:.95rem;display:flex;align-items:center;justify-content:center;text-align:center;min-height:3.45em;padding:5px 3px;color:#f3e9d6}
+#meters{gap:8px}
+.gauge{position:relative;flex:1;background:radial-gradient(ellipse at top center,#fff5d3 25%,#cfaf79 100%);overflow:hidden;border-radius:6px;border:2px solid #09140f;box-shadow:0 1px #6c8175,0 1px 8px 1px #2d180974 inset}
+.gauge::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#fff4 0%,transparent 19%,#fff2 20%,#fff1 27%,transparent 28%);pointer-events:none}
+.gauge svg{display:block;width:100%;height:auto;fill:#352d21;stroke:none;font-family:'Courier New',monospace}
+.needle{transform-origin:100px 112px;transform:rotate(-49deg)}
+.transport{gap:12px;margin:4px 0}
+#stop{flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:7px;font-size:.875rem;color:var(--ivory);min-width:64px;font-weight:550}
+#stop svg{fill:var(--gold);stroke:none;width:1.03rem}
+#stop:disabled{opacity:.65}
+.time{font-size:.82rem;letter-spacing:0;color:#f8e3be}
+progress{display:block;flex:auto;min-width:0;width:0;height:6px;border:0;border-radius:4px;overflow:hidden;appearance:none;background:#0c1c16;box-shadow:0 1px #536860,inset 0 1px 1px #020705;color:#f2cd8e}
+progress::-webkit-progress-bar{background:transparent}progress::-webkit-progress-value{background:#f2cd8e}progress::-moz-progress-bar{background:#f2cd8e}
+#rack,.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8rem,40%)),1fr));gap:9px}
+#rack:empty{min-height:105px}
+#rack button{display:flex;align-items:center;text-align:left;font-size:.957rem;color:#182d26;gap:10px;line-height:1.12;font-weight:600;background:linear-gradient(#fff8e9,#efe2c9);padding:10px 8px 10px 14px;border-radius:7px;box-shadow:inset 0 1px #fff,0 3px #baa781,0 4px 1px 1px #07130f}
+#rack button svg{width:16px;color:#655033;stroke:none;fill:currentColor}
+#rack button:active,#rack [aria-pressed=true]{background:linear-gradient(#ffdb90,#ebc483);box-shadow:inset 0 1px 3px #735226,0 1px #94652c,0 2px 1px 1px #07130f;transform:translateY(2px)}
+#rack button[aria-pressed=true] svg{color:#24362d}
+.strip{position:relative;background:#0e211a;border-radius:8px;margin-top:17px;box-shadow:inset 0 1px 3px #050b09,0 1px #556e5d;gap:3px;padding:3px}
+.strip button{border-radius:5px;display:flex;align-items:center;gap:7px;justify-content:center;font-size:.96rem;color:#eee6d6;font-weight:500}
+.strip small{font:normal .75rem 'Courier New',monospace}
+.strip [aria-pressed=true]{color:var(--ink);background:linear-gradient(120deg,#c69656,#f2d8a4 32%,#ddb273);box-shadow:inset 0 1px 2px #ffe0a8,0 2px 3px #050b09;font-weight:700}
+.strip [aria-pressed=true]::before{content:"";display:block;width:7px;height:7px;border-radius:50%;background:#123e30;box-shadow:inset 1px 1px #081a15,0 0 2px #fff}
+#compare{font-size:.866rem;text-wrap:balance;color:#f0e8db;margin:9px 0 3px;text-align:center;line-height:1.3}
+#comfort{width:max-content;max-width:100%;gap:10px;justify-content:center;font-size:.91rem;min-height:48px;margin-inline:auto}
+#soft{width:1.2rem;height:1.2rem;accent-color:var(--gold);margin:0}
+footer{display:flex;align-items:flex-start;justify-content:center;gap:10px;font-size:.87rem;line-height:1.5;color:#f8e7cc;margin:20px auto 0;max-width:32em;padding:0 9px;text-shadow:0 1px 3px #120802}
+footer svg{margin-top:2px}
+@media(max-width:363px){.brand{font-size:.875rem;letter-spacing:.093em}#label{font-size:1rem}#rack button{padding-inline:9px;gap:5px;font-size:.9rem}.transport{gap:8px}.strip button{font-size:.91rem}.time{font-size:.75rem}#machine button{width:48px}#compare{font-size:.81rem}}
+@media(max-width:600px) and (max-height:740px){h1{font-size:1.35rem}#player{padding-top:10px}#machine{margin:4px 0 6px}#read{min-height:3.35em}nav{margin-bottom:0}.strip{margin-top:13px}.transport{margin:0}}
+@media(max-width:759px) and (min-height:441px),(max-width:619px){
+ .columns{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);column-gap:10px;align-items:center}
+ .columns>div{display:contents}
+ #meters{display:grid;grid-row:2;grid-column:2;gap:7px}
+ #machine,#read,.transport,#rack,.strip,#compare,#comfort{grid-column:span 2}
+ .gauge svg{margin:8% 0}
+ #read{margin:6px 0 0}
+ .transport{margin:0}
+}
+@media(min-width:760px),(min-width:620px) and (max-height:440px){body{display:grid;place-items:center;min-height:100svh;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}main{max-width:868px;width:100%}#player{padding:20px 28px 26px}h1{font-size:1.94rem}.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:center;margin-top:9px}#machine{margin-top:0}#picture{aspect-ratio:1.23}.tile{width:100%}#read{font-size:1rem;padding-bottom:0}#rack button{min-height:58px}footer{max-width:none}}
+@media(min-width:620px) and (max-height:480px){
+ main{max-width:800px}
+ #player{padding:10px 16px 14px}
+ h1{font-size:1.35rem}
+ .columns{gap:14px;margin-top:4px;align-items:start}
+ #machine{margin-bottom:6px}
+ #picture{aspect-ratio:1.9}
+ #read{font-size:.95rem}
+ #rack button{min-height:48px;padding-inline:9px;gap:5px;font-size:.9rem}
+ .transport{margin:0}
+ .strip{margin-top:12px}
+ .strip button{font-size:.91rem}
+ #compare{font-size:.81rem}
+ .gauge svg{max-height:49px}
+}
+@container (width<17.2em){
+ #label{display:grid;justify-items:center;padding-block:4px;gap:2px;overflow-wrap:anywhere}
+ #name{min-width:0}
+ .time{font-size:.7rem;min-width:0}
+ #soft{flex:none}
+ .transport{gap:5px}
+ #rack button,.strip button{padding-block:12px;justify-content:center}
+ .columns>div{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.needle{display:none}#rack button:active,#rack [aria-pressed=true]{transform:none}}
 </style>
+</head>
+<body>
 <main>
-<nav><span class="brand">STILL WORKS</span><a href="./?v=11">Play the game ↗</a></nav>
-<h1>Listening bench</h1>
-<p id="start">Choose a machine and listen to one movement at a time. Try the original fault, then hear the same test after repair.</p>
-<section id="player">
-<label for="jobs">Machine</label>
-<select id="jobs"></select>
-<div id="photoArea" aria-hidden="true"></div>
-<h2 id="label"></h2>
-<p id="read" aria-live="polite"></p>
-<div id="rack"></div>
+<nav aria-label="Still Works">
+<span class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" stroke-width="3"/><path stroke-width="2.5" d="M6 20H12L16 11L22 29L26 20H34"/></svg>STILL WORKS</span>
+<a href="./?v=12">Play the game <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+</nav>
+<section id="player" aria-labelledby="title">
+<h1 id="title">Listening bench</h1>
+<div class="columns">
+<div>
+<div id="machine">
+<button id="prev" aria-label="Previous machine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6L9 12L15 18"/></svg></button>
+<div class="picker">
+<select id="jobs" aria-label="Machine"></select>
+<div id="label" aria-hidden="true"><span id="number"></span><span id="name"></span></div>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10L12 18L20 10"/></svg>
+</div>
+<button id="next" aria-label="Next machine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg></button>
+</div>
+<div id="picture" aria-hidden="true"></div>
+<p id="read" role="status" aria-live="polite">Preparing the listening bench…</p>
+</div>
+<div>
+<div id="meters" aria-hidden="true"></div>
+<div class="transport">
+<button id="stop" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1"/></svg>Stop</button>
 <progress aria-label="Movement" max="1" value="0"></progress>
-<button class="primary" id="stop" disabled>Stop</button>
+<span class="time"><span id="now">0.0</span> / <span id="duration">0.0</span> s</span>
+</div>
+<div id="rack" role="group" aria-label="Play a sound"></div>
+<div class="strip" role="group" aria-label="Compare mixes">
+<button id="new" aria-pressed="true">ASMR <small>v12</small></button>
+<button id="old" aria-pressed="false">Classic <small>v11</small></button>
+</div>
+<p id="compare">ASMR brings soft textures closer. Classic uses the earlier mix. Each plays at its own game volume.</p>
 <label id="comfort"><input type="checkbox" id="soft">Soften sharp sounds</label>
+</div>
+</div>
 </section>
-<p>These are the game’s own sounds, played without music. Listening here leaves your repairs and album alone.</p>
+<footer><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V12A8 8 0 0 1 20 12V18M4 13H8V20H4ZM16 13H20V20H16Z"/></svg><p>Headphones bring out small details. Music is off here. Your repairs stay where you left them.</p></footer>
 </main>
-<script type="module" src="./listen.js?v=11"></script>
+<script type="module" src="./listen.js?v=12"></script>
+</body>
 </html>

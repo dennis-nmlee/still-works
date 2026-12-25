@@ -1,6 +1,6 @@
-import {needsDecision} from "./decisions.js?v=11"
-import {advance,proof,misfit} from "./output.js?v=11"
-import {jobs} from './jobs.js?v=11'
+import {needsDecision} from "./decisions.js?v=12"
+import {advance,proof,misfit} from "./output.js?v=12"
+import {jobs} from './jobs.js?v=12'
 export const pad=(v,n=2)=>String(v).padStart(n,'0')
 export const clone=x=>JSON.parse(JSON.stringify(x))
 export const create=id=>({id,parts:{},settings:{},tests:[],tray:[],choice:'',hint:0,misses:0,error:'',peek:false,angle:null,phase:0,travel:0,n:id===1?99:0,strip:[],done:false,value:id===1?'0099':id===14?'12:58':'',trace:[]})

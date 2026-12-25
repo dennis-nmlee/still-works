@@ -1,5 +1,13 @@
 # Still Works · Animated workshop
-## Work by hand · version 11
+## Close microphone · version 12
+
+[Play](https://dennis-nmlee.github.io/still-works/?v=12) · [Compare the sound](https://dennis-nmlee.github.io/still-works/listen.html?v=12) · [Audio checks](audio12-notes.md)
+
+The default mix brings a sliding seal, turning guide or soft brush closer while leaving space for individual clicks. Every job now has three stereo cleaning passes, a separate handling texture and five soft seats. Use Sound & comfort to switch back to Classic. Repeating a cleaning action is also available with large controls. The grip now keeps its initial offset while you move a fitting.
+
+Existing saves carry over. To update an offline copy, open the game online and save all 20 jobs again. The media list now contains 143 files.
+
+## Earlier checks · version 11
 
 Start on the ring. Follow the actual curve, press, turn or reversing stroke. Each machine asks for two observations, a diagnosis and a short experiment. Select a fit before guiding the part into place. A wrong trial explains the result. A poor fit stays visible until it is changed. Undo, regripping, the last successful test, the three hint levels and the optional large buttons are available.
 
