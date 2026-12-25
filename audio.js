@@ -1,98 +1,99 @@
-import {jobs} from './jobs.js?v=10'
-import {drumAngle,contactAt,pinLanes} from './hands.js'
+import {jobs} from './jobs.js?v=11'
+import {drumAngle,contactAt,pinLanes} from './hands.js?v=11'
 /**
  * STILL WORKS • original instrument for the bench
- * Web Audio API only. Motion is in units of a *mechanical stroke*, not time.
+ * Motion is measured in units of a mechanical stroke, not time.
  * An operation is touch → move* → strike? → release. No timers or looping
- * samples drive mechanism events. Without movement, friction dies away.
+ * clips drive mechanism events. Only surface textures loop, gated by travel.
  */
 const bound=(x=0,lo=0,hi=1)=>Math.max(lo,Math.min(hi,Number(x)||0));
 const defaults={mute:false,contact:.8,mechanism:.85,ambience:0,haptics:.4,profile:'balanced',smooth:false};
 const strokeKinds=['press','turn','wind','test','snap','cut','pluck'];
 const action=e=>strokeKinds.includes(e.kind);
 const label=e=>String(e.part||'').toLowerCase();
-// f₀, two modal ratios, amplitude decay (ms), noise fraction, surface cutoff,
-// attack ramp (ms), fractional frequency bend. Each hit excites three modes.
+// Contact model: main resonance Hz, two band ratios, damping ms, grain
+// fraction, treble cutoff Hz, rise ms. All bands are driven by a short
+// irregular pressure burst. Only the music box comb sustains a pitched note.
 const resonators={
-  walnut: [254,2.14,4.59,38,.27,1800,1,-.10],
-  creak: [513,1.29,2.14,23,.37,1400,8,-.24],
-  iron: [442,2.63,4.81,30,.29,3300,.45,-.025],
-  steel: [1455,1.92,3.21,24,.24,5300,.3,.01],
-  pin: [2290,1.46,2.42,12,.41,6500,.22,-.03],
-  spring: [766,1.63,3.09,44,.18,4800,1, .26],
-  brass: [1123,2.69,4.2,45,.22,4500,.3,-.02],
-  glass: [1694,2.68,4.12,73,.13,7100,.75, .015],
-  felt: [181,1.92,3.15,30,.65,930,3,-.32],
-  drum: [309,1.53,3.87,46,.27,2290,1.1,-.17],
-  rubber: [632,2.08,2.57,15,.4,1730,2.5,-.48],
-  paper: [812,1.64,3.69,30,.94,4530,6,-.19],
-  fabric: [353,1.56,3.61,41,.96,1720,8,-.12],
-  air: [487,2.03,3.69,63,.993,4660,10,.24],
-  dust: [954,1.96,3.1,19,.96,5950,3,.14],
-  celluloid: [583,2.01,4.17,21,.29,2680,.6,-.076],
-  hard: [803,2.91,4.62,13,.32,3750,.45,-.06],
-  drop: [620,2.08,2.59,27,.09,2300,3, .91],
-  snag: [1150,1.21,3.21,21,.61,2810,2,-.53],
+  walnut: [254,2.14,4.59,38,.27,1800,1],
+  creak: [513,1.29,2.14,23,.37,1400,8],
+  iron: [442,2.63,4.81,30,.29,3300,.45],
+  steel: [1455,1.92,3.21,24,.24,5300,.3],
+  pin: [2290,1.46,2.42,12,.41,6500,.22],
+  spring: [766,1.63,3.09,44,.18,4800,1],
+  brass: [1123,2.69,4.2,45,.22,4500,.3],
+  glass: [1694,2.68,4.12,73,.13,7100,.75],
+  felt: [181,1.92,3.15,30,.65,930,3],
+  drum: [309,1.53,3.87,46,.27,2290,1.1],
+  rubber: [632,2.08,2.57,15,.4,1730,2.5],
+  paper: [812,1.64,3.69,30,.94,4530,6],
+  fabric: [353,1.56,3.61,41,.96,1720,8],
+  air: [487,2.03,3.69,63,.993,4660,10],
+  dust: [954,1.96,3.1,19,.96,5950,3],
+  celluloid: [583,2.01,4.17,21,.29,2680,.6],
+  hard: [803,2.91,4.62,13,.32,3750,.45],
+  drop: [620,2.08,2.59,27,.09,2300,3],
+  snag: [1150,1.21,3.21,21,.61,2810,2],
   // Dedicated resonators for moving bodies and the work they leave.
-  needle: [2543,1.59,2.78,9,.58,6280,.65,-.024],
-  leaf: [1638,2.44,3.94,11,.66,4680,.48,.15],
-  iris: [800,1.98,3.53,22,.34,4460,.64,-.3],
-  peel: [473,2.31,3.82,24,.93,3170,4,-.3],
-  apple: [333,1.89,3.12,25,.71,2310,2,-.22],
-  vinyl: [769,1.8,3.19,16,.4,3800,1.65,-.31],
-  snip: [2012,1.88,3.6,15,.63,6850,.5,-.51],
-  wire: [960,2.01,3.07,41,.27,4705,.45,.12],
-  carry: [1236,1.67,4.03,14,.3,4900,.25,-.06],
-  woodchip: [1088,1.79,3.58,18,.91,2390,1.2,-.32],
-  bail: [667,2.56,4.43,42,.21,3160,.37,-.042],
-  bearing: [731,2.08,3.26,22,.57,2050,1,.1],
-  ratchet: [1364,2.36,3.12,12,.49,5030,.22,-.07],
-  whir: [496,2.19,5.63,41,.63,4050,4,-.25],
-  flap: [461,2.51,4.25,19,.5,3110,.48,-.09],
-  ring: [1945,2.54,3.14,59,.24,4810,.5,-.032],
-  crimp: [328,1.87,3.51,18,.68,2241,2,-.15],
-  candy: [797,1.53,3.14,28,.24,2680,.6,-.05],
-  zip: [1040,1.66,3.01,29,.67,4500,1.4,-.52],
-  token: [1613,1.46,2.62,50,.21,5640,.38,-.018],
-  flag: [597,2.4,3.72,31,.4,3800,.53,-.15],
-  fibre: [1445,1.68,2.51,12,.93,4600,.43,-.07],
-  pallet: [1934,1.37,2.95,10,.22,4830,.29,.015],
-  type: [378,2.45,3.98,28,.41,2510,.8,-.23],
+  needle: [2543,1.59,2.78,9,.58,6280,.65],
+  leaf: [1638,2.44,3.94,11,.66,4680,.48],
+  iris: [800,1.98,3.53,22,.34,4460,.64],
+  peel: [473,2.31,3.82,24,.93,3170,4],
+  apple: [333,1.89,3.12,25,.71,2310,2],
+  vinyl: [769,1.8,3.19,16,.4,3800,1.65],
+  snip: [2012,1.88,3.6,15,.63,6850,.5],
+  wire: [960,2.01,3.07,41,.27,4705,.45],
+  carry: [1236,1.67,4.03,14,.3,4900,.25],
+  woodchip: [1088,1.79,3.58,18,.91,2390,1.2],
+  bail: [667,2.56,4.43,42,.21,3160,.37],
+  bearing: [731,2.08,3.26,22,.57,2050,1],
+  ratchet: [1364,2.36,3.12,12,.49,5030,.22],
+  whir: [496,2.19,5.63,41,.63,4050,4],
+  flap: [461,2.51,4.25,19,.5,3110,.48],
+  ring: [1945,2.54,3.14,59,.24,4810,.5],
+  crimp: [328,1.87,3.51,18,.68,2241,2],
+  candy: [797,1.53,3.14,28,.24,2680,.6],
+  zip: [1040,1.66,3.01,29,.67,4500,1.4],
+  token: [1613,1.46,2.62,50,.21,5640,.38],
+  flag: [597,2.4,3.72,31,.4,3800,.53],
+  fibre: [1445,1.68,2.51,12,.93,4600,.43],
+  pallet: [1934,1.37,2.95,10,.22,4830,.29],
+  type: [378,2.45,3.98,28,.41,2510,.8],
   // Compliant surfaces, small springs, split metal and thin shells.
-  wick: [461,2.51,3.22,32,.86,1400,3.2,-.37],
-  curl: [274,2.86,4.67,49,.89,2940,2,-.35],
-  buckle: [389,1.28,3.27,19,.44,2950,.7,.32],
-  comb: [1710,1.83,2.74,14,.62,5120,.24,-.084],
-  cam: [652,1.75,3.75,21,.34,3380,.65,-.16],
-  twine: [362,2.03,2.98,43,.32,1900,2.5,-.09],
-  seam: [760,1.83,3.28,16,.92,3690,.68,-.38],
-  hoop: [1103,2.77,4.23,47,.26,4520,.4,.013],
-  jet: [2140,1.44,2.13,42,.99,6090,4,-.60],
-  meniscus: [897,1.83,2.53,19,.14,3080,2,.73],
-  shoe: [315,1.99,3.71,31,.55,1390,1.3,-.26],
-  escapement: [1129,2.09,3.41,11,.42,3590,.19,-.066],
-  hinge: [726,1.36,2.26,35,.49,2110,5,.26],
-  detent: [1021,1.96,3.51,18,.32,3160,.61,-.18],
-  button: [1220,2.15,3.58,12,.37,3390,.85,-.13],
-  rind: [448,2.66,4.81,18,.95,3730,.44,.42],
-  twill: [410,1.98,3.08,18,.95,1850,3.1,-.22],
-  flint: [1690,1.43,2.62,12,.83,5400,.67,-.22],
-  shutter: [1014,1.8,3.54,13,.45,4190,.25,-.079],
-  ferrule: [852,1.48,3.61,38,.28,3040,.42,.04],
-  pluck: [1042,2.01,5.64,237,.025,5500,.4,-.005]
+  wick: [461,2.51,3.22,32,.86,1400,3.2],
+  curl: [274,2.86,4.67,49,.89,2940,2],
+  buckle: [389,1.28,3.27,19,.44,2950,.7],
+  comb: [1710,1.83,2.74,14,.62,5120,.24],
+  cam: [652,1.75,3.75,21,.34,3380,.65],
+  twine: [362,2.03,2.98,43,.32,1900,2.5],
+  seam: [760,1.83,3.28,16,.92,3690,.68],
+  hoop: [1103,2.77,4.23,47,.26,4520,.4],
+  jet: [2140,1.44,2.13,42,.99,6090,4],
+  meniscus: [897,1.83,2.53,19,.14,3080,2],
+  shoe: [315,1.99,3.71,31,.55,1390,1.3],
+  escapement: [1129,2.09,3.41,11,.42,3590,.19],
+  hinge: [726,1.36,2.26,35,.49,2110,5],
+  detent: [1021,1.96,3.51,18,.32,3160,.61],
+  button: [1220,2.15,3.58,12,.37,3390,.85],
+  rind: [448,2.66,4.81,18,.95,3730,.44],
+  twill: [410,1.98,3.08,18,.95,1850,3.1],
+  flint: [1690,1.43,2.62,12,.83,5400,.67],
+  shutter: [1014,1.8,3.54,13,.45,4190,.25],
+  ferrule: [852,1.48,3.61,38,.28,3040,.42],
+  pluck: [1042,2.01,5.64,237,.025,5500,.4]
 };
 const surface={
-  // contact centre, Q, friction gain, sympathetic tone, tone share
-  graphite:[2820,.67,.14,928,.006], laid:[3280,1.12,.127,1530,.006],
-  silk:[2300,1.66,.106,1470,.003], cork:[715,1.4,.15,236,.008],
-  ribbon:[2630,.83,.113,548,.005], helicoid:[2430,1.32,.105,573,.011],
-  chip:[2650,.78,.115,432,.007], shear:[1600,1.62,.112,182,.024],
-  guide:[1830,.9,.082,412,.009], nib:[3780,1.1,.106,1720,.004],
-  bristle:[4450,1.9,.097,1788,.003], cotton:[1300,.72,.13,398,.002],
-  thread:[2100,1.55,.084,810,.004], paper:[2920,.85,.098,810,.003],
-  lacquer:[1300,1.55,.11,610,.005], damp:[902,.8,.132,375,.001],
-  grip:[1170,2.3,.085,279,.011], slide:[2870,.68,.065,891,.007],
-  fluid:[970,1.73,.138,625,.004], motor:[1010,1.2,.072,190,.016]
+  // contact centre, Q, friction gain
+  graphite:[2820,.67,.14], laid:[3280,1.12,.127],
+  silk:[2300,1.66,.106], cork:[715,1.4,.15],
+  ribbon:[2630,.83,.113], helicoid:[2430,1.32,.105],
+  chip:[2650,.78,.115], shear:[1600,1.62,.112],
+  guide:[1830,.9,.082], nib:[3780,1.1,.106],
+  bristle:[4450,1.9,.097], cotton:[1300,.72,.13],
+  thread:[2100,1.55,.084], paper:[2920,.85,.098],
+  lacquer:[1300,1.55,.11], damp:[902,.8,.132],
+  grip:[1170,2.3,.085], slide:[2870,.68,.065],
+  fluid:[970,1.73,.138], motor:[1010,1.2,.072]
 };
 const profiles={
   // body, handle, moving texture, detent, divisions per turn, missed tooth
@@ -197,32 +198,191 @@ function rng(seed) {
   let z=seed|0;
   return ()=>{z=(Math.imul(z,1664525)+1013904223)|0;return (z>>>0)/4294967296};
 }
-// One shared sine table keeps new contacts cheap even on a cold phone.
-const wave=Float32Array.from({length:16384},(_,i)=>Math.sin(i*Math.PI/8192));
-// Reproducible physical variations. Location changes the modal balance;
-// contact stiffness and damping change the actual envelope and spectrum.
-export function impulse(ctx,name,take) {
-  const [hz,r1,r2,ms,rough,cut,ramp,bend]=resonators[name], rate=ctx.sampleRate;
-  const rand=rng(917*hz+take*18183+1);
-  const decay=.001*ms*(.83+rand()*.32), n=Math.ceil(rate*decay*5);
-  const buf=ctx.createBuffer(1,n,rate), out=buf.getChannelData(0);
-  const pitch=hz*(name==='pluck'?1:.97+rand()*.061)*16384/rate;
-  const m1=r1*(.987+rand()*.026),m2=r2*(.98+rand()*.04);
-  const k1=.22+rand()*.46,k2=.10+rand()*.29, noise=rough*(.9+rand()*.12);
-  const a=1-Math.exp(-2*Math.PI*cut*(.78+rand()*.37)/rate);
-  const rise=1/(.001*rate*ramp*(.7+rand()*.75)), roll=1/(decay*rate);
-  const ampStep=Math.exp(-roll), overtoneStep=Math.exp(-.97*roll), bendStep=Math.exp(-1.38*roll);
-  let lp=0,dc=0,phi=0,envelope=1,overtone=1,sweep=1,z=take*17341+hz;
-  for(let i=0;i<n;i++) {
-    const env=Math.min(i*rise,1)*envelope;
-    z=(Math.imul(z,1664525)+1013904223)|0;
-    lp+=a*(z/2147483648-lp); dc+=.023*(lp-dc);
-    phi+=pitch*(1+bend*(1-sweep));
-    const modes=.64*wave[phi&16383]+(.59*k1*wave[(phi*m1)&16383]+.5*k2*wave[(phi*m2)&16383])*overtone;
-    envelope*=ampStep;overtone*=overtoneStep;sweep*=bendStep;
-    out[i]=env*((1-noise)*modes+noise*(lp-dc)*1.75)*Math.min(1,(n-i)/64);
+// Clamp the energy, then the instantaneous peak. The same contact moving to
+// a different material should change its colour without sounding closer.
+function level(x,target,limit){
+  let sum=0,peak=0;
+  for(const s of x){sum+=s*s;peak=Math.max(peak,Math.abs(s))}
+  const gain=Math.min(target*Math.sqrt(x.length/Math.max(1e-10,sum)),limit/(peak||1));
+  for(let i=0;i<x.length;i++)x[i]*=gain;
+}
+// A very short random force excites broad, damped bands. The centre, loss
+// and relative area change with the host casting, not just playback speed.
+function colour(src,out,rate,hz,Q,gain) {
+  const w=2*Math.PI*Math.min(.38,hz/rate),a=Math.sin(w)/(2*Q);
+  const k=a/(1+a),c=2*Math.cos(w)/(1+a),r=(a-1)/(1+a);
+  const amp=gain/Math.sqrt(k);
+  let d=0,f=0;
+  for(let i=2;i<src.length;i++){
+    const y=k*(src[i]-src[i-2])+c*d+r*f;
+    out[i]+=amp*y;f=d;d=y;
   }
+}
+export function impulse(ctx,name,take,id=1) {
+  const [hz,r1,r2,ms,rough,cut,ramp]=resonators[name],rate=ctx.sampleRate;
+  const rand=rng(917*hz+take*18183+id*23993),note=name==='pluck';
+  const [body,panel]=caseModes[id]||caseModes[1];
+  const shape=.51+.23*body/350+.26*panel/1370;
+  const hardness=.82+rand()*.32;
+  const decay=.001*ms*(.84+rand()*.29)*(note?1:.68+.14*rough);
+  const n=Math.ceil(rate*decay*5),buf=ctx.createBuffer(1,n,rate);
+  const out=buf.getChannelData(0),pulse=new Float32Array(n);
+  const rise=1/(.001*rate*Math.max(.72,ramp*(.85+rand()*.54)));
+  const loss=Math.exp(-1/(decay*rate));
+  // Contact begins over a finite area, yielding a narrow front for steel
+  // and a much wider, shedding edge for fibre, ink or paper.
+  const attack=Math.round((.002+.01*rand())*rate),give=.06+.29*rand();
+  let env=1,echo=0;
+  for(let i=0;i<n;i++){
+    if(i===attack)echo=give;
+    pulse[i]=(rand()*2-1)*(Math.min(i*rise,1)*env+echo);
+    env*=loss;echo*=loss*loss;
+  }
+  if(note){
+    const w=2*Math.PI*hz/rate;
+    let a=1;
+    for(let i=0;i<n;i++){
+      out[i]=a*Math.min(i*rise,1)*(Math.sin(w*i)+a*(.28*Math.sin(w*i*r1)+.14*Math.sin(w*i*r2)))+.16*pulse[i];
+      a*=loss;
+    }
+  }else{
+    const fund=hz*shape*(.94+.1*rand()),q=.62+4.5*(1-rough)**1.2*hardness;
+    colour(pulse,out,rate,fund,q,.84-.4*rough);
+    colour(pulse,out,rate,fund*r1*(.82+.22*rand()),q*.77,.26+.18*rand());
+    colour(pulse,out,rate,fund*r2,1.15,.06+.14*rand());
+    colour(pulse,out,rate,body,1.16,.085+.095*rand());
+    colour(pulse,out,rate,panel,.73,.05+.14*rand());
+    colour(pulse,out,rate,hardness*cut*.62,.57,rough*.82);
+  }
+  const smooth=1-Math.exp(-2*Math.PI*Math.min(5100,hardness*cut)*.9/rate);
+  let lp=0,m=0;
+  for(let i=0;i<n;i++){
+    lp+=smooth*(out[i]-lp);m+=smooth*(lp-m);
+    out[i]=m*Math.min(1,(n-i-1)/80);
+  }
+  level(out,note?.131:.112,note?.65:.8);
   return buf;
+}
+
+// workshopN.mp3 holds only the material of job N. The first eight seconds
+// are continuous bristles / cloth, followed by the local mechanism. Cache at
+// most two decoded jobs. A missing or late file leaves the motion model live.
+const library=new Map();
+function fetchWorkshop(id,ctx){
+  let row=library.get(id);
+  if(!row){
+    row={};
+    row.bytes=fetch(new URL('./workshop'+id+'.mp3',import.meta.url)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+    library.set(id,row);
+    while(library.size>2)library.delete(library.keys().next().value);
+  }
+  if(!ctx)return row.bytes;
+  if(!row.ready){
+    row.ready=row.bytes.then(data=>data&&ctx.decodeAudioData(data)).then(buf=>{
+      row.bytes=null;
+      if(!buf||buf.duration<10.8)return null;
+      row.pack=extract(ctx,buf);return row.pack;
+    }).catch(()=>null);
+  }
+  return row.ready;
+}
+// Equal-power splice at the loop boundary, clear of adjacent sounds.
+function band(ctx,pcm,start,stop,amplitude){
+  const rate=ctx.sampleRate,edge=Math.round(.143*rate),from=Math.round(start*rate);
+  const n=Math.round(stop*rate)-from-edge;
+  const clip=ctx.createBuffer(1,n,rate),x=clip.getChannelData(0);
+  x.set(pcm.subarray(from,from+n));
+  for(let i=0;i<edge;i++){
+    const phase=i/edge*Math.PI/2;
+    x[i]=x[i]*Math.sin(phase)+pcm[from+n+i]*Math.cos(phase);
+  }
+  level(x,amplitude,.51);
+  return clip;
+}
+function extract(ctx,buf){
+  const rate=buf.sampleRate,pcm=buf.getChannelData(0);
+  const brush=band(ctx,pcm,.055,7.95,.085),motor=band(ctx,pcm,8.16,Math.min(11.04,buf.duration-.04),.073);
+  // Measure local energy with 8 ms windows. Cut from the last quiet point
+  // before a transient, then taper the tail to prevent a clipped second tap.
+  const candidates=[],hops=[],hop=Math.floor(rate*.008);
+  const last=Math.floor((Math.min(buf.duration-.02,11.06))*rate);
+  for(let first=Math.round(rate*8.124);first+hop<last;first+=hop){
+    let power=0;
+    for(let i=first;i<first+hop;i++)power+=pcm[i]**2;
+    hops.push({power,first});
+  }
+  for(let k=1;k<hops.length-1;k++){
+    const {power,first}=hops[k];
+    if(power<hops[k-1].power||power<hops[k+1].power)continue;
+    candidates.push({k,power,first});
+  }
+  candidates.sort((a,b)=>b.power-a.power);
+  const keep=[],taps=[];
+  for(const {k,power,first} of candidates){
+    if(power<candidates[0].power*.018||keep.length>=10)break;
+    if(keep.some(t=>Math.abs(first-t)<rate*.118))continue;
+    let start=k-1;
+    while(start>0&&k-start<4&&hops[start].power>.062*power)start--;
+    const from=hops[start].first,n=Math.min(Math.floor(rate*.138),last-from);
+    if(n<.045*rate)continue;
+    const clip=ctx.createBuffer(1,n,rate),x=clip.getChannelData(0);
+    for(let i=0;i<n;i++){
+      const u=i/n;
+      x[i]=pcm[from+i]*Math.min(1,i/(rate*.004))*(1-u*u)**2;
+    }
+    level(x,.085,.66);taps.push(clip);keep.push(first);
+  }
+  return {brush,motor,taps};
+}
+// Relative amount of rubbing to expose under each moving drive. These are
+// calibrated from the movement itself, e.g. only the felt guide rubs during
+// a press, while the spinning cutter occupies most of the sharpener stroke.
+const dragWeight=[0,.31,.49,.15,.52,.37,.84,.26,.24,.21,.65,.73,
+ .37,.23,.26,.20,.52,.32,.17,.89,.23];
+// The contact on the housing or insert. These stay local to a machine even
+// for the large-button alternative to a manual seat and release.
+const join=[null,'steel','ferrule','leaf','rubber','twine','hinge','vinyl',
+ 'wire','cam','woodchip','bail','hoop','comb','flap','ring','brass',
+ 'buckle','flag','ferrule','paper'];
+const dialContact=[null,'cam','needle','iris','celluloid','pin','shoe','button',
+ 'detent','carry','iron','bearing','ratchet','whir','buckle','crimp','zip',
+ 'token','pallet','spring','escapement'];
+const tapNames=[null,
+  'felt','needle','shutter iris','drop meniscus','pin',
+  'peel apple rind','vinyl hard button','wire crimp snip','button hard detent carry',
+  'woodchip flint','bearing ferrule','ratchet','ratchet','flap','crimp ring',
+  'zip ratchet','candy','token','fibre whir','type'
+];
+function allowsTap(e,bus,name){
+  if(!tapNames[e.id]||!e.kind||e.kind==='brush'||e.kind==='cloth')return false;
+  if(e.id===1&&bus!=='result')return false;
+  if(e.id===4&&!['fill','dip'].includes(e.key))return false;
+  if([6,10,11].includes(e.id)&&e.kind==='turn')return false;
+  if(e.id===17&&name==='candy'&&bus!=='result')return false;
+  if(e.id===19&&e.key==='probe')return false;
+  return tapNames[e.id].split(' ').includes(name);
+}
+function motorOn(e){
+  if(e.kind!=='turn')return false;
+  return e.id===6&&e.key!=='rock'||e.id===10||e.id===11;
+}
+// Positions where the brush or cloth catches on a local lip, guide or
+// ridge. The sound already in contact changes level slightly. No detached
+// clicks are triggered. Reverse the direction only on the middle pass.
+const catches=[null,
+  [.15,.39,.63,.85], [.33,.70], [.49], [.18,.78], [.54,.63],
+  [.65], [.12,.51,.87], [.31,.66], [.59,.72], [.13,.26,.39,.54,.68,.84],
+  [.21,.84], [.25,.71], [.19,.80], [.60], [.35,.74],
+  [.09,.20,.32,.45,.57,.69,.81,.93], [.78], [.35,.48], [.14,.32,.50,.68,.86], [.08,.92]
+];
+function brushLoad(e){
+  const u=1-Math.abs(e.p*3%2-1),scale=e.kind==='cloth'?12:25;
+  let pinch=0;
+  for(const notch of catches[e.id]||[]){
+    const f=Math.max(0,1-Math.abs(notch-u)*scale);
+    pinch+=f*f*(3-2*f);
+  }
+  return .98+pinch*(e.clean?.06:.16);
 }
 function normalize(e) {
   return {...e,key:opKey(e),p:bound(e.p),x:bound(e.x??.5),speed:bound(e.speed??.55),dir:e.dir===-1?-1:1,force:bound(e.force??.5),mode:e.mode||'all'};
@@ -237,12 +397,25 @@ export class BenchAudio {
     this.opt={...defaults};this.context=context;this.clock=clock;
     this.active=new Set();this.cache=new Map();this.takes={};this.g=null;
     this.sleep=false;this.lastVib=-1;this.fail=false;
+    this.job=0;this.lastTap=-1;this.lastSample=-1;
+  }
+  // Safe to call from render before the first gesture. No playback is
+  // scheduled by a fetch or decode, so a late response cannot retrigger FX.
+  prepare(id){
+    if(!Number.isInteger(id)||id<1||id>20)return;
+    this.job=id;
+    if(this.opt.mute||this.sleep)return;
+    return fetchWorkshop(id,this.output&&this.context);
+  }
+  _pack(id){
+    return library.get(id)?.pack;
   }
   get time(){return this.clock?this.clock():this.context?.currentTime??0}
   setup(settings={}) {
     const prev=this.opt.mute;
     this.opt={...this.opt,...settings};
     if(!this.output) return this;
+    if(prev&&!this.opt.mute)this.prepare(this.job);
     if(!prev&&this.opt.mute) this._hush();
     const t=this.time,s=this.opt;
     const soft=s.profile==='soft',close=s.profile==='close';
@@ -250,15 +423,15 @@ export class BenchAudio {
     envelope(this.bus.contact.gain,t,bound(s.contact)*(close?1.18:1));
     envelope(this.bus.drive.gain,t,bound(s.mechanism)*(soft?.73:1));
     envelope(this.bus.result.gain,t,bound(s.mechanism)*(soft?.65:1));
-    envelope(this.tone.frequency,t,s.smooth?3100:soft?4700:close?12800:9700);
-    envelope(this.air.gain,t,bound(s.ambience)*.027);
+    envelope(this.tone.frequency,t,s.smooth?2450:soft?3700:close?8400:6100);
+    envelope(this.air.gain,t,bound(s.ambience)*.017);
     return this;
   }
   unlock(){
     if(this.fail||this.opt.mute&&!this.output)return false;
     this.sleep=false;
     try{
-      if(!this.output) this._init();
+      if(!this.output){this._init();this.prepare(this.job)}
       if(!this.output)return false;
       if(['suspended','interrupted'].includes(this.context.state))this.context.resume().catch(()=>{});
       envelope(this.output.gain,this.time,this.opt.mute?0:1,.006);
@@ -294,9 +467,15 @@ export class BenchAudio {
     delay.delayTime.value=.014;wall.frequency.value=2500;returnGain.gain.value=.08;
     filter.connect(delay).connect(wall).connect(returnGain).connect(comp);
     // Reusable continuous noise, de-clicked and tapered at the wrap point.
-    this.noise=c.createBuffer(1,Math.floor(c.sampleRate*4.539),c.sampleRate);
+    this.noise=c.createBuffer(1,Math.floor(c.sampleRate*4.93),c.sampleRate);
     const v=this.noise.getChannelData(0);const r=rng(443395);
-    for(let i=0;i<v.length;i++)v[i]=(r()-.5)*2*Math.min(1,i/120,(v.length-i-1)/120);
+    // A diffuse pink component favours gentle movement over air hiss.
+    let wool=0,fibre=0;
+    for(let i=0;i<v.length;i++){
+      const x=(r()-.5)*2;
+      wool+=.061*(x-wool);fibre+=.35*(x-fibre);
+      v[i]=(.23*x+.69*fibre+1.1*wool)*Math.min(1,i/120,(v.length-i-1)/120);
+    }
     const wind=c.createBufferSource(),room=c.createBiquadFilter();
     this.air=c.createGain();this.air.gain.value=0;
     room.type='lowpass';room.frequency.value=647;room.Q.value=-3;
@@ -323,17 +502,43 @@ export class BenchAudio {
   }
   _hit(e,bus,name,vol,delay=0,rate=1){
     if(!this._listen(e,bus)) return;
-    const idx=this.takes[name]=((this.takes[name]??-5)+5)%13;
-    const key=name+'-'+idx,c=this.context;
-    if(!this.cache.has(key))this.cache.set(key,impulse(c,name,idx));
+    const variant=e.id+'-'+name;
+    const idx=this.takes[variant]=((this.takes[variant]??-5)+5)%13;
+    const key=variant+'-'+idx,c=this.context;
+    if(!this.cache.has(key)){
+      if(this.cache.size>=256)this.cache.delete(this.cache.keys().next().value);
+      this.cache.set(key,impulse(c,name,idx,e.id));
+    }
     const source=this._track(c.createBufferSource()),g=c.createGain();
     source.buffer=this.cache.get(key);
     const soft=this.opt.smooth&&(resonators[name][5]>=4200||['snag','peel','seam','curl','rind'].includes(name));
-    source.playbackRate.value=rate*(name==='pluck'?1:.967+.049*e.force+.025*e.speed);
-    g.gain.value=vol*(soft?.64:1)*(.74+.43*e.force+.10*e.speed)*(bus==='drive'&&!e.open?.83:1);
+    source.playbackRate.value=name==='pluck'?rate:bound(.85+.37*(rate-1)+.07*e.force+.032*e.speed,.71,1.18);
+    const bright=['needle','flint','pin','hard','leaf','ratchet','glass','token','ring','brass','pallet','jet'].includes(name);
+    const weight=soft?.62:name==='pluck'?.91:bright?.86:1;
+    g.gain.value=vol*weight*(.73+.34*e.force+.11*e.speed)*(bus==='drive'&&!e.open?.83:1);
     source.connect(g);
     this._stereo(e,g,this.bus[bus]);
     source.start(this.time+delay);
+    const pack=this._pack(e.id);
+    // Place a single local mechanical detail at a real contact. Fast teeth
+    // retain their own impulses rather than repeating an entire machine clip.
+    if(pack?.taps.length&&this.time+delay-this.lastTap>(pack.taps.length>1?.125:.45)&&
+      allowsTap(e,bus,name)&&vol>=.045){
+      const grain=this._track(c.createBufferSource()),level=c.createGain();
+      const t=this.time+delay,n=pack.taps.length;
+      this.lastTap=t;
+      const step=n<4?1:1+idx%(n-1);
+      this.lastSample=(this.lastSample+step)%n;
+      grain.buffer=pack.taps[this.lastSample];
+      grain.playbackRate.value=.84+.07*e.speed+.059*e.force+.034*Math.sin(idx*2.3);
+      // Some mechanisms have one strong contact followed by tiny incidental
+      // rustles. Change the pressure window on subsequent exposures.
+      const loud=g.gain.value*(e.id===17?.23:e.id===1?.87:1.24);
+      level.gain.setValueAtTime(loud,t);
+      envelope(level.gain,t+.033+.021*e.force+.001*idx,0,.022);
+      grain.connect(level);this._stereo(e,level,this.bus[bus]);
+      grain.start(t);
+    }
   }
   _vib(ms,delay=0) {
     const amount=bound(this.opt.haptics),t=this.time;
@@ -379,47 +584,102 @@ export class BenchAudio {
     if(id===17&&idx===2&&!faulty)hit('drive','buckle',.067,.157,1.28);
   }
   _drag(e){
-    const c=this.context,t=this.time,mat=material(e),[freq,q,gain,note,balance]=surface[mat];
+    const c=this.context,t=this.time,mat=material(e),[centre,q,gain]=surface[mat];
     const [cells,depth,undertone,volume,width]=weave[mat];
-    const texture=c.createBiquadFilter(),under=c.createGain();
-    texture.type='bandpass';texture.frequency.value=undertone;texture.Q.value=.8;
+    const [body,air]=caseModes[e.id]||caseModes[1],pack=this._pack(e.id);
+    const cleaning=['brush','cloth'].includes(e.kind),machine=motorOn(e);
+    const rotor=e.id===19&&e.kind==='test';
+    const clip=cleaning?pack?.brush:machine?pack?.motor:null;
+    // White noise feeds two broad friction bands. No continuous oscillator.
+    // Keeping this layer beneath foley protects a brush stroke from holes
+    // between the individual sweeps in the source.
+    const freq=(.5+body*.00028+air*.000062)*centre;
+    const texture=c.createBiquadFilter(),under=c.createGain(),model=c.createGain();
+    texture.type='bandpass';texture.frequency.value=undertone;texture.Q.value=.77;
     under.gain.value=volume;
     const noise=this._track(c.createBufferSource()),filter=c.createBiquadFilter(),mix=c.createGain();
-    noise.buffer=this.noise;noise.loop=true;
-    const harmonic=this._track(c.createOscillator()),body=c.createGain();
+    if(rotor&&!this.shaver){
+      // Three lobes touch lightly during one turn. The random pressure at
+      // each contact excites the cutter and casing, never a pure buzzer.
+      const n=c.sampleRate*2;
+      this.shaver=c.createBuffer(1,n,c.sampleRate);
+      const press=new Float32Array(n),v=this.shaver.getChannelData(0),rnd=rng(511990);
+      let phase=0,load=.6;
+      for(let i=0;i<n;i++){
+        phase+=119.4/c.sampleRate;
+        if(phase>=1){phase-=1;load=.64+.36*rnd()}
+        press[i]=(rnd()-.5)*(.14+Math.max(0,1-3*phase)*load);
+      }
+      colour(press,v,c.sampleRate,348,3.5,.91);
+      colour(press,v,c.sampleRate,987,3.3,.42);
+      colour(press,v,c.sampleRate,2430,1.6,.32);
+      for(let i=0;i<n;i++)v[i]*=Math.min(1,i/90,(n-1-i)/90);
+      level(v,.19,.86);
+    }
+    noise.buffer=rotor?this.shaver:this.noise;noise.loop=true;
     filter.type='bandpass';filter.Q.value=q;filter.frequency.value=freq;
-    harmonic.frequency.value=note;body.gain.value=balance/gain;
-    noise.connect(filter).connect(mix);harmonic.connect(body).connect(mix);
-    noise.connect(texture).connect(under).connect(mix);
+    // Long air-like sweeps make a sealed housing sound as if it leaks.
+    // Keep only the soft lower band of its guide, with a little more
+    // texture where two exposed surfaces actually rub.
+    const rubbing=['write','thread','paper'].includes(e.kind);
+    const quietDrive=[1,3,4,7,9,12,14,17].includes(e.id);
+    const driveGain=quietDrive?.077:e.id===16?.203:.146;
+    model.gain.value=rotor?1.27:cleaning?(clip?.046:.70):
+      rubbing?(e.kind==='write'?.51:.35):clip?.14:driveGain;
+    noise.connect(filter).connect(model);noise.connect(texture).connect(under).connect(model);
+    const edge=c.createBiquadFilter();
+    edge.type='lowpass';edge.Q.value=-3;
+    edge.frequency.value=cleaning?3000:mat==='nib'?4100:rubbing?3290:
+      rotor?3650:e.kind==='press'?1170:1680;
+    model.connect(edge).connect(mix);
     mix.gain.value=0;
     const pan=this._stereo(e,mix,this.bus.contact);
-    noise.start(t,(t*.776+e.id*.12)%this.noise.duration);harmonic.start(t);
-    return {noise,filter,mix,harmonic,body,freq,gain,note,balance,pan,
+    noise.start(t,(t*.776+e.id*.12)%noise.buffer.duration);
+    let detail;
+    if(clip){
+      detail=this._track(c.createBufferSource());
+      detail.buffer=clip;detail.loop=true;
+      const send=c.createGain();
+      send.gain.value=cleaning?(e.kind==='cloth'?1.38:1.83):e.id===6?1.83:1.99;
+      const bristles=c.createBiquadFilter();
+      bristles.type='lowpass';bristles.frequency.value=cleaning?3240:3900;bristles.Q.value=-3;
+      if(cleaning){
+        const rub=c.createBiquadFilter();rub.type='highpass';rub.frequency.value=e.kind==='cloth'?255:210;rub.Q.value=-4;
+        detail.connect(rub).connect(bristles);
+      }else detail.connect(bristles);
+      bristles.connect(send).connect(mix);
+      const take=this.transports=(this.transports||0)+1;
+      // Preserve the three recorded passes when regripping at a reversal.
+      detail.playbackRate.value=cleaning?1.036:.92;
+      const offset=cleaning?.006*((take*7)%11):(take-1)*1.859;
+      detail.start(t,(e.p*clip.duration+offset)%clip.duration);
+    }
+    return {noise,filter,mix,detail,cleaning,machine,freq,gain,pan,
       mat,cells,depth,texture,undertone,width};
   }
   _silence(t) {
     const d=this.g?.drag;if(!d)return;
-    hold(d.mix.gain,t); envelope(d.mix.gain,t,0,.007);
-    d.noise.stop(t+.06);d.harmonic.stop(t+.06);this.g.drag=null;
+    hold(d.mix.gain,t);envelope(d.mix.gain,t,0,.014);
+    d.noise.stop(t+.125);d.detail?.stop(t+.125);this.g.drag=null;
   }
   touch(event) {
     const e=normalize(event),[shell,grip]=profiles[e.id]||profiles[1];
     if(this.g) this._silence(this.time);
     this._case(e);
     this.g={e,p:e.p,t:this.time,stroke:false,travel:0};
-    const hand={brush:'dust',cloth:'fabric',oil:'rubber',paper:'paper',thread:'fabric',write:'paper',fit:'felt',dial:'hard',look:'fabric',lift:'felt'};
+    const hand={brush:'dust',cloth:'fabric',oil:'rubber',paper:'paper',thread:'fabric',write:'paper',fit:join[e.id],dial:grip,look:'fabric',lift:grip};
     const touched=e.key==='wind'&&e.id===18?'creak':
       e.kind==='thread'&&e.id===8?'wire':e.kind==='thread'&&e.id===20?'paper':
       e.kind==='write'&&e.id===10?'woodchip':
       e.kind==='turn'&&e.id===17?'hard':
       hand[e.kind]||grip;
-    this._hit(e,'contact',touched,.103);
+    this._hit(e,'contact',touched,['brush','cloth','look'].includes(e.kind)?.029:e.kind==='fit'?.042:action(e)?.034:.044);
     if(e.id===3&&e.kind==='lift')this._hit(e,'drive','leaf',.069,.023,.9);
     if(e.id===7&&e.kind==='thread')this._hit(e,'contact','vinyl',.058,.015,1.25);
     if(e.id===10&&e.kind==='fit')this._hit(e,'contact','walnut',.073,.015,1.22);
     if(e.id===11&&e.kind==='snap')this._hit(e,'drive','spring',.058,.012,1.45);
     if(e.id===15&&e.kind==='slide')this._hit(e,'drive','ring',.046,.009,1.35);
-    if(action(e)) this._hit(e,'drive',shell,.036,.011,.92);
+    if(['press','snap'].includes(e.kind))this._hit(e,'drive',shell,.017,.011,.92);
   }
   // Secondary contacts use positions on the moving part. Crossing several
   // marks in a single frame interpolates their actual order. A pause does
@@ -432,12 +692,7 @@ export class BenchAudio {
       const delay=(place-from)/(p-from)*span+lag;
       this._hit(e,bus,name,level,delay,rate);
     };
-    if(kind==='cloth'){
-      const mat=e.id===7?'rubber':e.id===4?'wick':'twill';
-      for(let i=0;i<6;i++)at(.065+i*.162,mat,(forward?.049:.032)*(i%2?.9:1.12),'contact',.81+.06*i);
-      if(forward&&!e.clean)at(.27,'curl',.028,'contact',1.42);
-      return;
-    }
+    if(kind==='cloth'||kind==='brush')return;
     if(kind==='paper'||kind==='thread'){
       const line=kind==='thread',wire=line&&id===8;
       const mat=!line||id===20?'paper':wire?'wire':id===7?'vinyl':id===11?'twine':'seam';
@@ -487,8 +742,8 @@ export class BenchAudio {
         if(key==='rock')at(.53,'walnut',.079,'contact',1.4);
         else if(kind==='turn')for(let j=0;j<8;j++){
           if(!loaded&&j===4)continue;
-          at((j+.35)/8,'rind',.068,'result');
-          at((j+.69)/8,'curl',.047,'result',.91+j*.029);
+          at((j+.35)/8,'rind',.027,'result');
+          if(j===4||j===7)at((j+.69)/8,'curl',.049,'result',.91+j*.029);
         }
         break;
       case 7:
@@ -518,9 +773,9 @@ export class BenchAudio {
         break;
       case 10:
         if(kind==='turn')for(let i=0;i<6;i++){
-          at((i+.45)/6,'woodchip',.088,'result');
+          at((i+.45)/6,'woodchip',.052,'result');
           at((i+.72)/6,'flint',.036,'result',.81);
-          at((i+.92)/6,loaded?'detent':'snag',.072);
+          at((i+.92)/6,loaded?'detent':'snag',.046);
         }
         break;
       case 11:
@@ -573,40 +828,54 @@ export class BenchAudio {
     if(dist<.0001)return;
     const speed=bound(e.speed,.04),load=e.kind==='press'?e.p:.43;
     if(this._listen(e,'contact')){
-      const d=g.drag||=this._drag(e);
-      const rough=!e.clean&&!e.good,drag=rough?1.125:1;
-      const friction=e.kind==='brush'||e.kind==='write'||e.kind==='cloth';
-      // A narrow nib traces finer grains than a broad cotton pad. The same
-      // fibres reappear under the tool when it reverses. The return pass
-      // has less purchase and produces a softer noise band.
+      // A held finger silences the contact. On moving again, pick up the
+      // original surface at the stopped position, even after a long hold.
+      // A late download may join an active stroke here, never by itself.
+      const prior=g.drag;
+      if(prior&&(prior.cleaning||prior.machine)&&
+        (t-g.t>.26||(!prior.detail&&this._pack(e.id))))this._silence(t);
+      const d=g.drag||=this._drag({...e,p:g.p});
+      const rough=!e.clean&&!e.good,drag=rough?1.065:1;
+      const friction=d.cleaning||e.kind==='write';
+      // Fibres are pinned to position. A reverse pass settles the nap. The
+      // swipe changes contact area much more than pitch.
       const phase=e.p*d.cells*Math.PI*2+e.id*.754;
       const ridges=.52*Math.sin(phase)+.31*Math.sin(phase*.463+.57)+.17*Math.sin(phase*1.71);
-      const scale=d.depth*(rough?1.19:.82);
-      const reverse=delta<0?(friction?.71:.86):1;
-      const stops=e.id===19&&d.mat==='shear'&&!e.good&&e.p>.38&&e.p<.62?.19:1;
+      const scale=d.depth*(d.cleaning?.16:rough?1.14:.83);
+      const reverse=d.cleaning?(e.p>1/3&&e.p<2/3?.91:1):delta<0?(friction?.85:.79):1;
+      const stops=e.id===19&&d.mat==='shear'&&!e.good&&e.p>.38&&e.p<.62?.24:1;
       const width=d.width*(.65+e.force*.57);
-      const dryNib=e.id===4&&e.key==='dry'&&e.p>.28?1.22:1;
-      const pressure=(.37+Math.sqrt(speed)*.9)*(.73+e.force*.47)*(.8+load*.32)*drag;
-      const level=.91*d.gain*pressure*(friction&&this.opt.smooth?.55:1)
+      const dryNib=e.id===4&&e.key==='dry'&&e.p>.28?1.15:1;
+      const pressure=(d.cleaning?.87+.38*Math.sqrt(speed):.60+.62*Math.sqrt(speed))
+        *(.84+e.force*.31)*(.85+load*.25)*drag;
+      const strength=d.cleaning?(e.kind==='cloth'?.92:1.11)*
+        brushLoad(e):
+        friction?1.06:action(e)?dragWeight[e.id]:e.kind==='look'?.25:
+        ['fit','dial','lift'].includes(e.kind)?.41:.66;
+      const level=strength*d.gain*pressure*(friction&&this.opt.smooth?.70:1)
         *(1+scale*ridges)*reverse*stops*dryNib;
-      hold(d.mix.gain,t);envelope(d.mix.gain,t,level,.009);
-      // Never rely on a pointer-up event to stop continuous motion sound.
-      envelope(d.mix.gain,t+.031,0,.017);
-      const grain=(1+.074*Math.sin(e.p*47)+.044*Math.sin(e.p*81)+scale*.24*ridges)*dryNib;
-      const rel=(.68+.58*speed+.16*load)*(delta<0?.89:1);
-      envelope(d.texture.frequency,t,d.undertone*rel*grain,.016);
-      envelope(d.filter.Q,t,surface[d.mat][1]*(1.15-.42*width),.018);
-      envelope(d.noise.playbackRate,t,rel*(1.06-.17*width),.019);
-      envelope(d.filter.frequency,t,d.freq*(.65+speed*.44+load*.29)*grain*drag,.012);
-      envelope(d.harmonic.frequency,t,d.note*(.6+speed*.49+load*.32)*(delta<0?.83:1)*grain,.013);
-      if(d.pan)envelope(d.pan.pan,t,this._pan(e),.016);
+      hold(d.mix.gain,t);envelope(d.mix.gain,t,level,d.cleaning?.026:.018);
+      // A modest grace interval covers uneven mobile frame delivery. A
+      // stopped finger rapidly fades out even with a missing pointerup.
+      envelope(d.mix.gain,t+(d.cleaning?.073:.049),0,d.cleaning?.034:.021);
+      const grain=(1+.041*Math.sin(e.p*47)+.024*Math.sin(e.p*81)+scale*.17*ridges)*dryNib;
+      const rel=(.77+.33*speed+.13*load)*(delta<0?.93:1);
+      envelope(d.texture.frequency,t,d.undertone*rel*grain,.028);
+      envelope(d.filter.Q,t,surface[d.mat][1]*(1.02-.44*width),.032);
+      envelope(d.noise.playbackRate,t,rel*(1.06-.17*width),.039);
+      envelope(d.filter.frequency,t,d.freq*(.69+speed*.32+load*.25)*grain*drag,.028);
+      if(d.detail)envelope(d.detail.playbackRate,t,d.cleaning?1.031+.024*speed:
+        .89+.08*speed+.05*load+(delta<0?-.052:.02),.078);
+      if(d.pan)envelope(d.pan.pan,t,this._pan(e),.034);
     }
     this._path(e,g,t);
     const [,,,tooth,count,missing]=profiles[e.id]||profiles[1];
     let divisions=0;
-    if(e.kind==='dial')divisions=e.id===1&&e.stage===7?2:9;
+    if(e.kind==='dial'){
+      // Choosing a colour makes no extra tooth clicks.
+      divisions=e.key==='style'?0:e.key==='aligned'?1:e.id===1?4:e.id===14?3:2;
+    }
     else if(['turn','wind','test','press','pluck'].includes(e.kind))divisions=count;
-    else if(e.kind==='brush')divisions=7;
     if(e.id===3&&e.kind==='turn')divisions=5;
     if(e.id===4&&e.kind==='turn')divisions=3;
     if(e.id===7&&e.key==='wheel')divisions=10;
@@ -614,6 +883,8 @@ export class BenchAudio {
     if(e.id===15&&e.kind==='slide')divisions=5;
     if(e.id===11&&e.kind==='snap')divisions=0;
     if(e.id===19&&e.kind==='test')divisions=25;
+    if(e.id===14&&e.kind==='turn')divisions=0;
+    if(e.id===17&&e.kind==='turn')divisions=3;
     if(e.id===5&&e.kind==='turn'&&e.stage===7)divisions=1;
     if(e.id===3&&e.kind==='dial')divisions=0; // continuous focus
     if(e.id===8&&e.kind==='press'||e.id===9&&e.kind==='press')divisions=0;
@@ -647,16 +918,8 @@ export class BenchAudio {
       const k=delta<0?prev-i:prev+i+1;
       const phase=bound((k-centre-g.p*divisions)/(delta*divisions));
       const offset=phase*Math.min(.038,t-g.t);
-      if(e.kind==='brush'){
-        this._hit(e,'contact','dust',.051,offset,1.15-.21*speed);
-        if(k===3||k===6)this._hit(e,'contact',e.clean?'twill':'snag',.024,offset,.92);
-        if(k%2===0){
-          const surface=['','pin','seam','leaf','wick','twine','rind','vinyl','wire','carry','woodchip',
-            'bail','hoop','comb','flap','ring','zip','buckle','pallet','fibre','paper'][e.id];
-          this._hit(e,'contact',surface||'dust',.029,offset+.005,delta<0?.85:1.1);
-        }
-      }else if(e.kind==='dial'){
-        this._hit(e,'drive','hard',.071,offset,delta<0?.84:1.13);
+      if(e.kind==='dial'){
+        this._hit(e,'drive',dialContact[e.id],.057,offset,delta<0?.84:1.13);
       }else if(!e.good&&k===missing&&e.id!==13&&!(e.id===6&&e.key==='rock')){
         this._hit(e,'drive','snag',.047,offset,.82);
       }else{
@@ -686,27 +949,29 @@ export class BenchAudio {
     const ratio=(delta<0?.84:1)*(k%2?.97:1.07);
     switch(e.id){
       case 2:
-        h('needle',.064,0,ratio);
+        h('needle',.068,0,ratio);
         if(['sew','sample'].includes(e.key)||!e.key)h('seam',.057,.004,1.05,'result');
         if(!e.fixed&&k===13)h('snag',.052,.007,.89);
-        if(k%2===0)h('iron',.043,.012,1.18);return;
+        if(k%2===0)h('iron',.031,.021,1.18);return;
       case 3: h('rubber',.043,0,ratio*.9);return;
       case 4: h('celluloid',.044,0,ratio*1.45);return;
       case 6:
-        if(e.key!=='rock'&&!/wood|test piece/.test(label(e)))h('peel',.071,.004,ratio,'result');break;
+        if(e.key!=='rock'&&!/wood|test piece/.test(label(e)))h('peel',.032,.004,ratio,'result');
+        h('ratchet',.039,0,ratio);return;
       case 8: h('bearing',.044,0,ratio*.89);return;
-      case 9: h('detent',.059,0,ratio*.86);return;
+      case 9: h('detent',.042,0,ratio*.86);return;
       case 10:
         if(k%2===0)h('pin',.044,.005,ratio*.7);break;
       case 11:
-        if(k===5||k===11)h(e.good?'air':'snag',.034,.006,1.53,'result');break;
+        if(k===5||k===11)h(e.good?'air':'snag',.034,.006,1.53,'result');
+        h('bearing',.026,0,ratio);return;
       case 12:
         if(['low','middle','finish','drive'].includes(e.key)){
-          h('bearing',.057,0,ratio);return;
+          h('bearing',.033,0,ratio);return;
         }break;
       case 13:
         if(e.kind==='wind'){h('ratchet',.06,0,ratio*1.44);return}
-        h('whir',.038,0,1.51);
+        h('whir',.019,0,1.18);
         return;
       case 15:
         if(e.key==='press')h('shoe',.052,0,ratio);
@@ -719,15 +984,19 @@ export class BenchAudio {
         }
         if(k%3===1)h('zip',.063,0,ratio*1.23);break;
       case 17:
-        if(k===3||k===4)h('candy',.062,.008,ratio*1.28);break;
+        if(k===1||k===2){
+          h('candy',.042,.008,ratio*1.28);h('candy',.027,.037,ratio*.96);
+        }
+        h('buckle',.052,0,ratio*.86);return;
       case 18:
-        if(e.kind==='wind'){h('ratchet',.056,0,ratio*1.25);return}break;
+        if(e.kind==='wind'){h('ratchet',.056,0,ratio*1.25);return}
+        h(k%2?'pallet':'escapement',.063,0,k%2?1.11:.83);return;
       case 19:
         if(e.kind!=='wind'){
           // Coupling loses purchase while the gear train stays in motion.
-          h('bearing',.049,0,.77);
+          h('bearing',.011,0,.77);
           if(e.key==='probe'||!e.good&&(k%5===0||k>=10&&k<=15))return;
-          h(e.key==='run'?'whir':'fibre',.066,0,ratio,'result');return;
+          h(e.key==='run'?'whir':'fibre',k%6===1?.051:.024,0,ratio,'result');return;
         }break;
     }
     if(e.id===20&&e.key==='ink'){h('paper',.058,0,ratio,'contact');return}
@@ -744,22 +1013,23 @@ export class BenchAudio {
         if(!e.good)h('snag',.068,.045,.81,'contact');
       }
       if(e.kind==='fit'){
-        h(/seal|rubber|sac/.test(label(e))?'rubber':'steel',.119,0,1,'contact');
-        h(shell,.077,.011,.91,'drive');if(e.good)h('spring',.053,.031,1.2,'drive');
+        h(/seal|rubber|sac/.test(label(e))?'rubber':join[e.id],.095,0,1,'contact');
+        h(shell,.068,.011,.91,'drive');if(e.good)h(dialContact[e.id],.046,.031,1.09,'drive');
         this._vib(e.good?17:9,e.good?19:0);
       }else if(e.kind==='oil'){h('drop',.05,0,.97,'contact')}
-      else if(e.kind==='lift'||e.kind==='slide'){h('felt',.121,0,1,'contact');h(shell,.061,.023,.87,'drive')}
+      else if(e.kind==='lift'||e.kind==='slide'){h(join[e.id],.080,0,.9,'contact');h(shell,.061,.023,.87,'drive')}
       else if(e.kind==='thread'){
         h(({7:'vinyl',8:'wire',20:'paper'})[e.id]||'fabric',.105,0,1,'contact');
         h(({2:'button',5:'twine',7:'hard',11:'bail',15:'ring',20:'buckle'})[e.id]||'pin',.063,.017,1.08,'drive');
       }
-      else if(e.kind==='write'){h(e.good?'paper':'snag',.051,0,1.12,'contact')}
+      else if(e.kind==='write'){h(e.key!=='dry'?'paper':'snag',.034,0,1.05,'contact')}
       else if(e.kind==='dial'){
+        if(e.key==='style'){h(join[e.id],.036,0,.91,'contact');return}
         h(({3:'rubber',4:'glass',7:'button',9:'cam',14:'flap',16:'detent',17:'buckle',18:'pallet',20:'cam'})[e.id]||'brass',.12,0,1.11,'drive');
         this._vib(13);
       }
       else if(e.kind==='paper'){h('paper',.094,0,.83,'contact')}
-      else if(e.kind==='brush'||e.kind==='cloth'){h(e.kind==='brush'?'dust':'fabric',.046,0,.98,'contact')}
+      // The bristles themselves trail off on release. No end-of-pass click.
       return;
     }
     if(e.id===1&&e.kind==='turn'){
@@ -799,12 +1069,12 @@ export class BenchAudio {
       this._vib(9);return;
     }
     if(e.id===11&&e.kind==='turn'&&key){
-      h('bearing',.088,0,.86,'drive');h(e.fixed?'twine':'snag',.077,.026,1.38);
+      h('bearing',.054,0,.86,'drive');h(e.fixed?'twine':'snag',.045,.026,1.38);
       this._vib(9);return;
     }
     if(e.id===12&&key==='probe'){h('shoe',.095,0,1,'drive');return}
     if(e.kind==='wind'&&key){
-      h('detent',.116,0,1,'drive');h('spring',.084,.016,1.14,'drive');
+      h(dialContact[e.id],.10,0,1,'drive');h(shell,.076,.016,1.14,'drive');
       this._vib(12);return;
     }
     if(e.id===15&&key==='press'){
@@ -818,10 +1088,10 @@ export class BenchAudio {
     if(e.id===20&&e.kind==='turn'&&key){
       h(key==='listen'?'escapement':key==='ink'?'buckle':'cam',.082,0,.87,'drive');return;
     }
-    h('walnut',.064,.009,.91,'drive');
+    if(![1,13,19].includes(e.id))h(shell,.028,.009,.91,'drive');
     switch(e.id){
       case 1:
-        h('felt',.197,0,1.04);h('walnut',.219,.004,.92);h('iron',.104,.007,.85,'drive');
+        h('felt',.139,0,1.04);h('walnut',.164,.004,.92);h('iron',.09,.007,.85,'drive');
         if(this.g)this.g.wheels=e.wheels??(e.good?3:2);
         else this._advance(e,e.wheels??(e.good?3:2),0);
         this._vib(34,27);break;
@@ -829,16 +1099,16 @@ export class BenchAudio {
         h('needle',.083);h('felt',.105,.007,1.37);h(e.good?'steel':'snag',.069,.018,.91,'drive');
         this._vib(10);break;
       case 3:
-        h('iris',.135,0,1,'drive');h('leaf',.106,.008,1.21);h('leaf',.073,.016,.91);
-        h(e.good?'steel':'snag',.102,e.good?.063:.106,.79,'drive');
-        if(e.good)h('iris',.057,.071,1.34);
+        h('iris',.133,0,1,'drive');h('leaf',.09,.012,1.21);h('leaf',.076,.032,.91);
+        h(e.good?'steel':'snag',.094,e.good?.112:.202,.79,'drive');
+        if(e.good)h('iris',.067,.116,1.34);
         this._vib(e.good?16:9,23);break;
       case 4:
-        h('rubber',.099);h('air',e.good?.074:.146,.018,e.good?.91:1.26);
-        if(e.good&&(!e.key||e.key==='fill')){h('drop',.043,.082,.77);h('drop',.028,.14,1.27)}
+        h('rubber',.099);h('air',e.good?.059:.121,.018,e.good?.91:1.26);
+        if(e.good&&(!e.key||e.key==='fill')){h('drop',.066,.13,.77);h('drop',.043,.236,1.27)}
         this._vib(8);break;
       case 5:
-        h('fabric',.148);h('drum',.068,.012,1.07,'drive');
+        h('fabric',.074);h('drum',.046,.012,1.07,'drive');
         h(e.good?'pin':'snag',.063,.028,1.28);this._vib(11);break;
       case 6:
         h('apple',.126);h(e.good?'peel':'snag',.106,.016,.84);
@@ -849,13 +1119,13 @@ export class BenchAudio {
         else {h('vinyl',.163);h('hard',.122,.013,.83);h(e.good?'ratchet':'snag',.092,.046,1.09,'drive')}
         this._vib(19);break;
       case 8:
-        h('snip',.132,0,.87,'drive');h('wire',.079,.01,.92);
-        h('paper',.14,.021,1.6);h('crimp',.138,.024,1.2);
+        h('snip',.132,0,.87,'drive');h('wire',.063,.01,.92);
+        h('paper',.114,.024,1.6);h('crimp',.118,.034,1.2);
         if(e.good){h('steel',.085,.034,1.14);h('steel',.093,.042,.96)}
         this._vib(24,18);break;
       case 9:
-        h('hard',.104);h('carry',.105,.024,.85);h('carry',.102,.049,1.02);
-        if(e.good)h('brass',.085,.077,1.34);
+        h('hard',.077);h('carry',.091,.060,.85);h('carry',.089,.116,1.02);
+        if(e.good)h('brass',.091,.170,1.34);
         this._vib(13);break;
       case 10:
         h('woodchip',.135);h(e.good?'walnut':'snag',.096,.013,1.17,'drive');
@@ -869,12 +1139,12 @@ export class BenchAudio {
         if(e.good)h('ratchet',.097,.041,.78);
         this._vib(e.good?18:9,e.good?0:29);break;
       case 13:
-        h('whir',.067,0,1.17,'drive');
-        h(e.good?'walnut':'snag',.073,.014,1.27);
+        h('whir',.023,0,1.17,'drive');
+        h(e.good?'walnut':'snag',.016,.014,1.27);
         this._vib(7);break;
       case 14:
-        h('hard',.07,0,1.1,'drive');h(e.good||e.fixed?'flap':'snag',.15,.015,1.04);
-        if((e.good||e.fixed)&&(e.key==='hour'||e.key==='check'||/hour|01:00|1:00|roll/.test(label(e))))h('flap',.132,.078,.78);
+        h('buckle',.047,0,1.1,'drive');h(e.good||e.fixed?'flap':'snag',.108,.063,1.04);
+        if((e.good||e.fixed)&&(e.key==='hour'||e.key==='check'||/hour|01:00|1:00|roll/.test(label(e))))h('flap',.093,.165,.78);
         this._vib(12);break;
       case 15:
         h('ring',.087,0,.93,'drive');h('iron',.133,.014,.89,'drive');
@@ -886,19 +1156,19 @@ export class BenchAudio {
         this._vib(e.good?17:10,e.good?0:24);break;
       case 17:
         h('iron',.115,0,.78,'drive');h('hard',.079,.013,1.34,'drive');
-        if(e.good){h('candy',.143,.099,.86);h('drum',.116,.101,1.15);h('candy',.068,.172,1.04)}
+        if(e.good){h('candy',.128,.128,.86);h('drum',.110,.135,1.15);h('candy',.074,.234,1.04);h('candy',.031,.283,1.14)}
         this._vib(14);break;
       case 18:
         h('pallet',.094,0,.76,'drive');h(e.good?'flag':'snag',.149,.019,.94);
         if(e.good)h('spring',.054,.033,1.51,'drive');
         this._vib(14);break;
       case 19:
-        h('whir',.095,0,.91,'drive');h(e.good?'fibre':'snag',.101,.007,1.27);
-        if(e.good){h('fibre',.073,.017,.86);h('fabric',.082,.067,1.45)}
+        h('whir',.046,0,.91,'drive');h(e.good?'fibre':'snag',.054,.007,1.27);
+        if(e.good){h('fibre',.053,.017,.86);h('fabric',.034,.067,1.45)}
         this._vib(10);break;
       case 20:
-        h('drum',.131,0,.92,'drive');h('brass',.062,.017,1.22,'drive');
-        h(e.good?'type':'felt',.162,.053,1.03);h('paper',.091,.069,.94);
+        h('drum',.103,0,.92,'drive');h('brass',.058,.024,1.22,'drive');
+        h(e.good?'type':'felt',.115,.074,1.03);h('paper',.082,.094,.94);
         this._vib(21);break;
       default:
         h(shell,.14);h(e.good?'steel':'snag',.066,.027);this._vib(14);
@@ -920,13 +1190,17 @@ export class BenchAudio {
       else if(e.id===1) {
         if(!e.staged)this._advance(e,g.wheels??(e.good?3:2),delay*.27);
         h('wick',.087,0,.94);h('paper',.083,.017,.78);
-        h('spring',.039+rush*.03,delay,1.03,'drive');
+        h('spring',.036+rush*.027,delay,1.03,'drive');
         h(e.good?'steel':'felt',.048+rush*.06,delay+.03,1.07,'drive');
       }else if(e.id===4&&e.kind==='turn'){h('celluloid',.053,delay,.94,'drive')}
       else if(e.id===4){h('air',.046,.016,.85);h('celluloid',.058,delay,.83,'drive')}
-      else if(e.id===5)h('fabric',.094,0,.92);
-      else h(profiles[e.id]?.[0]||'iron',.046+rush*.032,delay,.97,'drive');
-    }else if(g.travel>.07) h(e.kind==='write'?'paper':'fabric',.045);
+      else if(e.id===5)h('fabric',.039,0,.92);
+      else if(e.id===7&&e.kind==='press')h('vinyl',.059,delay,.90,'drive');
+      else if(e.id===8&&e.kind==='press')h('bearing',.045,delay,.86,'drive');
+      else if(e.id===15&&e.kind==='press')h('hinge',.047,delay,.95,'drive');
+      else if(e.id===16&&e.kind==='press')h('ferrule',.042,delay,.94,'drive');
+      else if(e.id===20&&e.kind==='press')h('paper',.052,delay,.77);
+    }else if(g.travel>.07&&!['brush','cloth','look'].includes(e.kind))h(({write:'paper',brush:'twill',cloth:'fabric',thread:'seam',paper:'paper',fit:join[e.id]})[e.kind]||profiles[e.id][1],.033);
     this.g=null;
   }
   _hush(){

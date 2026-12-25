@@ -1,3 +1,4 @@
+import {refineChoices} from "./decisions.js?v=11"
 // A card describes visible actions, their mechanical properties and branch outcomes.
 export const jobs=[null]
 function job(id,name,owner,reply,sample,part,clue,relation,sounds,steps){
@@ -336,3 +337,4 @@ ring2 slide 9|Drop the second ring|Move the simulated dial to 14:18 and place th
 arrival2 press 10|Record 14:18|Watch the chamber advance one place. The first mark should stay clear.
 finish look 11|Compare both times|Check each printed time against the dial at its return. Look for 14:06 and 14:18.
 `)
+refineChoices(jobs)

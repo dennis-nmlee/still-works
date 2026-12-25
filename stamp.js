@@ -59,7 +59,10 @@ function pose(s){
   if(t<.09)return {a:[['F00',0,0],['dial00',0,8,1-ease(t/.09)]]}
   return sample(48*sat((1-t)/.91),i=>camera(i,true))
  }
- if(k==='clean')return sample(24*t,i=>[['E00',0,0],...(s.moving?[[key('brush',i),0,0,ease(t*9)*ease((1-t)*9)]]:[])])
+ if(k==='clean'){
+  const travel=.5-.5*Math.cos(3*Math.PI*t)
+  return sample(5.3+15.6*travel,i=>[['E00',0,0],...(t>0&&t<1?[[key('brush',i),0,0,ease(t*17)*ease((1-t)*17)]]:[])])
+ }
  if(k==='probe'||k==='verify'){
   const checking=k==='verify',push=t<.32
   const travel=push?ease(t/.32):sat((1-t)/.68)
@@ -225,9 +228,13 @@ export class Stamp{
   const follow=!fast&&s.detail!==false&&s.kind==='press'&&rollKey(s)===99&&s.moving&&!s.listening
   const zoom=lens+(1-lens)*(follow?.25*ease(s.p):0)
   const base=Math.min(Math.max(w/480,h/600),Math.min(w/480,h/600)*1.064)
-  const end=Math.max(w/(344-20*macro),h/(364+23*macro))
+  // All three catches must remain available at magnification, including
+  // on tall screens. Follow the same eased pan back up to the selector.
+  const catches=macro*(1-shift)
+  const full=Math.max(w/(344-20*macro),h/(364+23*macro))
+  const end=full+catches*(Math.min(full,w/310)-full)
   const scale=base+zoom*(end-base),W=480*scale,H=600*scale
-  const x=(w-W)/2+zoom*(4+16*macro)*scale
+  const x=(w-W)/2+zoom*(4+16*macro-47*catches)*scale
   const mid=409-109*macro-125*shift
   const y=(h-H)/2+zoom*(Math.min(0,Math.max(h-end*600,h/2-mid*end))-(h-600*end)/2)
   this.project=([a,b])=>[(x+a*scale)/w,(y+b*scale)/h]

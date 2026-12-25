@@ -2,7 +2,9 @@
 
 [Version 10 · 60 contact points, material synthesis, case resonance, levels and reproduction steps](audio10-notes.md)
 
-The mechanical sounds are original procedural synthesis in `audio.js`. The music box uses individual comb pitches selected for this game. No recordings from reference media were used.
+[Version 11 · Contact sources and listening checks](audio11-notes.md)
+
+Each workshop MP3 pairs eight seconds of surface sound with an individual machine detail. Shared base materials include soft brush, stiffer fibres, fine bristles and cotton. Different cuts, filters and envelopes shape each job. No two machines use the same finished clip. The recordings are generated Foley, created for this game with OpenAI Sound and edited for in-game distribution. They are not field recordings of the antiques. The mixer in `audio.js` also synthesises the mechanism from travel, contact material, state and direction. Earlier tests below document previous versions. The music box uses individual comb pitches selected for this game. No recordings from reference media were used.
 
 ## Optional music
 

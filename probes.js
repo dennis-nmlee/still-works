@@ -37,7 +37,7 @@ const studies=[null,
  'Carry lever|This lever rises late. The rotor has already passed.',
  'Register|The wheels turn freely when moved separately.',
  'Reset|The sweep puts every wheel back against its zero stop.'],
- [2,'miss','What should turn the pencil between cuts?',
+ [2,'miss','Which part slips as the pencil should turn?',
  'Cutter|The cutter passes the same side of the pencil again.',
  'Crank|The shaft follows the handle without slipping.',
  'Sleeve|The drive passes a finger without catching. The pencil mark stays up.'],
@@ -49,7 +49,7 @@ const studies=[null,
  'Left pawl|The nose stays down after the tooth rolls past.',
  'Right pawl|The nose rises promptly behind each tooth.',
  'Bearing|With both pawls held clear, the shell rolls evenly.'],
- [2,'rub','What slows the cylinder on the long note?',
+ [2,'rub','Why does the cylinder slow on one note?',
  'Comb|The tooth rings freely once the pin lets go.',
  'Barrel|The winding ratchet holds the spring at each stop.',
  'Governor|A strand catches a fan blade. The whirr falls away.'],
@@ -68,17 +68,17 @@ const studies=[null,
  [2,'drag','The token was accepted. Where did the ball stop?',
  'Coin gate|The test token clears the lock. The crank completes a turn.',
  'Pocket|A ball fits the recess. Check the index after clearing the exit.',
- 'Chute|A wooden test ball sticks in the bend above the cup.'],
+ 'Chute|The test ball stops against a paper scrap at the lip of the chute.'],
  [0,'drag','What keeps the flag down after time runs out?',
  'Flag pivot|The latch releases. The flag sticks on its pin.',
  'Pointer|The pointer reaches the end of its travel. Check zero later.',
  'Timer|The train runs evenly right up to release.'],
  [2,'rub','Where is the drive lost under load?',
- 'Mainspring|The winding key holds at each step.',
+ 'Mainspring|The key winds the spring. Each click holds.',
  'Gears|With the guard lifted and the head isolated, the train runs evenly.',
  'Rotor coupling|The shaft spins, but the drive finger slips past the pin.'],
  [1,'miss','Why does the slip stay pale while the clock runs?',
- 'Escapement|The beats are evenly spaced. The dial keeps time.',
+ 'Escapement|The beat behind the dial is steady. The hands keep time.',
  'Paper path|The strip advances on the wrong side of the ribbon.',
  'Pad|The platen leaves a square mark on a test scrap.']
 ]
@@ -92,6 +92,7 @@ export function response(id,site,x,repaired=false){
  const {fault,mode}=probes[id], t=travel(x)
  const load=t*t*(3-2*t)
  if(site!==fault||repaired)return load
+ if(mode==='lift')return load*(1-.75*travel((t-.48)*5.2))
  if(mode==='leak')return load*Math.exp(-t*t*3.5)
  if(mode==='drag')return Math.min(load,.57)+.04*travel((t-.84)*7)
  if(mode==='miss')return load-.53*travel((t-.44)*6)
@@ -100,15 +101,22 @@ export function response(id,site,x,repaired=false){
 }
 export function testPart(s,i,travelAmount){
  const j=probes[s.id]
- if(!j?.sites[i]||s.parts.fixed||!s.parts.open||s.done||!(travelAmount>=.5))return false
+ if(!Number.isInteger(i)||!j?.sites[i]||s.parts.fixed||!s.parts.open||s.survey?.solved||s.done||!Number.isFinite(travelAmount)||travelAmount<.7)return false
  const trial=s.survey??={seen:[],excluded:[]}
- trial.selected=i;trial.rejected=false
+ trial.selected=i;trial.rejected=trial.excluded.includes(i)
  if(!trial.seen.includes(i))trial.seen.push(i)
  return true
 }
-export function isolate(s,i){
+// A single trial has no control to compare it with. This rule holds even
+// when the first point tested happens to be the source of the fault.
+export function compared(s){
+ const sites=probes[s.id]?.sites
+ return new Set((s.survey?.seen||[]).filter(i=>Number.isInteger(i)&&sites?.[i])).size>=2
+}
+export function isolate(s,i,assisted=false){
  const trial=s.survey
- if(!trial||trial.selected!==i||!trial.seen.includes(i)||trial.solved||s.done||s.parts.fixed)return false
+ if(!trial||!s.parts.open||trial.selected!==i||!trial.seen.includes(i)||trial.solved||s.done||s.parts.fixed)return false
+ if(!compared(s)&&!(assisted&&s.hint===3))return false
  if(i===probes[s.id].fault){trial.solved=true;s.hint=0;return true}
  if(!trial.excluded.includes(i))trial.excluded.push(i)
  trial.rejected=true

@@ -1,5 +1,6 @@
+import {decisions} from './decisions.js?v=11'
 // Browser acceptance run. It can use the practice save only.
-import {probes} from './probes.js'
+import {probes} from './probes.js?v=11'
 export async function campaign({snapshot,jobs,busy}){
  const b=k=>document.querySelector('[data-do="'+k+'"]')
  const click=k=>{const t=b(k);if(!t||t.disabled)throw Error('Cannot press '+k);t.click()}
@@ -12,7 +13,7 @@ export async function campaign({snapshot,jobs,busy}){
  try{
   click('sound')
   const field=k=>document.querySelector('[data-pref="'+k+'"]')
-  field('mute').click();field('haptics').value=0;field('haptics').dispatchEvent(new Event('input',{bubbles:true}));click('dismiss')
+  field('buttons').click();field('mute').click();field('haptics').value=0;field('haptics').dispatchEvent(new Event('input',{bubbles:true}));click('dismiss')
   check(snapshot().opt.mute&&snapshot().opt.haptics===0,'Silent mode')
   for(let j of jobs.slice(1)){
    tag.textContent='Running job '+j.id
@@ -21,6 +22,17 @@ export async function campaign({snapshot,jobs,busy}){
    click('zoom');click('zoom');click('gallery');click('photo2');click('gallery');click('resetAngle')
    const im=new Image();im.src='m'+j.id+'.webp';await im.decode()
    for(let o of j.steps){
+    if(o.key==='fixed'){
+     const d=decisions[j.id]
+     check(!!b('trial0'),'Trial missing '+j.id)
+     click('hint');click('more');click('more');click('dismiss')
+     for(let t=0;t<3;t++)if(t!==d.right){
+       click('trial'+t)
+       check(!snapshot().state.decision.solved&&!b('opt0'),'Trial falsely passed')
+     }
+     click('trial'+d.right)
+     check(snapshot().state.decision.solved,'Trial failed')
+    }
     if(o.wrong)for(let c=0;c<o.options.length;c++){
      if(c===o.right)continue
      click('opt'+c);await idle();wrongs++
@@ -32,6 +44,7 @@ export async function campaign({snapshot,jobs,busy}){
      const site=probes[j.id].fault
      for(const n of [(site+1)%3,(site+2)%3,site]){
       click('testSite'+n);while(!b('locate')||snapshot().state.survey.selected!==n)await new Promise(r=>requestAnimationFrame(r))
+      if(snapshot().state.survey.seen.length===1){check(b('locate').disabled,'Missing comparison gate');continue}
       click('locate')
       check(!!snapshot().state.survey.solved===(n===site),'Incorrect diagnosis '+j.id)
      }
@@ -53,7 +66,7 @@ export async function campaign({snapshot,jobs,busy}){
    if(j.id!==20)click('next')
   }
   check(snapshot().album[20].stamp==='0020','Last impression')
-  tag.textContent='PASS • '+tests+' jobs • '+n+' actions • '+wrongs+' wrong fits • 60 probes • 20 pieces • replay + listening'
+  tag.textContent='PASS • '+tests+' jobs • '+n+' actions • '+wrongs+' wrong fits • 60 probes • 20 trials • 20 pieces • replay + listening'
   document.title=tag.textContent
  }catch(e){tag.textContent='FAIL '+n+' '+e.message;document.title=tag.textContent;console.error(e)}
 }

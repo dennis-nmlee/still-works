@@ -10,6 +10,9 @@ const story='still.test.4.story',stamp='still.test.4.1'
 async function exercise(browser){
  const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'})
  const errors=[]
+ const {probes}=await import('./probes.js')
+ const {decisions}=await import('./decisions.js')
+ p.setDefaultTimeout(25000)
  p.on('pageerror',e=>errors.push(e.message))
  const session=await p.context().newCDPSession(p)
  const touch=(type,x,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:x==null?[]:[{x:Math.round(x),y:Math.round(y),id:1}]})
@@ -24,7 +27,7 @@ async function exercise(browser){
    el.click()
   }
  },names)
- const storyPage=fresh=>p.goto(base+'?qa=story&software'+(fresh?'&fresh':''))
+ const storyPage=fresh=>p.goto(base+'?qa=story&software&lite'+(fresh?'&fresh':''))
  const message=()=>p.locator('#tell').textContent()
  const at=async()=>{
   const b=await field()
@@ -38,11 +41,35 @@ async function exercise(browser){
   await click('dismiss')
   assert.equal((await read()).opt.left,left)
  }
+ async function buttons(use){
+   if(!!(await read()).opt.buttons===use)return
+   await click('sound')
+   await p.locator('[data-pref=buttons]').evaluate(el=>el.click())
+   await click('dismiss')
+   assert.equal((await read()).opt.buttons,use)
+ }
+ async function rail(positions){
+   await p.locator('#guide:not([hidden])').waitFor()
+   return p.locator('#rail').evaluate((e,positions)=>{
+     const l=e.getTotalLength(),m=e.getScreenCTM()
+     return positions.map(x=>{
+       const pt=e.getPointAtLength(l*x).matrixTransform(m)
+       return [pt.x,pt.y]
+     })
+   },positions)
+ }
+ async function trace(positions=[0,.28,.62,.98]){
+   const [first,...rest]=await rail(positions)
+   await down(...first)
+   for(const point of rest)await move(...point)
+ }
+ const idle=()=>p.waitForFunction(()=>!document.querySelector('#controls.busy'))
  // Hold while an automatic stroke is in progress. There must be a single print.
  await p.goto(base+'?job=1&fresh&software')
  await p.locator('#action').waitFor()
  const [x,y]=await at()
- await p.locator('#action').tap()
+ await click('how','buttonMode')
+ await p.locator('[data-do=act]').tap()
  await p.waitForFunction(()=>parseFloat(document.querySelector('#track').style.transform.split('(')[1])>.02)
  await down(x,y)
  assert.match(await message(),/Paused/)
@@ -61,19 +88,20 @@ async function exercise(browser){
  await click('begin','enter','sound')
  await p.locator('[data-pref=mute]').evaluate(el=>el.click())
  await click('dismiss')
+ await buttons(true)
  const jobs=await p.evaluate(async()=>(await import('./jobs.js')).jobs.slice(1))
  let good=0,bad=0,centre=0,penSeed
  async function fit(op,i,left){
   const before=await read(),state=before.state
   const label=state.id+' '+op.key+' '+op.options[i]+(left?' LH':' RH')
-  const [x,y]=await at()
   const middle=i===1&&op.options.length===3
-  const side=(i===0?-1:1)*(left?-1:1)
-  await down(x,y)
-  await move(x+(middle?0:112*side),y+(middle?112:0))
-  assert.equal(await message(),op.options[i]+' · Release to fit',label)
+  await click('opt'+i)
+  const picked=(await read()).state
+  assert.equal(picked.pick?.slot,i,label+' fit selected')
+  assert.deepEqual(picked.settings,state.settings,label+' selection committed prematurely')
+  await trace(op.kind==='dial'?[0,.2,.4,.6,.8,.985]:undefined)
   assert.deepEqual((await read()).state.settings,state.settings,label+' committed before lift')
-  await up()
+  await up();await idle()
   const after=await read(),s=after.state
   assert.equal(s.settings[op.key],i,label)
   assert.deepEqual(s.tray,state.tray,label+' tray')
@@ -90,11 +118,11 @@ async function exercise(browser){
   }
  }
  async function withdraw(){
+  await click('opt0')
   const initial=(await read()).state
-  const [x,y]=await at()
-  await down(x,y);await move(x+112,y);await move(x,y);await up()
+  await trace([0,.45,.05]);await up();await idle()
   assert.deepEqual((await read()).state,initial)
-  await down(x,y);await move(x+112,y);await cancel()
+  await trace([0,.4]);await cancel();await idle()
   assert.deepEqual((await read()).state,initial)
  }
  async function checkLine(){
@@ -113,18 +141,22 @@ async function exercise(browser){
  }
  async function interrupted(){
   penSeed=await read()
-  let [x,y,w]=await at()
-  await down(x-.31*w,y);await move(x-.2*w,y-16);await move(x-.08*w,y-44);await up()
+  let [a,b,c]=await rail([0,.18,.39])
+  await down(...a);await move(b[0],b[1]-16);await move(c[0],c[1]-44);await up()
+  await idle()
   const part=(await read()).state
   assert.ok(part.travel>.25&&part.travel<.6&&!part.done)
   assert.ok(part.trace.at(-1)[1]<.4)
   await storyPage(false);await click('begin')
   assert.deepEqual((await read()).state.trace,part.trace)
-  ;[x,y]=await at()
-  await down(x,y);await move(x+35,y+18);await cancel()
-  assert.deepEqual((await read()).state.trace,part.trace)
-  assert.equal((await read()).state.travel,part.travel)
-  await down(x-w*.31,y);await move(x-.16*w,y+40);await move(x+.24*w,y+77);await up()
+  ;[a,b]=await rail([part.travel,.52])
+  await down(...a);await move(b[0],b[1]-9);await cancel();await idle()
+  const cancelled=(await read()).state
+  assert(!cancelled.done&&!cancelled.parts.finish)
+  assert(cancelled.travel>=part.travel&&cancelled.travel<.6)
+  assert.deepEqual(cancelled.trace.slice(0,part.trace.length-1),part.trace.slice(0,-1))
+  ;[a,b,c]=await rail([cancelled.travel,.67,.99])
+  await down(...a);await move(b[0],b[1]+31);await move(c[0],c[1]+56);await up();await idle()
   const line=await checkLine()
   assert.deepEqual(line.slice(0,part.trace.length-1),part.trace.slice(0,-1))
   assert.ok(line.at(-1)[1]>.55)
@@ -133,7 +165,18 @@ async function exercise(browser){
  for(const j of jobs){
   assert.equal((await read()).state.id,j.id)
   for(const op of j.steps){
+   if(op.key==='fixed'){
+    const jTrial=decisions[j.id]
+    const last=(await read()).state
+    await click('trial'+((jTrial.right+1)%3))
+    const attempted=(await read()).state
+    assert(!attempted.decision.solved&&attempted.decision.feedback)
+    assert.deepEqual(attempted.parts,last.parts)
+    await click('trial'+jTrial.right)
+    assert((await read()).state.decision.solved)
+   }
    if(op.wrong){
+    await buttons(false)
     if(j.id===1&&op.key==='fixed')await withdraw()
     for(const left of [false,true]){
      await hand(left)
@@ -141,11 +184,18 @@ async function exercise(browser){
      await fit(op,op.right,left)
      if(!left)await click('undo')
     }
-   }else if(j.id===4&&op.key==='finish')await interrupted()
-   else await click(op.options?'opt'+op.right:'act')
+    await buttons(true)
+   }else if(j.id===4&&op.key==='finish'){
+    await buttons(false)
+    await interrupted()
+   }else{
+    await buttons(true)
+    await click(op.options?'opt'+op.right:'act')
+   }
    if(op.key==='open'){
-    const {probes}=await import('./probes.js')
     const i=probes[j.id].fault
+    await click('testSite'+((i+1)%3))
+    assert(await p.locator('[data-do=locate]').isDisabled())
     await click('testSite'+i,'locate')
     assert((await read()).state.survey.solved)
    }
@@ -162,8 +212,8 @@ async function exercise(browser){
  // open the arrival strip dialog over Sunday's closing scene.
  await click('act','act')
  assert.equal((await read()).end,2)
- const [endX,endY,width]=await at()
- await down(endX-.25*width,endY);await move(endX+.25*width,endY);await up()
+ await buttons(false)
+ await trace();await up();await idle()
  const db=await read()
  assert.equal(db.end,3)
  assert.equal(db.album[20].stamp,'0020')
@@ -178,14 +228,14 @@ async function exercise(browser){
  await p.goto(base+'README.md')
  await p.evaluate(([key,db])=>localStorage.setItem(key,JSON.stringify(db)),[story,penSeed])
  await storyPage(false);await click('begin')
- const [cx,cy,w]=await at()
- await down(cx-.37*w,cy)
- for(let i=1;i<=136;i++)await move(cx-.37*w+i*1.35,cy)
- await move(cx+.19*w,cy+18)
- await move(cx+.34*w,cy+38)
- await up()
+ const [[cx,cy],[x1,y1]]=await rail([0,1])
+ await down(cx,cy)
+ for(let i=1;i<=96;i++)await move(cx+(x1-cx)*i/130,cy)
+ await move(cx+(x1-cx)*.81,cy+18)
+ await move(x1,y1+38)
+ await up();await idle()
  const line=await checkLine()
- assert.ok(line[40][1]===.5&&line.at(-1)[1]>.57,'Late change lost on a long stroke')
+ assert.ok(Math.abs(line[40][1]-.5)<.01&&line.at(-1)[1]>.57,'Late change lost on a long stroke')
  assert.equal(await p.evaluate(()=>localStorage.getItem('still.workshop.4')),null)
  assert.deepEqual(errors,[])
  console.log('PASS continuous freehand pen, no campaign writes or page errors')

@@ -207,3 +207,50 @@ small{font-size:.68rem;letter-spacing:.1em}.soft{font-size:.9rem;color:#665f50}.
 .ear .sites{margin:10px auto}.ear>button{width:100%}
 .ear .soft{min-height:2.7em;margin:5px auto 10px}
 #work:has(.testing) #tools button{min-width:48px;min-height:48px}
+/* A physical start, a fine travel line and a stop. No controls over the contact. */
+#guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible;filter:drop-shadow(0 1px 2px #130b02b0)}
+#guide[hidden]{display:none}
+#rail{stroke:#fff1ce;stroke-width:2.6;stroke-dasharray:3 7;opacity:.94}
+#routeInk{stroke:#ebc58a;stroke-width:3.3;stroke-dasharray:1}
+#tip{stroke:#fff1ce;stroke-width:3.4}
+#knob{stroke:#f2d399;stroke-width:2.1;fill:#123930ea}
+#arrow{stroke:#fff7de;stroke-width:2}
+#guide.engaged #peg{opacity:.36}
+#guide.engaged #rail{opacity:.68}
+#guide.engaged #routeInk{opacity:.19}
+#tell{z-index:2;line-height:1.26}
+#controls .opline{flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.18}
+#controls .opline strong{font-size:1.035rem;font-weight:600;display:flex;gap:8px;align-items:center}
+#controls .helpMove{border:1px solid #9c8863;min-height:48px;padding-inline:10px;color:#574225;font-size:.9rem;flex-shrink:0}
+#controls .secondary.compact{font-size:.925em;min-height:48px;padding:8px}
+#controls .choice[aria-pressed=true]{background:#23483f;color:#fff6e6;box-shadow:none;border-color:#173e32}
+#controls .trial{font-size:.94em;flex:1 1 0;line-height:1.2}
+#controls .trial:disabled{opacity:.67;background:#e4d9c9}
+#controls .trialQuestion{font-weight:600;font-size:1.03rem;width:100%;line-height:1.3}
+#controls .plan{color:#60421b;line-height:1.3;margin:0 0 2px;font-size:.93em}
+#controls .choice{overflow-wrap:normal;hyphens:auto}
+#controls .opline>button{margin-left:auto}
+.left #controls .opline{flex-direction:row-reverse}
+.left #controls .opline>button{margin-right:auto;margin-left:0}
+#controls .opline svg{color:#735327}
+#work .helpMove:hover{background:#eadfc9}
+#helper{line-height:1.35}
+#controls button:focus-visible{outline:3px solid #d18939}
+#controls.busy{opacity:.62}
+@media(max-width:400px){#controls .trial{padding:8px 5px;font-size:.875rem} #controls{gap:7px}}
+@media(max-height:749px),(max-width:345px){#controls .opline strong{font-size:.94rem}#controls .opline svg{display:none}#work #notes{min-height:0}#controls .compact{font-size:.88rem}}
+#controls .trial.choice:nth-child(n){flex:1 1 0;min-width:min-content;overflow-wrap:break-word;text-wrap:balance}
+#controls .site{hyphens:auto}
+@media(max-height:680px) and (orientation:portrait) {
+ #work:has(.testing) #notes{min-height:0;margin-bottom:5px}
+ #work #card{padding-top:8px}
+ #work #sub{margin-top:5px}
+ #card:has(.sites,.trial,.optTitle) #meta{display:none}
+ #card:has(.sites,.trial,.optTitle) h1{font-size:1.3rem;margin:2px 0}
+ #work:has(.testing) #bench{min-height:210px}
+ #work:has(.optTitle) #bench{min-height:210px}
+ #controls .optTitle{font-size:.87rem}
+ #work:has(.optTitle) .helpMove{min-height:44px}
+ #controls .choice:not(.trial){padding:7px 4px}
+ #controls .site{padding:5px 3px 5px}
+}

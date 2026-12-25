@@ -1,4 +1,4 @@
-import {BenchAudio} from './audio.js?v=10';
+import {BenchAudio} from './audio.js?v=11';
 import {Score} from './score.js?v=9';
 const el=document.querySelector('#log');el.textContent='';
 const rate=44100,write=s=>el.textContent+=s+'\n';
@@ -20,7 +20,7 @@ function stereo(buf){
   return {l,r,mono,peak:Math.max(stats(l).peak,stats(r).peak)};
 }
 const testSettings={haptics:0,ambience:0};
-async function fixture(seconds,seq,settings={}){
+async function fixture(seconds,seq,settings={},asset=0){
   let t=.1;
   const ctx=new OfflineAudioContext(2,at(seconds),rate);
   const bench=new BenchAudio({context:ctx,clock:()=>t});
@@ -28,6 +28,7 @@ async function fixture(seconds,seq,settings={}){
   const opened=bench.unlock();
   if(settings.mute)assert(!opened&&!bench.output&&!bench.fail,'Muted start created audio nodes or failed');
   else assert(opened,'Context failed');
+  if(asset)assert(await bench.prepare(asset),'Missing workshop foley for '+asset);
   const logs=[],trigger=bench._hit.bind(bench);
   bench._hit=(e,bus,name,amp,offset=0,...args)=>{
     if(bench._listen(e,bus))logs.push([bus,name,t+offset]);
@@ -74,7 +75,7 @@ async function run(){
     const kind=({1:'press',2:'turn',3:'snap',4:'press',5:'turn',7:'press',8:'press',13:'pluck',15:'press',16:'press',19:'wind',20:'test'})[id]||'turn';
     const {peak,mono,logs}=await fixture(4,(_,play)=>{
       play(id,kind,.2,.6,false);play(id,kind,2.1,.6,true);
-    });
+    },{},id);
     const bad=stats(mono,.2,1.7),ok=stats(mono,2.1,3.6);
     assert(ok.rms>.001&&bad.rms>.001,'Silent machine '+id);
     const first=logs.filter(x=>x[2]<2).map(x=>x[1]).join('/');
@@ -86,10 +87,11 @@ async function run(){
     write(('0'+id).slice(-2)+' '+kind+'   peak '+db(peak).toFixed(1)+' dBFS   corrected Δ '+delta.toFixed(1)+' dB RMS   contacts '+first.split('/').length+' / '+second.split('/').length);
   }
   for(const tool of ['brush','cloth','fit','press','turn']){
+    const job=tool==='turn'?5:tool==='cloth'?4:1;
     const {mono,peak}=await fixture(19,(_,play)=>{
-      for(let i=0;i<30;i++)play(tool==='turn'?5:1,tool,.2+i*.6,.25,true,{force:.65,speed:.7});
-    });
-    let min=1,maxLag=0,tail=0;
+      for(let i=0;i<30;i++)play(job,tool,.2+i*.6,.25,true,{force:.65,speed:.7});
+    },{},job);
+    let min=Infinity,maxLag=0,tail=0;
     for(let j=0;j<30;j++){
       const n=at(.2+.6*j);let k=n;
       while(k<mono.length&&Math.abs(mono[k])<.002)k++;
@@ -138,7 +140,7 @@ async function run(){
     peakAll=Math.max(peakAll,await music(name,duration))
   }
   if(new URLSearchParams(location.search).has('full')){
-    const {checkListening}=await import('./listening-check.js?v=10')
+    const {checkListening}=await import('./listening-check.js?v=11')
     const r=await checkListening(write)
     assert(r.cases===395&&r.comparisons===20,'Missing listening checks')
     write(r.cases+' audible combinations · '+r.comparisons+' distinct fault comparisons')

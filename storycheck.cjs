@@ -56,7 +56,16 @@ async function repair(p,j,collect){
   let d=await state(p)
   assert.equal(d.state.id,j.id,'Expected unlocked job '+j.id)
   assert.equal(Object.keys(d.album).length,j.id-1,'Prior album size')
+  if(!d.opt.buttons){
+    await click(p,'sound')
+    await p.locator('[data-pref=buttons]').check()
+    await click(p,'dismiss')
+  }
   for(const op of j.steps){
+    if(op.key==='fixed'&&!d.state.parts.fixed&&!d.state.decision?.solved&&d.state.survey?.solved){
+      await click(p,'hint','more','more','assistTrial')
+      assert((await state(p)).state.decision.solved,'Trial was not run')
+    }
     if(d.state.parts[op.key]) continue
     if(op.key==='style'&&j.id===7){
       await click(p,'opt2')
@@ -167,8 +176,9 @@ async function musicOnly(p,seconds){
   console.log('Master gain observation',await p.evaluate(()=>window.scoreTrace()))
 }
 async function duck(p){
-  const box=await p.locator('#object').boundingBox()
-  const x=box.x+box.width*.5,y=box.y+box.height*.4
+  await p.locator('#guide:not([hidden])').waitFor()
+  const box=await p.locator('#knob').boundingBox()
+  const x=box.x+box.width*.5,y=box.y+box.height*.5
   await p.waitForFunction(()=>window.scoreTrace().level>.01)
   const level=await p.evaluate(()=>window.scoreTrace().level)
   const before=await state(p)

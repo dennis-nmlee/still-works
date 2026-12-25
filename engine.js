@@ -1,5 +1,6 @@
-import {advance,proof,misfit} from "./output.js?v=10"
-import {jobs} from './jobs.js?v=10'
+import {needsDecision} from "./decisions.js?v=11"
+import {advance,proof,misfit} from "./output.js?v=11"
+import {jobs} from './jobs.js?v=11'
 export const pad=(v,n=2)=>String(v).padStart(n,'0')
 export const clone=x=>JSON.parse(JSON.stringify(x))
 export const create=id=>({id,parts:{},settings:{},tests:[],tray:[],choice:'',hint:0,misses:0,error:'',peek:false,angle:null,phase:0,travel:0,n:id===1?99:0,strip:[],done:false,value:id===1?'0099':id===14?'12:58':'',trace:[]})
@@ -71,7 +72,7 @@ export function hints(s,op=step(s)){
 }
 export function act(s,key,choice,custom){
  const op=operations(s).find(v=>v.key===key)
- if(!op||s.survey&&!s.survey.solved&&!s.survey.bypass)return false
+ if(!op||needsDecision(s)||s.survey&&!s.survey.solved&&!s.survey.bypass)return false
  if(op.options&&(!Number.isInteger(choice)||!op.options[choice]))return false
  const j=jobs[s.id],trial=clone(s)
  trial.angle=null;trial.travel=0;trial.error='';trial.feedback=''

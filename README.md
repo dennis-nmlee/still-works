@@ -1,10 +1,12 @@
 # Still Works
 
-## 20 Machines to Mend · version 10
+## 20 Machines to Mend · version 11
 
-[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=10) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Sound comparisons](audio10-notes.md) · [Credits](CREDITS.txt)
+[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=11) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Listen to 20 mechanisms](https://dennis-nmlee.github.io/still-works/listen.html) · [Sound comparisons](audio11-notes.md) · [Credits](CREDITS.txt)
 
-Press the stamp and watch the two nines. When the mechanism opens, touch a letter or drag from the tip of its line. Listen for the part that does not return cleanly. Choose where to work. Ruling out a good part leaves the rest of the assembly alone. Turn on **Skip fault finding** in Sound & comfort for the guided route. Existing work and finished pieces stay in their original save.
+Pull the ring down the wooden handle. Listen to the two wheels and look for the missing carry. On opening the machine, test at least two parts. Compare their motion, sound and traces. Choose where to work, test an idea, then fit the part. Each machine has its own experiment. A poor fit stays visible until you change it.
+
+For a different grip, choose **Controls → Use large buttons**. You still make the decisions. **Skip fault finding** under Sound & comfort is separate. It applies on opening an assembly. Older saves already inside a repair can continue from their existing step.
 
 Open the picture button for a historical reference and an explanation of what changed for play. **How it works** opens that information during an inspection. Every machine has three local probes. The restored cabinet lets you compare an individual sound with the original fault under **Listening bench → Mix**.
 
@@ -30,13 +32,13 @@ Open a finished repair from the cabinet and choose **Listening bench**. **Run** 
 
 All nineteen machines after the stamp now share the light and materials of the workshop. Turn the [twin-lens camera](https://dennis-nmlee.github.io/still-works/?job=3&fresh) to catch the window in the finder, wind the [music box](https://dennis-nmlee.github.io/still-works/?job=13&fresh) or follow a ribbon of peel around the [apple](https://dennis-nmlee.github.io/still-works/?job=6&fresh). These links start separate practice sessions. Your campaign stays where you left it.
 
-Tap the magnifier to ease into a detail. Tap again during the move to return from that point. Hold a moving mechanism to study the fit. The camera stays on the assembly as its cover opens. **Extra slow** gives more time to watch the parts move. With **Reduced motion**, camera travel is disabled.
+Tap the magnifier to ease into a detail. Tap again during the move to return from that point. Stop moving your finger to let the part catch up and study the fit. The camera stays on the assembly as its cover opens. **Extra slow** gives more time to watch the parts move. With **Reduced motion**, camera travel is disabled.
 
 ## The spare key
 
 Nell needs someone to mind the workshop while she organises Sunday’s raffle. Choose the story on the cover to take the key. Five short chapters follow twenty repairs. Decide where visitors will see the album and choose a favourite sample with **Put on the first page**. Sunday’s visitors respond to your choices. You can see the other ending from the epilogue.
 
-Choose **Just the repairs** to go straight to the first job. Both routes share one local save and support earlier saves. The workshop emblem opens the chapters, story switch and title page. Use **Music off** on the cover to turn on the optional score. The speaker button opens the volume and movement settings. **Slow** is the default. **Extra slow** and **Moderate** change assisted strokes. Direct drags still follow your hand. Reduced motion disables camera travel.
+Choose **Just the repairs** to go straight to the first job. Both routes share one local save and support earlier saves. The workshop emblem opens the chapters, story switch and title page. Use **Music off** on the cover to turn on the optional score. The speaker button opens the volume and movement settings. **Slow** is the default. **Extra slow** and **Moderate** change assisted strokes. Hand movements follow the marked path at a limited speed. Reduced motion disables camera travel.
 
 ## At the bench
 
@@ -44,14 +46,16 @@ Press the wooden handle. Watch the two nines roll over and listen for the missin
 
 ## Working by hand
 
-- Slide on the machine toward the fitting you want to test. The matching button darkens. Pull back before lifting to withdraw, or lift when the label says **Release to fit**. For the apple peeler’s middle setting, slide down. Left-handed mode mirrors both the positions and the gesture. The same choices work with a tap.
+- Start with your thumb on the ring. Trace the dots towards the arrow. Turns need an arc. A short press returns without printing. Lifting mid-turn keeps your position.
+- Choose a fitting, then guide it into its seat. Pick another position to change your mind. Release an incomplete fit to withdraw it.
+- Sweep slowly to the far end, then back and across again. The spiral driver follows its shaft vertically. Three full passes take at least 7.44 seconds in regular play. A quick sweep cannot complete a whole cleaning task. Wait for the ring to reverse before following it back. **Practise** plays the motion without advancing.
 - Hold the machine during an assisted stroke to pause. Lift to resume. A crank, cleaning stroke or pen line can be picked up again after lifting your finger.
 - On the pen’s final sheet, move up and down as you draw across the page. The nib and album use the same path. Use **Result** after a replay to see that trial. The first sample stays in your book.
-- To keep the game offline, use the speaker button and **Save all 20 repairs offline**. It requests up to 28 MB of game content from this site and checks all 103 media files. Keep the tab open until it confirms completion. Then reopen the same game address in the same browser. Local progress stays in this browser profile. Clearing site data removes the save and the offline files.
+- To keep the game offline, use the speaker button and **Save all 20 repairs offline**. It requests about 30 MB of game content from this site and checks all 123 media files. Keep the tab open until it confirms completion. Then reopen the same game address in the same browser. Local progress stays in this browser profile. Clearing site data removes the save and the offline files.
 
 ## Play and sound
 
-- Swipe down on the stamp. A partial stroke returns without printing. Guide the handle up slowly to separate the wheel clicks. Turn off the close-up on return in Sound & comfort if you prefer the wide view. A short tap completes one stroke. Turn a crank in a circle or use a short line. Pause, lift and regrip. Drag a brush in either direction.
+- Swipe down on the stamp. A partial stroke returns without printing. Guide the handle up slowly to separate the wheel clicks. Turn off the close-up on return in Sound & comfort if you prefer the wide view.
 - Each machine has two fit decisions. Try a position and inspect the result. You can choose another on the spot. Undo and the last successful test are local to the repair.
 - The speaker opens volume, impact profile, captions, haptics, reduced motion, handedness and text options. Sound begins on interaction. Vibration depends on browser support. The web version has no native iPhone haptics.
 - Once a test is complete, the cabinet lets you listen to the machine, compare its fault, revisit cleaning or replay the repair without losing your original piece. A local browser save holds the campaign. Clearing site data removes it. Private browsing can discard it.
@@ -62,6 +66,9 @@ Press the wooden handle. Watch the two nines roll over and listen for the missin
 Use a current browser. From the directory containing index.html run `python3 -m http.server 8080` and open [localhost](http://localhost:8080/). There is no build step, remote library, account, key, advertising, analytics or paid dependency. HTTPS Pages installs a service worker for the game shell and keeps visited image sheets and requested music when storage permits. Without the optional download, allow an online visit for unvisited jobs. Browser eviction, disabled storage and private mode limit offline use.
 
 ## Edit and test
+
+- **strokes.js** defines paths and movement thresholds. **guide.js** projects them. **decisions.js** holds 20 practical questions with an explanation for each possible answer. **inspect.js** and **probes.js** control the comparisons.
+- Use Node with Playwright and Chromium to run `node journey11.cjs`. It starts a local server and follows all the on-screen guides. For ordinary movement speeds run `JOURNEY_NATURAL=1 node journey11.cjs 1 1`. The separate `node decisions-test.mjs --integrated` exercises both orders, invalid trials and local recovery.
 
 - jobs.js contains the English repair cards, owner notes, diagnostic text, choice outcomes and hint sources. engine.js contains persistent state, operation dependencies and the numbering, ink and loop models. output.js contains the other functional tests. game.js binds events and handles the campaign. workshop.js, lathe.js, lighting.js and modelsA.js through modelsC.js implement the 3D workbench. software.js draws the same assembly without WebGL. stamp.js and frames.js select rendered regions. ui.js, mechanism.js and audio.js handle the interface, optional diagrams and sound.
 - [Browser playtest](RELEASE.md) · [Mechanism notebook](REFERENCES.md) · [Sound notes](SOUND.md) · [All twenty results](TESTS.md)
@@ -94,7 +101,7 @@ A full run writes the nineteen lamp WebPs and volumes.js. For a single revision,
 
 ## Art, sound and scope
 
-The twelve album studies in keepsakes.webp, title illustration, six story pictures, original stamp cover and 10 atlases of 12 photographic-style views each, plus paper, walnut and two still lifes, are original AI-generated images made for this project using OpenAI image generation. The photographic views are illustrative. They can differ in lettering, part details and perspective. The primary view uses the animated model. Diagrams remain available in the hints. The optional cutaways are original layered Canvas drawings. Mechanical audio is generated from motion with original Web Audio synthesis, including individual music-box pitches. The two original scores were generated with OpenAI Sound for this game. See [sound sources](SOUND.md). No material was sampled from research footage.
+The twelve album studies in keepsakes.webp, title illustration, six story pictures, original stamp cover and 10 atlases of 12 photographic-style views each, plus paper, walnut and two still lifes, are original AI-generated images made for this project using OpenAI image generation. The photographic views are illustrative. They can differ in lettering, part details and perspective. The primary view uses the animated model. Diagrams remain available in the hints. The optional cutaways are original layered Canvas drawings. Mechanical audio combines original Web Audio synthesis and twenty edited sets of material sounds made with OpenAI Sound. The comb sounds individual pitches. The two original scores were generated with OpenAI Sound for this game. See [sound sources](SOUND.md). No material was sampled from research footage.
 
 The Lora and Caveat typefaces are bundled as Latin subsets under their respective SIL Open Font Licenses in Lora-OFL.txt and OFL.txt. The code and artwork are supplied for this game. No separate open-source licence is granted for them.
 

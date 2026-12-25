@@ -6,7 +6,7 @@ The workshop depicts twenty historical machine families. Manufacturers are ident
 
 3D geometry, animations, inspection diagrams, textures, type labels and Web Audio synthesis were made for this game. Blender was used for the numbering stamp. Original illustrations created using OpenAI image generation include the workshop scenes, still lifes and photographic-style studies. Some views are rendered from our 3D models. They are not documentary photographs.
 
-The Spare Key and On the Bench were made for this game with OpenAI Sound. The box plucks individual synthesised steel teeth. No sound or pictures were extracted from research videos, publications, manuals or other games. Original writing and code were produced with AI assistance.
+The Spare Key and On the Bench were made for this game with OpenAI Sound. The twenty workshop MP3s are original effects made with OpenAI Sound for this game. They combine edited brush or cloth takes with separate mechanical sounds. See audio11-notes.md for the playback and testing record. The box plucks individual synthesised steel teeth. No sound or pictures were extracted from research videos, publications, manuals or other games. Original writing and code were produced with AI assistance.
 
 Lora and Caveat are used under the SIL Open Font License. See Lora-OFL.txt and OFL.txt in this package. Source URLs and limitations appear in the illustrated views and the accompanying field notes.
 

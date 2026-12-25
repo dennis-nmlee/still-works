@@ -1,4 +1,23 @@
 # Still Works · Animated workshop
+## Work by hand · version 11
+
+Start on the ring. Follow the actual curve, press, turn or reversing stroke. Each machine asks for two observations, a diagnosis and a short experiment. Select a fit before guiding the part into place. A wrong trial explains the result. A poor fit stays visible until it is changed. Undo, regripping, the last successful test, the three hint levels and the optional large buttons are available.
+
+[Hear each machine](https://dennis-nmlee.github.io/still-works/listen.html) · [Audio measurements](audio11-notes.md) · [20 outcomes](TESTS.md)
+
+| Local check | Result |
+| --- | --- |
+| Chromium, separate story and direct runs | Both reached the end. Legacy saves, album, replay and listening passed. |
+| Portrait touch campaign at 390 × 844 | 287 operations, 365 traced movements, 60 cleaning passes, 60 reloads, final 0020, all 20 album pieces and cabinet unlocks. The script reads the on-screen path and knows the solutions. It uses accelerated settling. |
+| Inappropriate input | 287 corner taps and 206 identical horizontal swipes produced no advance. Twenty attempts to blame a healthy part, 40 incorrect trials and 41 wrong fits were rejected and corrected locally. |
+| Normal speed | A sustained stamp cleaning took 7.75 seconds in one run, excluding two intentional pauses. Its surface sound fell silent at rest while the music continued. A full press, partial return and second push during the same contact now settle once. |
+| Checks against the model | 287 premature finishes, 100 fault injections and 41 wrong settings checked. The trial suite tested 40 routes and 360 invalid requests. |
+| View and input | 80 trial states at default and 145% text, 7,140 motion samples, 24,208 camera checks. On very small screens, large text can require vertical scrolling. |
+| Audio | All 20 job packs, 395 cabinet mixes, 60 local comparisons and 30 repetitions each of five contact types. See the audio notes for test limits. |
+| App delivery | Standalone offline cache of 123 media files. Embedded browser ZIP tested at 390 × 844, 844 × 390 and 960 × 600 in Chromium. |
+
+These results come from automation, simulated input, rendered audio and screen captures. They do not establish unaided player comprehension, subjective ASMR quality, phone speaker response, physical-device haptics or a first-visit duration.
+
  
 ## Compare the parts · version 10
 

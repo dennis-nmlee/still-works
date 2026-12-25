@@ -1,9 +1,10 @@
-import {Radiance,access} from './radiance.js?v=10'
+import {Radiance,access} from './radiance.js?v=11'
 import {vertex,fragment,depthFrag} from './lighting.js?v=8'
 import {Assembly,unit,shape,pi,aim,add,projection,multiply,cos,sin,point} from './lathe.js?v=8'
-import {modelsA} from './modelsA.js?v=10'
-import {modelsB} from './modelsB.js?v=10'
-import {modelsC} from './modelsC.js?v=10'
+import {modelsA} from './modelsA.js?v=11'
+import {modelsB} from './modelsB.js?v=11'
+import {modelsC} from './modelsC.js?v=11'
+import {anchors} from './anchors.js?v=11'
 
 function program(gl,v,f){
  const p=gl.createProgram()
@@ -86,14 +87,20 @@ class Atlas{
  reset(){this.cells.clear();this.g.clearRect(0,0,1024,1024);this.dirty=true}
 }
 export function repairTool(R,s,target){
- if(!s.moving||!['cloth','brush'].includes(s.kind)||!target||s.p<=0||s.p>=1)return
- const [x,y,z,r]=target,h=sin(s.p*pi),left=s.left?-1:1
+ if(!['cloth','brush'].includes(s.kind)||!target||s.p<=0||s.p>=1)return
+ const [x,y,z,r]=target,left=s.left?-1:1
+ // Three sweeps over the same surface. Dust displacement uses total
+ // work, bristle position follows direction and flexes on each return.
+ const travel=-.5*cos(s.p*3*pi),touch=sin(s.p*3*pi),h=Math.abs(touch)
  // A tool approaches from the player's side, then lifts clear on return.
  // Carry it outside the frame before retiring the mesh, even at macro scale.
- const edge=Math.min(s.p,1-s.p),u=Math.max(0,1-edge/.185),out=u*u*(3-2*u)
+ const edge=Math.min(s.p,1-s.p),u=Math.max(0,1-edge/.056),out=u*u*(3-2*u)
  const yaw=(dirs[s.id]?.[0]||0)+(s.orbit||0),side=left*out*10
- const tip=[x+(s.p-.5)*r*1.45+cos(yaw)*side,y+.06+.07*sin(s.p*pi*5)+3.2*out,z+.04-sin(yaw)*side]
- const v=unit([1.3*left,.87,1.1]),at=n=>add(tip,v,n+.28*(1-h))
+ const vertical=s.id===16
+ const span=({3:.29,4:.55,5:.32,6:.4,7:.45,9:.40,11:.51,14:.62,16:.62,19:.56,20:.67})[s.id]||.68
+ const tip=[x+(vertical?.095*sin(s.p*pi*9):travel*r*span)+cos(yaw)*side,
+  y+.023+.043*(1-h)+3.2*out+(vertical?travel*r*.85:0),z+.03+.03*touch-sin(yaw)*side]
+ const v=unit([1.3*left,.87,1.1]),at=n=>add(add(tip,v,n+.035*(1-h)),[1,0,0],touch*.085*Math.min(1,n*2))
  if(s.kind==='cloth'){
    for(let j=0;j<4;j++)R.ball(...add(at(.09),[0,j*.055,j*.046]),.38-j*.034,.136,.21,'fabric')
    return
@@ -153,6 +160,27 @@ function fit(size,dir,aspect){
  }
  return (distance+1)*1.014
 }
+// While the fault is unknown the lens must frame all three test sites,
+// not the next repair task. Fit their projected coordinates in perspective
+// and leave a clear strip above or below the mechanism for its letters.
+function fitSites(id,dir,aspect){
+ const sites=anchors[id],mid=sites[0].map((_,i)=>sites.reduce((s,p)=>s+p[i],0)/sites.length)
+ const camera=aim(add(mid,dir),mid)
+ const pts=sites.map(p=>{const [x,y,z]=point(camera,...p);return [x,y,z+1]})
+ const top=id===16||id===17
+ const margins=[[-.61,.61,lens*aspect],top?[-.50,.31,lens]:[-.16,.53,lens]]
+ let distance=Math.max(4,.88/(lens*Math.min(1,aspect)))
+ // Find the minimum eye distance at which every pair can fit.
+ for(const [i,[low,high,tan]] of margins.entries())for(const p of pts)for(const q of pts){
+  distance=Math.max(distance,((p[i]-q[i])/tan+high*p[2]-low*q[2])/(high-low))
+ }
+ const [x,y]=margins.map(([low,high,tan],i)=>{
+  const min=Math.max(...pts.map(p=>p[i]-high*tan*(distance-p[2])))
+  const max=Math.min(...pts.map(p=>p[i]-low*tan*(distance-p[2])))
+  return (min+max)*.5
+ })
+ return {origin:mid.map((v,i)=>v+camera[4*i]*x+camera[4*i+1]*y),distance}
+}
 export class WorkshopCamera{
  constructor(refresh){
   this.refresh=refresh
@@ -177,8 +205,11 @@ export class WorkshopCamera{
   const {size,center}=this.bounds,target=this.target,prev=this.goal
   // Ignore half-pixel aspect differences caused by adaptive resolution.
   const ratio=!fresh&&Math.abs(aspect/prev.aspect-1)<.004?prev.aspect:aspect
-  const origin=peek?target.slice(0,3):center
-  const distance=peek?Math.max(2.4,(target[3]||1.32)/(Math.min(ratio,1)*lens)):fit(size,base,ratio)
+  const survey=s.state?.survey
+  const testing=peek&&survey&&!survey.solved&&!survey.bypass&&s.open&&!s.done
+  const layout=testing?fitSites(s.id,look(az+(s.orbit||0),Math.max(.075,Math.min(1.35,el+(s.tilt||0)))),ratio):null
+  const origin=layout?.origin??(peek?target.slice(0,3):center)
+  const distance=layout?.distance??(peek?Math.max(2.4,(target[3]||1.32)/(Math.min(ratio,1)*lens)):fit(size,base,ratio))
   const lift=s.id===3&&peek&&['target','aligned','focus'].includes(s.key)?1.16-el:0
   const goal={size,center,origin,distance,aspect:ratio,macro:+peek,lift}
   if(instant){

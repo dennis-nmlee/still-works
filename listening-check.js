@@ -1,9 +1,9 @@
 // Render every channel offered by the cabinet for both mechanical states.
 // The test rejects any inactive channel and any audible channel missing from the menu.
 export async function checkListening(progress=console.log){
- const {BenchAudio}=await import('./audio.js?v=10')
- const {view,dial}=await import('./engine.js?v=10')
- const {listeningLayers,runKey,listeningParts,listeningState}=await import('./listening.js?v=10')
+ const {BenchAudio}=await import('./audio.js?v=11')
+ const {view,dial}=await import('./engine.js?v=11')
+ const {listeningLayers,runKey,listeningParts,listeningState}=await import('./listening.js?v=11')
  const check=(value,label)=>{if(!value)throw Error(label)}
  const rate=44100,stats={cases:0,comparisons:0,clean:0,fit:0,run:0,sample:0}
  let maximum=0,minMono=1,quietest=''
@@ -20,6 +20,7 @@ export async function checkListening(progress=console.log){
   const a=new BenchAudio({context:ctx,clock:()=>t})
   a.setup({haptics:0,ambience:0})
   check(a.unlock(),'Failed opening '+label)
+  check(await a.prepare(id),'Missing workshop foley for '+id)
   const hit=a._hit.bind(a),events=[]
   a._hit=(e,bus,name,...args)=>{
    if(a._listen(e,bus))events.push(bus+'/'+name)

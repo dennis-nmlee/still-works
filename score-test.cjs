@@ -14,7 +14,8 @@ function observe(){
  const tracks=[], links=new WeakMap()
  const {connect,disconnect}=AudioNode.prototype
  const {start,stop}=AudioBufferSourceNode.prototype
- let master,mechanism,ctx,collect=false,samples=[]
+ let master,mechanism,ctx,collect=false,samples=[],brushes=0
+ const resumes=[],layers=new Set()
  function meter(source){
    const node=source.context.createAnalyser()
    node.fftSize=4096
@@ -40,6 +41,13 @@ function observe(){
  }
  AudioBufferSourceNode.prototype.start=function(...args){
    const result=start.apply(this,args)
+   if(this.loop && this.buffer?.duration>7 && this.buffer.duration<8){
+     brushes++
+     resumes.push({at:this.context.currentTime,travel:parseFloat(document.querySelector('#track').style.transform.slice(7)),position:(args[1]||0)/this.buffer.duration,previousStopped:[...layers].every(x=>x.stopping)})
+     const layer={stopping:false};layers.add(layer)
+     const off=this.stop.bind(this)
+     this.stop=(...args)=>{layer.stopping=true;return off(...args)}
+   }
    if(this.loop && this.buffer?.duration>10){
      const bus=links.get(this)
      const entry={source:this,bus,began:this.context.currentTime,offset:args[1]||0,seconds:Math.round(this.buffer.duration),peak:meter(bus),until:Infinity}
@@ -63,7 +71,7 @@ function observe(){
    const now=ctx?.currentTime || 0
    const active=tracks.filter(t=>t.until>now)
    const t=active.at(-1)
-   return {time:now,age:t?now-t.began:0,offset:t?.offset,state:ctx?.state,tracks:active.map(t=>t.seconds),gain:t?.bus.gain.value??0,
+   return {brushes,resumes,time:now,age:t?now-t.began:0,offset:t?.offset,state:ctx?.state,tracks:active.map(t=>t.seconds),gain:t?.bus.gain.value??0,
      music:t?.peak()??0,effects:mechanism?.()??0,mix:master?.()??0}
  }
  setInterval(()=>{if(collect)samples.push(read())},25)
@@ -145,7 +153,16 @@ async function run(browser){
  const before=await read()
  assert(before.gain>0)
  await page.evaluate(()=>meters.begin())
- await tap('act')
+ const box=await page.locator('#knob').boundingBox()
+ const x=box.x+box.width/2,y=box.y+box.height/2
+ const end=await page.locator('#rail').evaluate(e=>{
+   const point=e.getPointAtLength(e.getTotalLength()).matrixTransform(e.getScreenCTM())
+   return [point.x,point.y]
+ })
+ await page.mouse.move(x,y)
+ await page.mouse.down()
+ await page.mouse.move(...end,{steps:12})
+ await page.mouse.up()
  await page.waitForFunction(()=>JSON.parse(localStorage['still.test.4.story']).state.parts.failure)
  const stroke=await page.evaluate(()=>meters.end())
  await page.waitForFunction(g=>meters.read().gain>=g*.95,before.gain)
@@ -159,6 +176,83 @@ async function run(browser){
  assert(ratio>.17 && ratio<.23,'expected music gain near 19% during contact')
  assert(peak>.001 && peak<.99,'missing or clipped master')
  console.log('PASS full stamp with music', {before:before.gain,low,ratio,recovered:after.gain,observedMonoPeakDbFS:20*Math.log10(peak)})
+ // Keep the real-time clock, including both probe experiments. One sustained
+ // cleaning gesture should run through the three separate passes. Holding
+ // still between passes must silence contact without muting the music.
+ const state=()=>page.evaluate(()=>JSON.parse(localStorage['still.test.4.story']).state)
+ const rail=()=>page.locator('#rail').evaluate(e=>{
+   const len=e.getTotalLength(),m=e.getScreenCTM()
+   return [0,.27,.68,1].map(u=>{
+     const pt=e.getPointAtLength(u*len).matrixTransform(m)
+     return [pt.x,pt.y]
+   })
+ })
+ const draw=async(start=true)=>{
+   await page.locator('#guide:not([hidden])').waitFor()
+   const [a,...rest]=await rail()
+   if(start){await page.mouse.move(...a);await page.mouse.down()}
+   for(const pt of rest)await page.mouse.move(...pt)
+ }
+ // Keep a finger down until the second impression latches. Ease back and
+ // press again within one contact. The plunger should settle exactly once.
+ const [,,partWay,stop]=await rail()
+ await draw()
+ await page.waitForFunction(()=>parseFloat(document.querySelector('#track').style.transform.slice(7))===1)
+ await page.mouse.move(...partWay)
+ await page.waitForFunction(()=>parseFloat(document.querySelector('#track').style.transform.slice(7))<.8)
+ await page.mouse.move(...stop)
+ await page.mouse.up()
+ await page.waitForFunction(()=>JSON.parse(localStorage['still.test.4.story']).state.parts.again)
+ assert.deepEqual((await state()).strip,['0000','0001'])
+ console.log('PASS linked return and repress, two impressions from two contacts')
+ await draw()
+ await page.mouse.up()
+ await page.waitForFunction(()=>JSON.parse(localStorage['still.test.4.story']).state.parts.open)
+
+ for(const site of [1,0]){
+   await tap('testSite'+site)
+   await page.waitForFunction(i=>JSON.parse(localStorage['still.test.4.story']).state.survey.seen.includes(i),site)
+ }
+ await tap('locate')
+ assert((await state()).survey.solved)
+ await page.waitForTimeout(700)
+ const count=(await read()).brushes
+ let active=0
+ const levels=[]
+ for(const i of [0,1,2]){
+   await page.evaluate(()=>meters.begin())
+   await draw(i===0)
+   if(i<2){
+     await page.waitForFunction(pass=>Number(document.querySelector('#guide').dataset.pass)===pass,i+1)
+     assert(!(await state()).parts.clean)
+   }else{
+     await page.mouse.up()
+     await page.waitForFunction(()=>JSON.parse(localStorage['still.test.4.story']).state.parts.clean)
+   }
+   const chunk=await page.evaluate(()=>meters.end())
+   const n=chunk.filter(r=>r.effects>.00005).length
+   assert(n>=8&&n/chunk.length>.6,'missing contact during brush pass '+(i+1))
+   assert(chunk.every(r=>r.mix<.99&&r.tracks.length===1),'clipping or missing music')
+   active+=chunk.at(-1).time-chunk[0].time
+   levels.push(Math.round(100*n/chunk.length))
+   await page.waitForTimeout(670)
+   const resting=await read()
+   assert(resting.effects<.00001,'contact leaked while brush was still')
+   assert(resting.music>0)
+ }
+ // Idle for over 260 ms repositions the material at the same place
+ // as the visible bristles. No older layer should still be playing.
+ const passes=(await read()).resumes.slice(count)
+ console.log('Measured brush offsets',passes)
+ // An overloaded software renderer can also pause for >260 ms during
+ // a stroke. Every additional restart must match the *actual* travel.
+ for(let i=0;i<3;i++)assert(passes.some(layer=>Math.abs(layer.position-i/3)<.012),'missing pass '+i)
+ for(const [i,layer] of passes.entries()){
+   assert(layer.previousStopped,'contact sources stacked')
+   assert(Math.abs(layer.position-layer.travel)<.012,'resumed at the wrong stroke offset')
+ }
+ assert(active>=7,'three passes were too fast')
+ console.log('PASS sustained brushing with music, two silent holds and release',{seconds:active,contactPercent:levels})
  assert.equal(await page.evaluate(()=>localStorage.getItem('still.workshop.4')),null)
  assert.deepEqual(errors,[])
 }
