@@ -1,0 +1,407 @@
+import {jobs} from './jobs.js'
+import {create,pilot,pad,clone,operations,step,act,dial,view,commit,increment,calibrated,coupled,hints,colors} from './engine.js'
+import {BenchAudio} from './audio.js'
+import {draw} from './mechanism.js'
+import {$,btn,icon,esc,tile,modal,photograph,load} from './ui.js'
+import {record} from './record.js'
+
+const params=new URLSearchParams(location.search)
+const test=Number(params.get('job')),sandbox=!!jobs[test]||params.has('qa')||params.has('record')
+const store=sandbox?'still.test.4.'+(params.get('qa')||test||1):'still.workshop.4'
+const fresh=()=>({state:create(jobs[test]?test:1),album:{},past:[],last:null,end:0,opt:{mute:false,contact:.8,mechanism:.85,ambience:0,haptics:.4,profile:'balanced',smooth:false,left:false,captions:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,size:100}})
+let db=fresh()
+try{if(!params.has('fresh'))db=JSON.parse(localStorage.getItem(store))||db}catch{}
+let s=db.state,opt=db.opt,listen=null,practice=false,past=db.past,historyPoint=db.last,saving=true
+let audio=new BenchAudio(), panel=$('panel'),cv=$('mechanism'),ctx=cv.getContext('2d'),field=$('object')
+let motion=null,raf,delay,reportId,alt=0,shown=0,batch=false
+const find=k=>document.querySelector('[data-do="'+k+'"]')
+function save(){
+ if(!practice&&!listen){db.state=s;db.past=past;db.last=historyPoint}
+ try{localStorage.setItem(store,JSON.stringify(db))}catch{if(saving){saving=false;notice('This browser could not save. Keep the tab open.')}}
+}
+function notice(t){clearTimeout(reportId);$('status').textContent=t;reportId=setTimeout(()=>$('status').textContent='',2800)}
+function setup(){
+ audio.setup(opt)
+ document.body.className=[opt.reduced?'reduced':'',opt.left?'left':''].join(' ')
+ document.documentElement.style.fontSize=opt.size+'%'
+ find('sound').innerHTML=icon(opt.mute?'muted':'sound')
+}
+for(let b of document.querySelectorAll('button[title]')){b.setAttribute('aria-label',b.title);b.innerHTML=icon(b.dataset.do)}
+const endSteps=[
+ {key:'pull',kind:'paper',label:'Draw out the strip',note:'Two arrivals, two legible times. Ease the strip past the roller.',photo:11},
+ {key:'stamp',kind:'press',label:'Stamp 0020',note:'The first stamp is back. Give this last job its number.',photo:0},
+ {key:'tuck',kind:'paper',label:'Tuck it into the album',note:'Slide the strip beneath the two paper corners.',photo:11}
+]
+const ending=()=>!practice&&!listen&&s.done&&s.id===20&&db.end<3
+const current=()=>listen?listen.op:ending()?endSteps[db.end]:operations(s)[alt]||step(s)
+function visibleState(op=current()){
+ if(op?.key==='stamp')return {...db.album[1]?pilot(1):create(1),value:'0020',n:20,strip:[],parts:{preset:true,clean:true,close:true},settings:{fixed:1,aligned:0},phase:0}
+ return s
+}
+function setButton(k,name,disabled=false,i=k){let b=find(k);b.innerHTML=icon(i)+name;b.disabled=disabled}
+function progress(){
+ let n=Object.keys(s.parts).length, j=jobs[s.id]
+ return (listen?'Listening':practice?'Replay':sandbox?'Practice':s.done?'Restored':'Job')+' '+pad(s.id)+' / 20 <b aria-label="'+n+' of '+j.steps.length+'">'+j.steps.map((o,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</b>'
+}
+function paint(p=s.travel,phase=s.phase,op=current(),state=visibleState(op)){
+ const w=cv.width/600
+ ctx.setTransform(w,0,0,w,0,0)
+ draw(ctx,{...view(state,op,p,phase),reduced:opt.reduced,time:performance.now()})
+}
+function tell(op){
+ let t=s.error?'Check the fit':s.feedback||''
+ if(s.id===1&&s.strip.length)t=(s.parts.preset?'Test strip  ':'Impression  ')+s.strip.join('  ')
+ if(s.id===20&&s.strip.length)t=s.strip.join('  ·  ')+(db.end>=2?'    № 0020':'')
+ if(s.id===14&&s.faces)t=s.faces.join(' → ')
+ if(s.id===12&&s.degrees)t=s.degrees.map(n=>n+'°').join('  ·  ')
+ if(s.id===9&&s.value)t=s.value
+ if(op?.key==='stamp')t='14:06  ·  14:18'
+ if(listen)t=listen.bad?'Original fault':'Restored'
+ if(!t&&s.choice)t=s.choice
+ return t
+}
+function render(){
+ clearTimeout(delay)
+ const j=jobs[s.id],o=current(),v=visibleState(o),first=!listen&&!s.done&&o.index===0
+ const end=ending(),done=s.done&&!end&&!listen
+ $('meta').innerHTML=progress()
+ $('job').textContent=listen?j.name:end&&db.end===1?'The last impression':j.name
+ $('notes').className=first||done?'personal':s.error?'problem':''
+ $('note').textContent=listen?(listen.bad?j.clue:j.sounds[2]):done?j.reply:s.error||(first?j.owner:o.note)
+ let controls=''
+ if(done){
+  controls=btn(practice?'home':s.id===20?'album':'next',practice?'Back to workshop':s.id===20?'Open the album':jobs[s.id+1].name+icon('next'),'primary','id="action"')
+ }else if(o.options){
+  controls=o.options.map((v,i)=>btn('opt'+i,esc(v),'choice'+(i===s.settings[o.key]?' selected':''),i===0?'id="action"':'')).join('')
+ }else{
+  controls=btn('act',icon(['wind','dial'].includes(o.kind)?'turn':o.kind)+esc(o.label),'primary','id="action"')
+  if(!listen&&operations(s).length>1)controls+=btn('alt',operations(s)[1].label,'secondary')
+  if(!listen&&s.id===1&&o.key==='open')controls+=btn('retry','Print again','secondary')
+  if(!listen&&s.id===1&&o.key==='print2')controls+=btn('batch','Finish strip','secondary')
+ }
+ $('controls').innerHTML=controls
+ setButton('undo',listen||practice&&done?'Return':'Undo',!listen&&(!practice||!done)&&(done||end||!past.length&&!s.travel),listen?'back':'undo')
+ setButton('tray',done?'Result':listen?'Mix':'Tray'+(s.tray.length?' · 1':''),false,done?'album':listen?'sound':'tray')
+ setButton('hint',done?'Listen':listen?'Compare':'Hint',false,done?'listen':listen?'turn':'hint')
+ find('hint').className=s.misses>=2?'nudge':''
+ find('zoom').innerHTML=icon(s.peek?'back':'zoom')
+ find('zoom').setAttribute('aria-label',s.peek?'Back to photograph':'Magnify mechanism')
+ if(practice&&!s.done&&!listen)$('controls').insertAdjacentHTML('beforeend',btn('home','Leave replay','minor'))
+ let ix=s.angle??(done?10:o?.photo||0)
+ if(end)ix=o.photo
+ shown=ix
+ photograph(v.id,ix,v,s.angle!=null).then(ok=>{if(ok===false){s.peek=true;$('cut').classList.add('show');notice('Working offline in the mechanism view.')}})
+ field.setAttribute('aria-label',o?.label||'See result')
+ $('tell').textContent=done?s.proof:tell(o)
+ $('cut').classList.toggle('show',!!(s.peek||listen||s.travel))
+ $('track').style.width=s.travel*100+'%'
+ paint()
+ if(first&&s.id===1)load('m1.webp').catch(()=>{})
+ save()
+}
+
+const bound=n=>Math.max(0,Math.min(1,n))
+const rotate=k=>['turn','dial','wind','pluck','test'].includes(k)
+const quiet=o=>o.key==='tuck'
+function start(o,choice,x=.5,name=''){
+ if(motion||!o)return
+ audio.unlock()
+ const v=visibleState(o),e={...view(v,o,s.travel),part:o.label,mode:listen?.mode||'all',x,force:.35,dir:1,speed:.25}
+ if(o.options&&o.wrong)e.good=choice===o.right
+ if(o.key==='verify')e.good=coupled(s)
+ if(v.id===1&&o.kind==='press'){
+  e.wheels=increment(v.n,coupled(v)).wheels
+  if(o.key==='failure')e.wheels=2
+ }
+ motion={o,v,e,name,choice,p:s.travel,at:performance.now(),phase:v.phase,trace:[],latched:false}
+ if(!quiet(o))audio.touch(e)
+ $('cut').classList.add('show')
+ if(opt.captions)$('tell').textContent=jobs[v.id].sounds[e.good?2:o.index?1:0]
+ paint(motion.p,v.phase,o,v)
+ return motion
+}
+function move(p,x){
+ const m=motion;if(!m)return
+ let {o,e,v}=m,t=performance.now(),dp=p-m.p
+ if(Math.abs(dp)<.0001)return
+ e.p=p;e.dir=dp>0?1:-1;e.force=.28+.65*p;e.x=x??e.x
+ e.speed=bound(Math.abs(dp)*300/Math.max(6,t-m.at))
+ m.at=t;m.p=p
+ if(o.kind==='write'&&m.trace.length<120)m.trace.push([p,e.x])
+ const r=rotate(o.kind),drive=r?Math.max(0,p-.045)/.955:p
+ const stop=!e.good&&r?Math.sin(Math.min(1,Math.max(0,(drive-.48)*5))*Math.PI)*.045:0
+ m.phase=v.phase+(drive-stop)*(r?1:.19)
+ if(!quiet(o))audio.move(e)
+ if(!m.latched&&p>=.965){
+  m.latched=true
+  if(!quiet(o))audio.strike(e)
+ }
+ $('track').style.width=p*100+'%'
+ paint(opt.reduced?Math.round(p*3)/3:p,m.phase,o,v)
+}
+function stop(cancel=false){
+ const m=motion;if(!m)return
+ cancelAnimationFrame(raf);motion=null
+ const {e,o,v,choice}=m
+ if(!quiet(o))audio.release(e)
+ if(!m.latched||cancel){
+   if(!cancel&&rotate(o.kind))s.travel=m.p
+   render();return
+ }
+ if(listen){
+  s.phase=m.phase
+  if(s.id===1){s.n=increment(s.n,!listen.bad).n;s.value=pad(s.n,4)}
+  render();return
+ }
+ if(ending()){
+   db.end++
+   if(db.end===3){db.album[20]={...commit(s),stamp:'0020'};save();render();album();return}
+   render();return
+ }
+ const old=clone(s)
+ let changed
+ if(o.key==='retry'){
+  s.strip.push(pad(s.n++,4));s.strip=s.strip.slice(-2);s.value=pad(s.n,4);changed=true
+ }else changed=act(s,o.key,choice,m.name)
+ if(!changed){batch=false;notice('The test caught a problem. Check the last setting in the tray.');render();return}
+ past.push(old)
+ if(past.length>30)past.shift()
+ s.phase=v.phase+(rotate(o.kind)?1:.19)
+ if(o.kind==='write')s.trace=m.trace
+ if(changed===true&&s.tests.at(-1)===o.key)historyPoint={state:clone(s),depth:past.length}
+ if(s.done&&!practice&&s.id!==20)db.album[s.id]=commit(s)
+ if(!s.error&&o.wrong)s.peek=false
+ alt=0;render()
+ if(batch&&s.id===1&&!s.done&&step(s).key==='print3'||batch&&s.id===1&&!s.done&&step(s).key==='finish')auto(current())
+ else batch=false
+}
+function animate(m){
+ if(!m)return
+ const {o}=m,slow=listen?.slow||o.key==='slow'
+ const duration=params.get('qa')==='run'?20:(opt.reduced?260:rotate(o.kind)?820:o.kind==='press'?520:640)*(slow?2:1)
+ const base=m.p,t0=performance.now(),spring=['press','snap','fit'].includes(o.kind)
+ function tick(t){
+  if(m!==motion)return
+  const u=bound((t-t0)/duration),q=spring?Math.min(u/.72,1):u
+  const p=spring&&u>.72?1-((u-.72)/.28)**2:base+(1-base)*(.5-.5*Math.cos(Math.PI*q))
+  if(spring&&u>.72&&!m.latched)move(1)
+  move(bound(p))
+  if(u>=1)stop();else raf=requestAnimationFrame(tick)
+ }
+ raf=requestAnimationFrame(tick)
+}
+function auto(o,choice,name){if(!motion)animate(start(o,choice,.5,name))}
+let finger
+field.addEventListener('pointerdown',ev=>{
+ if(finger||motion||ev.button>0)return
+ const o=current();if(!o||o.options)return
+ ev.preventDefault()
+ const a=field.getBoundingClientRect(),x=ev.clientX-a.x,y=ev.clientY-a.y
+ let m=start(o,undefined,x/a.width)
+ field.setPointerCapture(ev.pointerId)
+ finger={id:ev.pointerId,x,y,dx:x,dy:y,a,t:performance.now(),p:m.p,dist:0,angle:Math.atan2(y-a.height/2,x-a.width/2),sweep:0}
+})
+field.addEventListener('pointermove',ev=>{
+ const f=finger;if(ev.pointerId!==f?.id||!motion)return
+ const {a}=f,x=ev.clientX-a.x,y=ev.clientY-a.y,k=motion.o.kind
+ const dx=x-f.dx,dy=y-f.dy
+ f.dist+=Math.hypot(dx,dy)
+ if(f.dist<5)return
+ const ang=Math.atan2(y-a.height/2,x-a.width/2),diff=ang-f.angle
+ f.sweep+=Math.atan2(Math.sin(diff),Math.cos(diff));f.angle=ang
+ let p
+ if(k==='press')p=(y-f.y)/Math.min(a.height*.34,113)
+ else if(k==='brush'||k==='cloth')p=f.dist/Math.min(245,a.width*.6)
+ else if(rotate(k))p=f.p+Math.max(Math.abs(f.sweep)/5.2,Math.abs(x-f.x)/(.42*a.width),Math.abs(y-f.y)/156)
+ else p=Math.hypot(x-f.x,y-f.y)/Math.min(160,a.width*.36)
+ f.dx=x;f.dy=y;move(bound(p),bound(x/a.width))
+})
+field.addEventListener('pointerup',ev=>{
+ if(ev.pointerId!==finger?.id)return
+ const f=finger;finger=null
+ if(f.dist<5&&performance.now()-f.t<820)animate(motion)
+ else stop()
+})
+field.addEventListener('pointercancel',()=>{if(finger){finger=null;stop(true)}})
+field.addEventListener('click',ev=>{
+ const o=current()
+ if(!o)showPiece(s.id)
+ else if(o.options)notice('Choose a position below the machine.')
+ else if(ev.detail===0&&!motion)auto(o)
+})
+field.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)field.click()}})
+function sleep(){finger=null;stop(true);batch=false;audio.suspend();save()}
+document.addEventListener('visibilitychange',()=>document.hidden?sleep():audio.resume())
+window.addEventListener('pagehide',sleep)
+window.addEventListener('pageshow',()=>{if(!document.hidden)audio.resume()})
+new ResizeObserver(()=>{if(!motion)photograph(visibleState().id,shown,visibleState(),s.angle!=null)}).observe(field)
+
+function piece(r,mini=false){
+ const id=r.id,c=colors[r.choice]||({Ochre:'#a16826',Cherry:'#c24530',Lemon:'#f4c02e',Mint:'#6eba9f'})[r.choice]||'#3d5347'
+ const tag=esc(r.choice||''), ink=(svg)=>'<svg style="color:'+c+'" viewBox="0 0 220 100">'+svg+'</svg>'
+ if(id===1||id===20)return '<div class="piece" style="font-weight:bold;color:#31423e;">'+r.strip.join(id===1?' ':'<br>')+(r.stamp?'<br>№ 0020':'')+'</div>'
+ if(id===3&&['Spools','Tools'].includes(r.choice))return '<span class="tile" style="background-image:var(--paper);background-size:201% 201%;background-position:'+(r.choice==='Spools'?0:100)+'% 0"></span>'
+ if(id===4)return ink('<path stroke-width="2.5" d="M8 71 C52 74 83 7 58 21 S25 93 81 61 S124 13 98 39 S125 87 158 55 Q177 36 171 50 T210 37"/>')
+ if(id===5)return ink(Array.from({length:17},(_,n)=>Array.from({length:7},(_,m)=>'<path stroke="'+([1,2,5].includes(m)?c:'#ceb795')+'" stroke-width="5.5" d="M'+(10+n*12)+' '+(6+m*12)+' l5 10 5 -10"/>').join('')).join(''))
+ if(id===6)return ink('<polyline stroke-width="5" points="'+Array.from({length:160},(_,i)=>[110+i*.59*Math.cos(i*.27),50+i*.27*Math.sin(i*.27)].join(',')).join(' ')+'"/>')
+ if(id===7)return '<div class="piece" style="letter-spacing:.15em;color:white;background:#214677;text-shadow:1px 2px 0 #0009;padding:6px">'+tag+'</div>'
+ if(id===15)return ink('<path fill="#bd9764" stroke="none" d="M14 16H130L163 50L130 84H14Z"/><circle cx="129" cy="50" r="11" fill="#73552a" stroke="#e4ba67" stroke-width="6"/><path stroke-width="5" d="M210 28Q113 40 128 54 T210 71"/>')
+ if(id===17)return ink('<circle cx="110" cy="50" r="42" fill="currentColor"/><ellipse cx="94" cy="34" rx="12" ry="7" fill="#fff9" stroke="none"/>')
+ return tile(id,11)
+}
+function album(){
+ const arr=Object.values(db.album)
+ modal(arr.length===20?'Twenty small things':'The paper album','<p class="soft">'+arr.length+' of 20 pieces'+(arr.length===20?' · The last slip is safe between the pages.':'')+'</p>'+
+ (arr.length?'<div class="grid">'+arr.map(r=>btn('piece'+r.id,piece(r,true)+'<small>'+pad(r.id)+'</small>'+jobs[r.id].sample)).join('')+'</div>':'<p>The first space is for a strip of five consecutive numbers.</p>')+btn('cabinet','Open the cabinet','primary'),'wide')
+}
+function showPiece(id){
+ const r=db.album[id]||commit(s),j=jobs[id]
+ modal(j.sample,'<div class="paper">'+piece(r)+'<div class="piece">'+(id===1||id===20?'':esc(r.proof))+'</div>'+esc(id!==7?r.choice:'')+'</div><p class="hand">'+esc(j.reply)+'</p><p>'+j.relation+'</p><div class="row">'+btn('album','Album','secondary')+btn('listen'+id,'Listen','primary')+'</div>')
+}
+function cabinet(){
+ const name=esc(db.album[7]?.choice||'Workshop')
+ modal('The cabinet','<div class="drawer inside"><p class="piece">'+name+'</p><div class="drawers">'+jobs.slice(1).map(j=>{
+   const played=db.album[j.id],here=j.id===db.state.id
+   return btn('box'+j.id,(played||here?tile(j.id,0):'')+pad(j.id)+'  '+j.name+(played?' ✓':here?' · On the bench':''),'',!played&&!here?'disabled':'')
+ }).join('')+'</div></div>'+btn('home','Return to the bench','primary'),'wide')
+}
+function home(){
+ listen=null;practice=false;s=db.state;past=db.past;historyPoint=db.last
+ panel.close();render()
+}
+function replay(id){
+ practice=true;listen=null;s=create(id);past=[];historyPoint=null;panel.close();render()
+}
+function mix(){
+ modal('Listening bench','<h3>'+jobs[s.id].name+'</h3><p>Tap the machine as often as you like. Your saved repair stays in the cabinet.</p>'+
+ '<div class="row">'+['all','contact','drive','result'].map((k,i)=>btn('layer'+k,['All','Contact','Drive','Result'][i],listen.mode===k?'selected':'')).join('')+'</div>'+
+ ['clean','fixed','finish'].map((k,i)=>btn('part'+k,['Clean','Fit','Run'][i]+' · '+dial(s,k).label,listen.op.key===k?'primary':'secondary')).join('')+
+ btn('slow',listen.slow?'Half speed ✓':'Half speed','secondary')+btn('dismiss','Back to listening','primary'))
+}
+function audition(id){
+ listen={bad:false,slow:false,mode:'all',op:dial({id},'finish')}
+ s=pilot(id);s.choice=db.album[id]?.choice||s.choice;s.peek=true;s.n=99
+ if(id===1)s.value='0099'
+ panel.close();render();mix()
+}
+function switchSound(){
+ const id=s.id
+ listen.bad=!listen.bad;s=listen.bad?create(id):pilot(id)
+ s.choice=db.album[id]?.choice||s.choice;s.peek=true;s.n=99
+ if(id===1)s.value='0099'
+ render()
+}
+function preferences(){
+ const label=(n,t,html)=>'<label class="line">'+t+html+'</label>'
+ const check=(n,t)=>label(n,t,'<input data-pref="'+n+'" type="checkbox" '+(opt[n]?'checked':'')+'>')
+ const range=(n,t,min=0,max=100)=>label(n,t,'<input type="range" data-pref="'+n+'" min="'+min+'" max="'+max+'" value="'+(n==='size'?opt.size:opt[n]*100)+'">')
+ modal('Sound & comfort',check('mute','Sound off')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','Close-up'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
+ (!navigator.vibrate?'<p class="soft">Vibration is unavailable in this browser.</p>':'')+check('smooth','Soften scratches')+check('captions','Sound captions')+check('left','Left-handed tools')+check('reduced','Reduce motion')+range('size','Text size',100,145)+
+ '<p class="soft">Drag on the photograph or use a large button. Lift and continue a long turn. A short press on a handle springs back without a print. Progress stays in this browser.</p>'+btn('dismiss','Done','primary'))
+}
+panel.addEventListener('input',ev=>{
+ const b=ev.target,n=b.dataset.pref;if(!n)return
+ opt[n]=b.type==='checkbox'?b.checked:b.type==='range'?Number(b.value)/(n==='size'?1:100):b.value
+ setup();save()
+})
+panel.addEventListener('click',ev=>{if(ev.target===panel&&ev.clientX<panel.getBoundingClientRect().left)panel.close()})
+function hint(level){
+ const o=current(),j=jobs[s.id]
+ if(ending()){modal('One last step','<p>'+o.note+'</p>'+btn('dismiss',o.label,'primary'));return}
+ s.hint=level;save()
+ let text=hints(s,o)[level-1]
+ if(s.id===1&&level===3&&!s.parts.fixed)text='Brush the digits, then lift the little catch and seat its tip in the deep notch. '+(o.key==='fixed'?'Choose “In the notch”.':'First, '+o.label.toLowerCase()+'.')
+ modal('Hint '+level+' of 3','<p>'+esc(text)+'</p>'+(level>=2?'<canvas id="slowview" width="600" height="400"></canvas>':'')+
+ (level<3?btn('more',level===1?'Show the mechanism':'Guide my hand','primary'):!o.options&&['finish','failure'].includes(o.key)?'':btn('assist','Do this operation','primary'))+btn('dismiss','Try it myself','secondary'))
+ if(level>=2){
+   const canvas=$('slowview'),t=performance.now()
+   function show(now){
+    if(!canvas.isConnected||!panel.open)return
+    let v=view(s,o,(1-Math.cos((now-t)/680))/2,(now-t)/4200)
+    if(s.id===1){v.value='0099';v.kind='turn';v.fixed=level===3}
+    if(opt.reduced)v.p=.68
+    draw(canvas.getContext('2d'),v)
+    if(!opt.reduced)requestAnimationFrame(show)
+   }show(t)
+ }
+}
+
+function tray(){
+ const j=jobs[s.id],o=current(),fit=dial(s,'fixed'),position=dial(s,'aligned')
+ modal('Parts tray','<p class="hand">'+j.owner+'</p><div class="row"><div>'+tile(s.id,4)+'</div><div><small>'+esc(s.tray.length?'In the lined tray':'On the machine')+'</small><h3>'+j.part+'</h3></div></div>'+
+ '<div class="line">Surface <b>'+(s.parts.clean?'Clean':'Untreated')+'</b></div>'+
+ [fit,position].map(d=>'<div class="line">'+d.label+' <b>'+esc(d.options[s.settings[d.key]]||'Unchecked')+'</b></div>').join('')+
+ (o?'<p>'+esc(o.note)+'</p>':'')+
+ '<p class="soft">Touch the object, turn in a circle or drag across it. You can also tap the action button once. The magnifier keeps the moving parts in view.</p>'+
+ (s.tray.length?btn('inspectPart','Inspect '+j.part,'secondary'):'')+
+ (historyPoint&&!s.done?btn('restore','Return to last good test','secondary'):'')+
+ (practice?btn('home','Exit replay','primary'):btn('dismiss','Back to work','primary')))
+}
+function hide(){if(panel.open)panel.close()}
+function choose(i,name){
+ const o=current()
+ if(o?.options?.[i]==='Custom'&&!name){
+  modal('Drawer label','<p>Up to nine letters or numbers.</p><input type="text" id="labelText" maxlength="9" value="BENCH">'+btn('custom','Use this name','primary'))
+  return
+ }
+ hide();auto(o,i,name)
+}
+document.addEventListener('click',ev=>{
+ let el=ev.target.closest('[data-do]');if(!el||motion||el.disabled)return
+ let k=el.dataset.do,j=jobs[s.id],o=current()
+ audio.unlock()
+ if(k==='act')auto(o)
+ if(k==='alt')auto(operations(s)[1])
+ if(k==='batch'){batch=true;auto(o)}
+ if(k==='retry')auto({...j.steps[1],key:'retry'})
+ if(k.startsWith('opt'))choose(+k.slice(3))
+ if(k==='custom')choose(2,$('labelText').value.replace(/[^a-z0-9 -]/gi,'').trim()||'BENCH')
+ if(k==='sound')preferences()
+ if(k==='album')album()
+ if(k==='cabinet')cabinet()
+ if(k==='dismiss'){hide();render()}
+ if(k==='home')home()
+ if(k==='zoom'){s.peek=!s.peek;render()}
+ if(k==='gallery')modal('Study the machine','<p class="soft">Choose a view. The current operation stays in place.</p><div class="gallery">'+Array.from({length:12},(_,i)=>btn('photo'+i,tile(s.id,i),'','aria-label="View '+(i+1)+'"')).join('')+'</div>'+btn('resetAngle','Return to work view','primary'),'wide')
+ if(k.startsWith('photo')||k==='resetAngle'||k==='inspectPart'){
+  s.angle=k==='inspectPart'?4:k==='resetAngle'?null:+k.slice(5);s.peek=false;hide();render()
+ }
+ if(k==='hint'){
+  if(listen)switchSound()
+  else if(s.done&&!ending())audition(s.id)
+  else hint(s.hint||1)
+ }
+ if(k==='more')hint(Math.min(s.hint+1,3))
+ if(k==='assist'){hide();auto(o,o.right)}
+ if(k==='tray')listen?mix():s.done&&!ending()?showPiece(s.id):tray()
+ if(k==='restore'&&historyPoint){s=clone(historyPoint.state);past=past.slice(0,historyPoint.depth);hide();render()}
+ if(k==='undo'){
+   if(listen||practice&&s.done)home()
+   else{
+    if(s.travel)s.travel=0
+    else if(past.length){s=past.pop();if(historyPoint?.depth>past.length)historyPoint=null}
+    render()
+   }
+ }
+ if(k==='next'&&s.done&&s.id<20&&!practice&&!listen){
+  s=create(s.id+1);past=[];historyPoint=null;render();window.scrollTo(0,0)
+ }
+ if(k.startsWith('box')){
+   const id=+k.slice(3)
+   if(db.album[id])modal(jobs[id].name,tile(id,0)+btn('listen'+id,'Listening bench','primary')+btn('replay'+id,'Replay repair','secondary')+btn('piece'+id,'Album piece','secondary'))
+   else home()
+ }
+ if(k.startsWith('listen'))audition(+k.slice(6))
+ if(k.startsWith('piece'))showPiece(+k.slice(5))
+ if(k.startsWith('replay'))replay(+k.slice(6))
+ if(k==='slow'){listen.slow=!listen.slow;mix()}
+ if(k.startsWith('layer')){listen.mode=k.slice(5);mix()}
+ if(k.startsWith('part')){listen.op=dial(s,k.slice(4));hide();render()}
+ if(k==='record')el.textContent=record(audio,$('work'),cv)?'Stop capture':'Record'
+})
+if(params.has('record'))document.body.insertAdjacentHTML('beforeend',btn('record','Record','','style="position:fixed;bottom:0;left:0;background:#112820;color:white"'))
+setup();render()
+if(db.end===3&&s.id===20&&s.done)album()
+if('serviceWorker'in navigator&&location.protocol==='https:'&&!sandbox)navigator.serviceWorker.register('sw.js').catch(()=>{})
+
+if(params.get('qa')==='run')import('./qa.js').then(({campaign})=>campaign({snapshot:()=>JSON.parse(localStorage.getItem(store)),jobs,busy:()=>!!motion}))

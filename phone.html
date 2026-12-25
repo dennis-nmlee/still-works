@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Still Works · viewport lab</title><style>body{display:flex;gap:16px;background:#302f2d}iframe{border:0;flex:none;transform-origin:top left}</style><script type="module">
+const p=new URLSearchParams(location.search)
+for(let [w,h] of [[390,844],[360,740],[320,568]]){
+ const f=document.createElement('iframe');f.width=w;f.height=h;f.src='./?job='+(+p.get('job')||1)+'&fresh';f.title=w+'px practice';document.body.append(f)
+}
+</script><body></body></html>

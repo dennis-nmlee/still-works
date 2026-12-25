@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inspection plate checks</title>
+<style>
+body{margin:2em auto;max-width:54rem;background:#1c2a27;color:#f0e4d0;font:16px/1.5 system-ui}canvas{width:100%;height:auto}pre{white-space:pre-wrap}
+</style>
+<h1>Inspection plates</h1>
+<p>CPU and raster cost of drawing one 900 × 600 inspection plate and immediately reading back a pixel. These figures exclude the rest of the game, layout, compositing and audio. They do not measure frame rate.</p>
+<canvas id="plate" width="900" height="600"></canvas>
+<pre id="result">Drawing the mechanisms…</pre>
+<script type="module">
+import {draw} from './mechanism.js'
+import {jobs} from './jobs.js'
+import {step,create,act,view} from './engine.js'
+const c=document.querySelector('canvas').getContext('2d',{alpha:false,willReadFrequently:true}),output=document.querySelector('pre')
+c.scale(1.5,1.5)
+const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+let calls=0
+function frame(data){
+ const start=performance.now()
+ draw(c,data)
+ c.getImageData(449,299,1,1)
+ const elapsed=performance.now()-start
+ const {a,d,e,f}=c.getTransform()
+ if(a!==1.5||d!==1.5||e||f)throw Error('Leaked transform '+data.id)
+ calls++
+ return elapsed
+}
+try{
+ output.textContent='Job   Steps   Median (ms)   95th percentile (ms)\n'
+ for(let id=1;id<=20;id++){
+  const stats=[],s=create(id)
+  frame(view(s))
+  let n=0
+  while(step(s)){
+   const op=step(s)
+   if(op.options&&op.key!=='style'){
+    for(let j=0;j<op.options.length;j++){
+     if(j===op.right)continue
+     const bad=structuredClone(s)
+     if(act(bad,op.key,j)!=='miss')throw Error('Wrong turn accepted for '+id+' '+op.key)
+     frame(view(bad,op,0,.56))
+    }
+   }
+   for(let k of [0,.32,.58,.88,1])stats.push(frame(view(s,op,k,op.index*.37+k)))
+   if(act(s,op.key,op.right)!==true||++n>30)throw Error('Blocked at '+id+' '+op.key)
+  }
+  if(!s.done||n!==jobs[id].steps.length)throw Error('Missing steps for '+id)
+  stats.sort((a,b)=>a-b)
+  const ms=p=>stats[Math.floor(p*stats.length)].toFixed(2)
+  output.textContent+=String(id).padStart(2,'0')+'      '+n+'      '+ms(.5)+'          '+ms(.95)+'\n'
+  await tick()
+ }
+ output.textContent+='PASS · '+calls+' frames drawn.'
+ document.title='PASS'
+}catch(e){
+ output.textContent+='FAIL '+e.message
+ document.title='FAIL'
+}
+</script>

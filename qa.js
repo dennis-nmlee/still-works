@@ -1,0 +1,51 @@
+// Browser acceptance run. It can use the practice save only.
+export async function campaign({snapshot,jobs,busy}){
+ const b=k=>document.querySelector('[data-do="'+k+'"]')
+ const click=k=>{const t=b(k);if(!t||t.disabled)throw Error('Cannot press '+k);t.click()}
+ const tag=document.createElement('output')
+ tag.style='position:fixed;top:0;left:0;background:white;color:black;z-index:990'
+ document.body.append(tag)
+ const check=(x,msg)=>{if(!x)throw Error(msg)}
+ const idle=async()=>{while(busy())await new Promise(r=>requestAnimationFrame(r))}
+ let n=0,wrongs=0,tests=0
+ try{
+  click('sound')
+  const field=k=>document.querySelector('[data-pref="'+k+'"]')
+  field('mute').click();field('haptics').value=0;field('haptics').dispatchEvent(new Event('input',{bubbles:true}));click('dismiss')
+  check(snapshot().opt.mute&&snapshot().opt.haptics===0,'Silent mode')
+  for(let j of jobs.slice(1)){
+   tag.textContent='Running job '+j.id
+   check(j.id===snapshot().state.id,'Progression')
+   click('hint');click('more');click('more');check(snapshot().state.hint===3,'Hints');click('dismiss')
+   click('zoom');click('zoom');click('gallery');click('photo2');click('gallery');click('resetAngle')
+   const im=new Image();im.src='m'+j.id+'.webp';await im.decode()
+   for(let o of j.steps){
+    if(o.wrong)for(let c=0;c<o.options.length;c++){
+     if(c===o.right)continue
+     click('opt'+c);await idle();wrongs++
+     check(snapshot().state.error,'Uncaught wrong fit')
+    }
+    click(o.options?'opt'+o.right:'act');await idle();n++
+    check(snapshot().state.parts[o.key],j.id+' '+o.key)
+    if(o.key==='open'){click('tray');click('dismiss');check(snapshot().state.tray.length===1,'Tray')}
+    if(o.key==='clean'){click('undo');check(!snapshot().state.parts.clean,'Undo');click('act');await idle()}
+   }
+   check(snapshot().state.done,'Finish '+j.id)
+   if(j.id===20){
+    for(let k=0;k<3;k++){click('act');await idle()}
+    check(document.querySelectorAll('.grid button').length===20,'Album');click('dismiss')
+   }
+   const before=JSON.stringify(snapshot().album)
+   click('cabinet');click('box'+j.id);click('listen'+j.id);click('dismiss')
+   click('act');await idle();click('hint');click('act');await idle();click('undo')
+   check(before===JSON.stringify(snapshot().album),'Listening isolation')
+   click('cabinet');click('box'+j.id);click('replay'+j.id);click('act');await idle();click('home')
+   check(before===JSON.stringify(snapshot().album),'Replay isolation')
+   tests++
+   if(j.id!==20)click('next')
+  }
+  check(snapshot().album[20].stamp==='0020','Last impression')
+  tag.textContent='PASS • '+tests+' jobs • '+n+' actions • '+wrongs+' wrong fits • 20 pieces • replay + listening'
+  document.title=tag.textContent
+ }catch(e){tag.textContent='FAIL '+n+' '+e.message;document.title=tag.textContent;console.error(e)}
+}
