@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>Save and reopen checks</title>
+<style>body{font:16px system-ui;background:#162b24;color:#f2e9d6}iframe{border:none;float:right}pre{white-space:pre-wrap}</style>
+<h2>Repair save and reopen checks</h2><div id="place"></div><pre id="out">Starting a clean test…</pre>
+<script type="module">
+import {jobs} from './jobs.js'
+import {create,act,step,commit,clone} from './engine.js'
+const out=document.getElementById('out'),key='still.test.4.reload'
+let id=0,n=0
+async function reopen(s,last){
+ const target=JSON.stringify({state:s,album:s.done?{[s.id]:commit(s)}:{},past:[],last,end:s.id===20&&s.done?3:0,opt:{mute:true,haptics:0,profile:'soft',left:true,captions:true,size:105,reduced:true}})
+ localStorage.setItem(key,target)
+ let f=document.createElement('iframe')
+ f.width=390;f.height=780
+ f.src='./?qa=reload'
+ let ready=new Promise(r=>f.onload=r)
+ document.getElementById('place').appendChild(f)
+ await ready
+ let doc=f.contentDocument
+ if(doc.getElementById('job')?.textContent!==jobs[id].name)throw Error('job')
+ if(!s.done&&doc.getElementById('note').textContent!==(s.error||step(s).note))throw Error('note')
+ if(!s.done&&!doc.querySelector('[data-do="tray"]').textContent.includes('1'))throw Error('tray')
+ if(JSON.stringify(JSON.parse(localStorage.getItem(key)))!==target)throw Error('save mismatch')
+ f.remove();n++
+}
+try{
+ for(id=1;id<=20;id++){
+  let s=create(id),last=null
+  while(!s.done){
+   let o=step(s)
+   if(o.key==='fixed'){
+     s.hint=2;s.angle=4;await reopen(s,last)
+     act(s,o.key,1-o.right);await reopen(s,last)
+   }
+   if(act(s,o.key,o.right)!==true)throw Error('Cannot set '+o.key)
+   if(o.key==='aligned')last={state:clone(s),depth:0}
+  }
+  await reopen(s,last)
+  out.textContent+='\n'+jobs[id].name+' · matched on three reopens'
+ }
+ document.title='PASS';out.textContent+='\nPASS · '+n+' new documents, 20 jobs.'
+}catch(e){document.title='FAIL';out.textContent+='\nFAIL · '+id+' '+e.message}
+</script>

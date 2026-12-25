@@ -54,11 +54,20 @@ export async function photograph(id,ix,state,full=false){
  let w=cv.width=960,h=cv.height=Math.min(1800,Math.round(960/aspect)),c=cv.getContext('2d')
  let cw=im.width/(front?1:3),ch=im.height/(front?1:4),sx=front?0:cw*(ix%3),sy=front?0:ch*Math.floor(ix/3),edge=front?0:4
  const fill=Math.max(w/cw,h/ch),fit=Math.min(w/cw,h/ch)
- const scale=front?Math.min(fill,fit*1.028):full?fit:Math.min(fill,fit*(ix===0?1.14:1.27))
+ const scale=front?Math.min(fill,fit*1.078):full?fit:Math.min(fill,fit*(ix===0?1.14:1.27))
  const W=cw*scale,H=ch*scale,X=(w-W)/2,Y=(h-H)/2
  if(W<w-1||H<h-1){
-   c.save();c.filter='blur(20px) brightness(.51)'
-   c.drawImage(im,sx+edge,sy+edge,cw-edge*2,ch-edge*2,-40,-40,w+80,h+80);c.restore()
+   c.save()
+   c.fillStyle='#1e3128';c.fillRect(0,0,w,h)
+   c.filter='blur(16px) brightness(.71)'
+   if(X>0){
+     c.drawImage(im,sx+edge,sy+edge,cw*.12,ch-edge*2,-40,Y-40,X+70,H+80)
+     c.drawImage(im,sx+cw*.88-edge,sy+edge,cw*.12,ch-edge*2,w-X-30,Y-40,X+70,H+80)
+   }else{
+     c.drawImage(im,sx+edge,sy+edge,cw-edge*2,ch*.12,X-40,-40,W+80,Y+70)
+     c.drawImage(im,sx+edge,sy+ch*.88-edge,cw-edge*2,ch*.12,X-40,h-Y-30,W+80,Y+70)
+   }
+   c.restore()
  }
  c.drawImage(im,sx+edge,sy+edge,cw-2*edge,ch-2*edge,X,Y,W,H)
  if(front){

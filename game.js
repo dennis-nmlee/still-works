@@ -14,6 +14,7 @@ try{if(!params.has('fresh'))db=JSON.parse(localStorage.getItem(store))||db}catch
 let s=db.state,opt=db.opt,listen=null,practice=false,past=db.past,historyPoint=db.last,saving=true
 let audio=new BenchAudio(), panel=$('panel'),cv=$('mechanism'),ctx=cv.getContext('2d'),field=$('object')
 let motion=null,raf,delay,reportId,alt=0,shown=0,batch=false
+let slowFrames=0,prior=0
 const find=k=>document.querySelector('[data-do="'+k+'"]')
 function save(){
  if(!practice&&!listen){db.state=s;db.past=past;db.last=historyPoint}
@@ -44,18 +45,43 @@ function progress(){
  return (listen?'Listening':practice?'Replay':sandbox?'Practice':s.done?'Restored':'Job')+' '+pad(s.id)+' / 20 <b aria-label="'+n+' of '+j.steps.length+'">'+j.steps.map((o,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</b>'
 }
 function paint(p=s.travel,phase=s.phase,op=current(),state=visibleState(op)){
+ const now=performance.now()
+ if(motion){
+   if(now-prior>24&&now-prior<110)slowFrames++
+   else slowFrames=Math.max(0,slowFrames-.3)
+   if(slowFrames>=4&&cv.width>600){cv.width=600;cv.height=400}
+ }
+ prior=now
  const w=cv.width/600
  ctx.setTransform(w,0,0,w,0,0)
- draw(ctx,{...view(state,op,p,phase),reduced:opt.reduced,time:performance.now()})
+ const data=view(state,op,p,phase)
+ if(state.id===1&&['verify','probe'].includes(op?.key))data.value=p>.62?(state.parts.fixed?'0100':'0000'):'0099'
+ if(state.id===1&&op?.kind==='press'&&motion?.latched&&p<.72)data.value=pad(increment(state.n,coupled(state)).n,4)
+ draw(ctx,{...data,reduced:opt.reduced,time:now})
+ if(ending()&&op){
+   ctx.save()
+   const t=op.key==='pull'?118*p:op.key==='tuck'?-85*p:0
+   ctx.translate(300,op.key==='pull'?190+t:300+t)
+   ctx.rotate(op.key==='tuck'?-.08*p:.02)
+   ctx.shadowColor='#100d0977';ctx.shadowBlur=9
+   ctx.fillStyle='#f6e8c6';ctx.fillRect(-205,-36,410,72)
+   ctx.shadowBlur=0;ctx.fillStyle='#30433f';ctx.font='bold 26px monospace'
+   ctx.textAlign='left';ctx.fillText(s.strip.join('  ·  '),-186,9)
+   if(op.key==='tuck'||op.key==='stamp'&&motion?.latched){
+    ctx.fillStyle='#80392c';ctx.fillText('0020',110,9)
+   }
+   ctx.restore()
+ }
 }
 function tell(op){
  let t=s.error?'Check the fit':s.feedback||''
- if(s.id===1&&s.strip.length)t=(s.parts.preset?'Test strip  ':'Impression  ')+s.strip.join('  ')
+ if(s.id===1&&s.strip.length&&!s.error&&!s.feedback&&(s.parts.preset||!s.parts.open))t=(s.parts.preset?'Test strip  ':'Impression  ')+s.strip.join('  ')
  if(s.id===20&&s.strip.length)t=s.strip.join('  ·  ')+(db.end>=2?'    № 0020':'')
  if(s.id===14&&s.faces)t=s.faces.join(' → ')
  if(s.id===12&&s.degrees)t=s.degrees.map(n=>n+'°').join('  ·  ')
  if(s.id===9&&s.value)t=s.value
  if(op?.key==='stamp')t='14:06  ·  14:18'
+ if(op?.key==='open'&&s.id===1&&s.strip.length>1)t='Last impressions  '+s.strip.join('  ')
  if(listen)t=listen.bad?'Original fault':'Restored'
  if(!t&&s.choice)t=s.choice
  return t
@@ -67,12 +93,12 @@ function render(){
  $('meta').innerHTML=progress()
  $('job').textContent=listen?j.name:end&&db.end===1?'The last impression':j.name
  $('notes').className=first||done?'personal':s.error?'problem':''
- $('note').textContent=listen?(listen.bad?j.clue:j.sounds[2]):done?j.reply:s.error||(first?j.owner:o.note)
+ $('note').textContent=listen?(listen.bad?j.clue:j.sounds[2]):done?j.reply:s.error||(first?j.owner:s.id===1&&o.key==='open'?'Tip the base towards the light to see the row of teeth.':o.note)
  let controls=''
  if(done){
   controls=btn(practice?'home':s.id===20?'album':'next',practice?'Back to workshop':s.id===20?'Open the album':jobs[s.id+1].name+icon('next'),'primary','id="action"')
  }else if(o.options){
-  controls=o.options.map((v,i)=>btn('opt'+i,esc(v),'choice'+(i===s.settings[o.key]?' selected':''),i===0?'id="action"':'')).join('')
+  controls='<div class="optTitle">'+esc(o.label)+'</div>'+o.options.map((v,i)=>btn('opt'+i,esc(v),'choice'+(i===s.settings[o.key]?' selected':''),i===0?'id="action"':'')).join('')
  }else{
   controls=btn('act',icon(['wind','dial'].includes(o.kind)?'turn':o.kind)+esc(o.label),'primary','id="action"')
   if(!listen&&operations(s).length>1)controls+=btn('alt',operations(s)[1].label,'secondary')
@@ -109,8 +135,9 @@ function start(o,choice,x=.5,name=''){
  const v=visibleState(o),e={...view(v,o,s.travel),part:o.label,mode:listen?.mode||'all',x,force:.35,dir:1,speed:.25}
  if(o.options&&o.wrong)e.good=choice===o.right
  if(o.key==='verify')e.good=coupled(s)
+ if(o.kind==='turn'&&s.id===1&&['probe','verify'].includes(o.key))e.value='0099'
  if(v.id===1&&o.kind==='press'){
-  e.wheels=increment(v.n,coupled(v)).wheels
+  e.wheels=increment(v.n,coupled(v)).wheels; if(listen){e.wheels=listen.bad?2:3}
   if(o.key==='failure')e.wheels=2
  }
  motion={o,v,e,name,choice,p:s.travel,at:performance.now(),phase:v.phase,trace:[],latched:false}
@@ -150,7 +177,7 @@ function stop(cancel=false){
  }
  if(listen){
   s.phase=m.phase
-  if(s.id===1){s.n=increment(s.n,!listen.bad).n;s.value=pad(s.n,4)}
+  if(s.id===1){s.n=99;s.value='0099'}
   render();return
  }
  if(ending()){
@@ -241,6 +268,7 @@ function piece(r,mini=false){
  const tag=esc(r.choice||''), ink=(svg)=>'<svg style="color:'+c+'" viewBox="0 0 220 100">'+svg+'</svg>'
  if(id===1||id===20)return '<div class="piece" style="font-weight:bold;color:#31423e;">'+r.strip.join(id===1?' ':'<br>')+(r.stamp?'<br>№ 0020':'')+'</div>'
  if(id===3&&['Spools','Tools'].includes(r.choice))return '<span class="tile" style="background-image:var(--paper);background-size:201% 201%;background-position:'+(r.choice==='Spools'?0:100)+'% 0"></span>'
+ if(id===4&&r.trace?.some(v=>v[1]!==.5))return ink('<polyline stroke-width="2.2" points="'+r.trace.map(([x,y])=>[5+x*210,55+Math.sin(x*44)*10+18*(y-.5)].join(',')).join(' ')+'"/>')
  if(id===4)return ink('<path stroke-width="2.5" d="M8 71 C52 74 83 7 58 21 S25 93 81 61 S124 13 98 39 S125 87 158 55 Q177 36 171 50 T210 37"/>')
  if(id===5)return ink(Array.from({length:17},(_,n)=>Array.from({length:7},(_,m)=>'<path stroke="'+([1,2,5].includes(m)?c:'#ceb795')+'" stroke-width="5.5" d="M'+(10+n*12)+' '+(6+m*12)+' l5 10 5 -10"/>').join('')).join(''))
  if(id===6)return ink('<polyline stroke-width="5" points="'+Array.from({length:160},(_,i)=>[110+i*.59*Math.cos(i*.27),50+i*.27*Math.sin(i*.27)].join(',')).join(' ')+'"/>')
@@ -396,7 +424,7 @@ document.addEventListener('click',ev=>{
  if(k.startsWith('replay'))replay(+k.slice(6))
  if(k==='slow'){listen.slow=!listen.slow;mix()}
  if(k.startsWith('layer')){listen.mode=k.slice(5);mix()}
- if(k.startsWith('part')){listen.op=dial(s,k.slice(4));hide();render()}
+ if(k.startsWith('part')){listen.op={...dial(s,k.slice(4)),options:null};hide();render()}
  if(k==='record')el.textContent=record(audio,$('work'),cv)?'Stop capture':'Record'
 })
 if(params.has('record'))document.body.insertAdjacentHTML('beforeend',btn('record','Record','','style="position:fixed;bottom:0;left:0;background:#112820;color:white"'))
@@ -405,3 +433,21 @@ if(db.end===3&&s.id===20&&s.done)album()
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!sandbox)navigator.serviceWorker.register('sw.js').catch(()=>{})
 
 if(params.get('qa')==='run')import('./qa.js').then(({campaign})=>campaign({snapshot:()=>JSON.parse(localStorage.getItem(store)),jobs,busy:()=>!!motion}))
+// Run an ordinary first repair and capture the game's own frames and master bus.
+if(params.has('record')&&params.has('fresh')&&s.id===1){
+ let d=document.createElement('button');d.textContent='Capture stamp trial';d.style='position:fixed;bottom:0;right:0;background:#102924;color:#fff';document.body.append(d)
+ d.onclick=async()=>{
+  d.remove()
+  if(!record(audio,$('work'),cv))return
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+  await wait(1300)
+  while(!s.done&&s.id===1){
+    const o=current()
+    if(o.key==='fixed'&&!s.error){find('opt0').click();while(motion)await wait(50);await wait(950)}
+    find(o.options?'opt'+o.right:'act').click()
+    while(motion)await wait(50)
+    await wait(o.kind==='press'?480:800)
+  }
+  await wait(1000);record(audio,$('work'),cv)
+ }
+}

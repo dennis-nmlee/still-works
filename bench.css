@@ -70,3 +70,28 @@ small{font-size:.68rem;letter-spacing:.1em}.soft{font-size:.9rem;color:#665f50}.
 @media(max-height:720px) and (max-width:759px){header{height:52px}#card{padding:13px 16px 6px}#notes{margin:4px 0 8px;min-height:2.4em}#sub{margin-top:9px}#bench{min-height:232px}}
 @media(max-width:380px){header{padding-left:9px}.brand{font-size:.94rem;gap:4px}nav button{padding:0}.choice{font-size:.93rem;padding:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}.reduced *{transition:none!important;animation:none!important}
+/* Let desktop use the entire workbench. Keep long part labels readable on narrow screens. */
+#controls button,h1{overflow-wrap:anywhere}
+#card{min-width:0}
+@media(min-width:760px) and (min-height:480px),(min-width:930px){
+ #work{max-width:1130px}
+ main{min-height:min(79vh,770px);grid-template-columns:minmax(0,55fr) minmax(0,45fr)}
+ #sub{gap:5px;flex-wrap:wrap}
+ #card{padding-inline:clamp(22px,3.5vw,56px)}
+ h1{font-size:clamp(1.88rem,3.5vw,3.2rem)}
+}
+@media(min-width:760px) and (max-width:970px){#sub button{font-size:.81rem;gap:4px}#notes.personal #note{font-size:1.7rem}}
+@media(max-width:380px){.brand{font-size:min(.94rem,4.25vw)}#sub button{font-size:.85rem}}
+#action,.choice{line-height:1.28}
+#tell{font-variant-numeric:tabular-nums}
+#tell:empty{display:none}
+#card .try{flex:0 0 54px;border:1px solid #a59472}
+#cut{max-width:min(650px,95%)}.line>b{max-width:55%;text-align:right}
+#controls .choice{flex-basis:30%;padding:10px 8px}
+#controls .choice:nth-child(3){flex-basis:auto}
+#controls .choice:only-child{flex:1}
+#controls .choice.selected{outline:1px dashed #71461d}
+#controls .optTitle{flex:1 0 100%;text-align:left;font-weight:600;font-size:.92em}
+#photo{transition:opacity .2s}
+#cut.show{pointer-events:none}
+#cut.show+#print{display:none}
