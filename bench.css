@@ -95,3 +95,13 @@ small{font-size:.68rem;letter-spacing:.1em}.soft{font-size:.9rem;color:#665f50}.
 #photo{transition:opacity .2s}
 #cut.show{pointer-events:none}
 #cut.show+#print{display:none}
+#object{background:#362516 url(sw-bench.webp) center/cover no-repeat}
+#object canvas:not(#mechanism){position:absolute;inset:0;height:100%;width:100%;display:none}
+#object[data-surface="live"] #live,#object[data-surface="photo"] #photo,#object[data-surface="soft"] #soft,#object[data-surface="press"] #press{display:block}
+#object[data-surface=press]{background:#1b251e url(sw-initial00.webp) center/contain no-repeat}
+#tools [hidden]{display:none}#tools [aria-pressed=true]{background:var(--gold);color:var(--moss)}
+#object.turning{cursor:move}
+#print:not(:empty){position:absolute;bottom:9px;left:50%;background:#f8edcf url(paper.webp) top left/215% auto;color:#2d352e;font:700 clamp(14px,4.1vw,21px)/1.3 ui-monospace,monospace;white-space:pre;padding:9px 14px;box-shadow:0 3px 11px #2613086b;pointer-events:none;filter:sepia(.13)}
+#print:not(:empty){background-image:linear-gradient(177deg,#fffaed,#e3d4b7);border-block:1px dashed #b4a384}
+#tell.above{bottom:64px}
+#object[data-surface=photo] #print{display:none}

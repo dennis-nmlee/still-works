@@ -165,7 +165,7 @@ export class BenchAudio {
     return this;
   }
   unlock(){
-    if(this.fail)return false;
+    if(this.fail||this.opt.mute&&!this.output)return false;
     this.sleep=false;
     try{
       if(!this.output) this._init();
@@ -327,6 +327,17 @@ export class BenchAudio {
     if(n&&e.kind!=='brush'&&(e.kind==='dial'||count<=10))this._vib(6);
     if(e.id===4&&!e.good&&e.kind==='press'&&g.p<.53&&e.p>=.53)this._hit(e,'drive','air',.074,0,1.32);
     if(e.id===7&&e.kind==='press'&&g.p<.41&&e.p>=.41)this._hit(e,'drive','vinyl',.074,0,1.22);
+    if(e.id===1&&e.staged){
+      const thresholds=e.wheels===3?[.345,.527,.715]:e.wheels===2?[.395,.611]:[.50];
+      const u=e.kind==='turn'?e.p:e.latched?1-e.p:0;
+      let deltaTime=0;
+      g.rolls??=0;
+      while(g.rolls<thresholds.length&&u+.007>=thresholds[g.rolls]){
+        const k=g.rolls++;
+        this._hit({...e,x:bound(.63-.092*k)},'drive',['steel','pin','brass'][k],.105-k*.006,deltaTime,1+k*.135);
+        this._vib(7);deltaTime+=.037;
+      }
+    }
     if(e.id===1&&action(e)&&g.p<.43&&e.p>=.43)this._hit(e,'drive','spring',.036,0,1.36);
     g.p=e.p;g.t=t;g.e=e;g.travel+=dist;
   }
@@ -391,7 +402,7 @@ export class BenchAudio {
     }
     if(e.id===1&&e.kind==='turn'){
       h('iron',.077,.008,.92,'drive');
-      this._advance(e,e.good?3:2,.024);this._vib(8);return;
+      if(!e.staged)this._advance(e,e.good?3:2,.024);this._vib(8);return;
     }
     if(e.id===4&&e.kind==='turn'){
       h('steel',.041,0,1.26,'drive');h('rubber',.076,.01,.81,'contact');return;
@@ -496,7 +507,7 @@ export class BenchAudio {
       const rush=e.speed,delay=.107-.064*rush;
       if(e.id===1&&e.kind==='turn')h('spring',.061,delay,1.29,'drive');
       else if(e.id===1) {
-        this._advance(e,g.wheels??(e.good?3:2),delay*.27);
+        if(!e.staged)this._advance(e,g.wheels??(e.good?3:2),delay*.27);
         h('rubber',.078,0,.94);h('paper',.083,.017,.78);
         h('spring',.039+rush*.03,delay,1.03,'drive');
         h(e.good?'steel':'felt',.048+rush*.06,delay+.03,1.07,'drive');

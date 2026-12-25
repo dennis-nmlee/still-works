@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#142622">
 <meta name="description" content="Twenty pocket-sized repairs on a quiet workbench. A tactile, sound-led restoration game.">
 <title>Still Works · The repair bench</title>
-<link rel="preload" href="cover.webp" as="image">
-<link rel="stylesheet" href="bench.css?v=3">
+<link rel="preload" href="sw-initial00.webp" as="image">
+<link rel="stylesheet" href="bench.css?v=5">
 </head>
 <body>
 <div id="work">
@@ -19,11 +19,11 @@
 <section id="bench" aria-label="Machine">
 <div id="object" tabindex="0" role="button" aria-label="Operate machine">
 <canvas id="photo" width="960" height="1200"></canvas>
-<div id="cut"><canvas id="mechanism" width="900" height="600"></canvas></div>
+<canvas id="live"></canvas><canvas id="soft"></canvas><canvas id="press"></canvas><div id="cut"><canvas id="mechanism" width="900" height="600"></canvas></div>
 <div id="print"></div><div id="tell"></div>
 <div id="track"></div>
 </div>
-<div id="tools"><button data-do="gallery" title="Inspect photographs"></button><button data-do="zoom" title="Magnify mechanism"></button></div>
+<div id="tools"><button data-do="gallery" title="Inspect photographs"></button><button data-do="zoom" title="Magnify mechanism"></button><button data-do="orbit" title="Rotate the machine" aria-pressed="false"></button></div>
 </section>
 <section id="card">
 <div id="heading"><div id="meta"></div><h1 id="job"></h1></div>
@@ -36,5 +36,5 @@
 </div>
 <dialog id="panel" aria-labelledby="title"></dialog>
 <noscript>Please enable JavaScript to use the workbench.</noscript>
-<script type="module" src="game.js?v=3"></script>
+<script type="module" src="game.js?v=5"></script>
 </body></html>

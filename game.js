@@ -2,13 +2,13 @@ import {jobs} from './jobs.js'
 import {create,pilot,pad,clone,operations,step,act,dial,view,commit,increment,calibrated,coupled,hints,colors} from './engine.js'
 import {BenchAudio} from './audio.js'
 import {draw} from './mechanism.js'
-import {$,btn,icon,esc,tile,modal,photograph,load} from './ui.js?v=3'
-import {record} from './record.js?v=3'
+import {$,btn,icon,esc,tile,modal,photograph,load} from './ui.js?v=5'
+import {record} from './record.js?v=5'
 
 const params=new URLSearchParams(location.search)
 const test=Number(params.get('job')),sandbox=!!jobs[test]||params.has('qa')||params.has('record')
 const store=sandbox?'still.test.4.'+(params.get('qa')||test||1):'still.workshop.4'
-const fresh=()=>({state:create(jobs[test]?test:1),album:{},past:[],last:null,end:0,opt:{mute:false,contact:.8,mechanism:.85,ambience:0,haptics:.4,profile:'balanced',smooth:false,left:false,captions:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,size:100}})
+const fresh=()=>({state:create(jobs[test]?test:1),album:{},past:[],last:null,end:0,opt:{closeup:true,mute:false,contact:.8,mechanism:.85,ambience:0,haptics:.4,profile:'balanced',smooth:false,left:false,captions:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,size:100}})
 let db=fresh()
 try{if(!params.has('fresh'))db=JSON.parse(localStorage.getItem(store))||db}catch{}
 let s=db.state,opt=db.opt,listen=null,practice=false,past=db.past,historyPoint=db.last,saving=true
@@ -22,6 +22,7 @@ function save(){
 }
 function notice(t){clearTimeout(reportId);$('status').textContent=t;reportId=setTimeout(()=>$('status').textContent='',2800)}
 function setup(){
+
  audio.setup(opt)
  document.body.className=[opt.reduced?'reduced':'',opt.left?'left':''].join(' ')
  document.documentElement.style.fontSize=opt.size+'%'
@@ -44,6 +45,69 @@ function progress(){
  let n=Object.keys(s.parts).length, j=jobs[s.id]
  return (listen?'Listening':practice?'Replay':sandbox?'Practice':s.done?'Restored':'Job')+' '+pad(s.id)+' / 20 <b aria-label="'+n+' of '+j.steps.length+'">'+j.steps.map((o,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</b>'
 }
+import {Stamp} from './stamp.js'
+import {Bench} from './workshop.js'
+import {Software} from './software.js'
+let stage,soft,turning=false,orbitTouch=null,rendererId=0
+const strip=$('print'),live=$('live'),fallback=$('soft'),press=$('press')
+function refresh(){if(!motion)paint()}
+const stampView=new Stamp(press,refresh)
+let forceSoft=params.has('software')||params.get('qa')==='rapid'
+live.addEventListener('webglcontextlost',ev=>{ev.preventDefault();forceSoft=true;refresh()})
+live.addEventListener('webglcontextrestored',()=>{stage=null;forceSoft=false;refresh()})
+function surface(name){
+ if(field.dataset.surface!==name)field.dataset.surface=name
+}
+function setSlip(state,op,p){
+ let items=null
+ if(state.id===1&&!listen){
+   if(op?.key==='stamp') items=[...s.strip,...(motion?.latched?['0020']:[])]
+   else{
+    items=state.strip.slice()
+    if(motion?.latched&&op?.kind==='press')items.push(op.key==='failure'?'0000':op.key==='again'?'0001':pad(state.n,4))
+    if(!state.parts.preset&& !['again','open','failure','retry'].includes(op?.key))items=null
+   }
+ }else if(state.id===20&&state.strip?.length)items=[...state.strip,...(db.end>=2?['0020']:[])]
+ const str=items?.join('  ')||''
+ if(strip.textContent!==str)strip.textContent=str
+ strip.className=state.id===20||op?.key==='stamp'?'arrival':''
+ strip.style.transform=op?.key==='tuck'?'translate(-50%,'+(p*135)+'%)':op?.key==='pull'?'translate(-50%,'+(-100+100*p)+'%)':'translateX(-50%)'
+ $('tell').classList.toggle('above',!!str)
+}
+function physical(state,op,p,phase){
+ const k=op?.key||'',data=view(state,op,p,phase)
+ if(k==='style'&&motion&&op?.options){
+   const preview=motion.name||op.options[motion.choice]
+   data.color=colors[preview]||data.color;state={...state,choice:preview}
+ }
+ const wrong=motion&&op?.wrong?motion.choice!==op.right:!!state.error
+ if(state.id===1&&['again','open','retry'].includes(k))state={...state,n:k==='open'?1:0}
+ const d={...data,key:k,state,latched:!!motion?.latched,moving:!!motion,wrong,choice:motion?.choice??state.settings[k]??null,
+  reduced:opt.reduced,left:opt.left,peek:!!state.peek,detail:opt.closeup!==false,orbit:state.orbit||0,tilt:state.tilt||0,listening:!!listen,done:state.done&&!listen&&!ending()}
+ if(state.id===1&&k==='fixed'&&!motion&&wrong)d.p=1
+ if(rendererId!==state.id){if(rendererId===1)stampView.clear();rendererId=state.id}
+ setSlip(state,op,p)
+ if(state.angle!=null&&!motion&&!ending()&&!state.peek){surface('photo');return true}
+ let low=params.has('lite')||!!motion&&slowFrames>=5
+ const cssW=field.clientWidth||360,cssH=field.clientHeight||440
+ const ratio=Math.min(devicePixelRatio||1,(state.id===1?740:low?414:790)/Math.max(cssW,cssH))
+ const w=Math.max(10,Math.round(cssW*ratio)),h=Math.max(10,Math.round(cssH*ratio))
+ if(state.id===1){surface('press');return stampView.draw(d,w,h)}
+ d.low=low
+ if(!forceSoft){
+  try{
+   stage ||= new Bench(live,refresh)
+   stage.draw(d,w,h)
+   surface('live');return true
+  }catch(err){console.warn('Using CPU rendering',err);forceSoft=true}
+ }
+ try{
+  soft ||= new Software(fallback)
+  soft.draw(d,w,h)
+  surface('soft');return true
+ }catch(err){console.error(err);return false}
+}
+
 function paint(p=s.travel,phase=s.phase,op=current(),state=visibleState(op)){
  const now=performance.now()
  if(motion){
@@ -52,6 +116,8 @@ function paint(p=s.travel,phase=s.phase,op=current(),state=visibleState(op)){
    if(slowFrames>=4&&cv.width>600){cv.width=600;cv.height=400}
  }
  prior=now
+ if(physical(state,op,p,phase)){$('cut').classList.remove('show');return}
+ surface('photo');$('cut').classList.add('show')
  const w=cv.width/600
  ctx.setTransform(w,0,0,w,0,0)
  const data=view(state,op,p,phase)
@@ -93,7 +159,7 @@ function render(){
  $('meta').innerHTML=progress()
  $('job').textContent=listen?j.name:end&&db.end===1?'The last impression':j.name
  $('notes').className=first||done?'personal':s.error?'problem':''
- $('note').textContent=listen?(listen.bad?j.clue:j.sounds[2]):done?j.reply:s.error||(first?j.owner:s.id===1&&o.key==='open'?'Tip the base towards the light to see the row of teeth.':o.note)
+ $('note').textContent=listen?(listen.bad?j.clue:j.sounds[2]):done?j.reply:s.error||(first?j.owner:s.id===1&&o.key==='open'?'Look along the wheels. Which brass catch sits at an angle?':o.note)
  let controls=''
  if(done){
   controls=btn(practice?'home':s.id===20?'album':'next',practice?'Back to workshop':s.id===20?'Open the album':jobs[s.id+1].name+icon('next'),'primary','id="action"')
@@ -113,20 +179,24 @@ function render(){
  setButton('tray',done?'Result':listen?'Mix':'Tray'+(s.tray.length?' · 1':''),false,done?'album':listen?'sound':'tray')
  setButton('hint',done?'Listen':listen?'Compare':'Hint',false,done?'listen':listen?'turn':'hint')
  find('hint').className=s.misses>=2?'nudge':''
- find('zoom').innerHTML=icon(s.peek?'back':'zoom')
- find('zoom').setAttribute('aria-label',s.peek?'Back to photograph':'Magnify mechanism')
+ find('zoom').innerHTML=icon(s.peek||s.angle!=null?'back':'zoom')
+ find('orbit').hidden=v.id===1||s.angle!=null
+ if(find('orbit').hidden)turning=false
+ find('orbit').setAttribute('aria-pressed',String(turning))
+ field.classList.toggle('turning',turning)
+ find('zoom').setAttribute('aria-label',s.peek||s.angle!=null?'Return to work view':'Magnify mechanism')
  if(practice&&!s.done&&!listen)$('controls').insertAdjacentHTML('beforeend',btn('home','Leave replay','minor'))
  let ix=s.angle??(done?10:o?.photo||0)
  if(end)ix=o.photo
  if(!listen&&!done&&s.id===1&&s.angle==null&&o.key==='open')ix=0
  shown=ix
- photograph(v.id,ix,v,s.angle!=null).then(ok=>{if(ok===false){s.peek=true;$('cut').classList.add('show');notice('Working offline in the mechanism view.')}})
+ if(s.angle!=null)photograph(v.id,ix,v,true).then(ok=>{if(ok===false){s.angle=null;refresh();notice('That reference image is not cached yet.')}})
  field.setAttribute('aria-label',o?.label||'See result')
- $('tell').textContent=done?s.proof:tell(o)
+ $('tell').textContent=turning?'Drag to turn · Tap the arrow to work':s.angle!=null?'Reference view · Tap the back arrow to work':done&&s.id!==1?s.proof:tell(o)
  $('cut').classList.toggle('show',!!(s.peek||listen||s.travel))
  $('track').style.width=s.travel*100+'%'
  paint()
- if(first&&s.id===1)load('m1.webp').catch(()=>{})
+ if(v.id===1&&!s.error&&!listen&&s.strip.length&&(!o||['press','lift'].includes(o?.kind))&&!opt.captions&&s.angle==null)$('tell').textContent=''
  save()
 }
 
@@ -135,14 +205,17 @@ const rotate=k=>['turn','dial','wind','pluck','test'].includes(k)
 const quiet=o=>o.key==='tuck'
 function start(o,choice,x=.5,name=''){
  if(motion||!o)return
+ if(turning||s.angle!=null){turning=false;s.angle=null;render()}
  audio.unlock()
  const v=visibleState(o),e={...view(v,o,s.travel),part:o.label,mode:listen?.mode||'all',x,force:.35,dir:1,speed:.25}
  if(o.options&&o.wrong)e.good=choice===o.right
  if(o.key==='verify')e.good=coupled(s)
- if(o.kind==='turn'&&s.id===1&&['probe','verify'].includes(o.key))e.value='0099'
+ if(o.kind==='turn'&&s.id===1&&['probe','verify'].includes(o.key)){e.value='0099';e.staged=true;e.wheels=o.key==='verify'?3:2}
  if(v.id===1&&o.kind==='press'){
   e.wheels=increment(v.n,coupled(v)).wheels; if(listen){e.wheels=listen.bad?2:3}
   if(o.key==='failure')e.wheels=2
+  if(o.key==='again'||o.key==='retry')e.wheels=1
+  e.staged=true
  }
  motion={o,v,e,name,choice,p:s.travel,at:performance.now(),phase:v.phase,trace:[],latched:false}
  if(!quiet(o))audio.touch(e)
@@ -153,9 +226,11 @@ function start(o,choice,x=.5,name=''){
 }
 function move(p,x){
  const m=motion;if(!m)return
- let {o,e,v}=m,t=performance.now(),dp=p-m.p
+ let {o,e,v}=m,t=performance.now()
+ if(o.kind==='press'&&m.latched)p=Math.min(p,m.p)
+ let dp=p-m.p
  if(Math.abs(dp)<.0001)return
- e.p=p;e.dir=dp>0?1:-1;e.force=.28+.65*p;e.x=x??e.x
+ e.latched=m.latched;e.p=p;e.dir=dp>0?1:-1;e.force=.28+.65*p;e.x=x??e.x
  e.speed=bound(Math.abs(dp)*300/Math.max(6,t-m.at))
  m.at=t;m.p=p
  if(o.kind==='write'&&m.trace.length<120)m.trace.push([p,e.x])
@@ -193,7 +268,7 @@ function stop(cancel=false){
  const old=clone(s)
  let changed
  if(o.key==='retry'){
-  s.strip.push(pad(s.n++,4));s.strip=s.strip.slice(-2);s.value=pad(s.n,4);changed=true
+  s.strip.push('0001');s.n=1;s.strip=s.strip.slice(-2);s.value='0001';changed=true
  }else changed=act(s,o.key,choice,m.name)
  if(!changed){batch=false;notice('The test caught a problem. Check the last setting in the tray.');render();return}
  past.push(old)
@@ -211,13 +286,21 @@ function animate(m){
  if(!m)return
  if(params.get("qa")==="rapid"){move(1);stop();return}
  const {o}=m,slow=listen?.slow||o.key==='slow'
- const duration=params.get('qa')==='run'?20:(opt.reduced?260:rotate(o.kind)?820:o.kind==='press'?520:640)*(slow?2:1)
- const base=m.p,t0=performance.now(),spring=['press','snap','fit'].includes(o.kind)
+ const special=m.v.id===1&&o.kind==='press'
+ const duration=params.get('qa')==='run'?20:special&&!opt.reduced?((m.e.wheels>1?1830:1000)*(slow?2:1)):(opt.reduced?260:rotate(o.kind)?820:o.kind==='press'?520:640)*(slow?2:1)
+ const base=m.p,t0=performance.now(),spring=['press','snap'].includes(o.kind)
  function tick(t){
   if(m!==motion)return
-  const u=bound((t-t0)/duration),q=spring?Math.min(u/.72,1):u
-  const p=spring&&u>.72?1-((u-.72)/.28)**2:base+(1-base)*(.5-.5*Math.cos(Math.PI*q))
-  if(spring&&u>.72&&!m.latched)move(1)
+  const u=bound((t-t0)/duration)
+  if(special){
+   if(u>=.46&&!m.latched)move(1)
+   move(u<.46?.5-.5*Math.cos(Math.PI*u/.46):u<.54?1:1-(u-.54)/.46)
+   if(u>=1)stop();else raf=requestAnimationFrame(tick)
+   return
+  }
+  const q=spring?Math.min(u/.65,1):u
+  const p=spring&&u>.65?1-((u-.65)/.35)**2:base+(1-base)*(.5-.5*Math.cos(Math.PI*q))
+  if(spring&&u>.65&&!m.latched)move(1)
   move(bound(p))
   if(u>=1)stop();else raf=requestAnimationFrame(tick)
  }
@@ -226,7 +309,9 @@ function animate(m){
 function auto(o,choice,name){if(!motion)animate(start(o,choice,.5,name))}
 let finger
 field.addEventListener('pointerdown',ev=>{
- if(finger||motion||ev.button>0)return
+ if(finger||motion||orbitTouch||ev.button>0)return
+ if(turning){ev.preventDefault();field.setPointerCapture(ev.pointerId);orbitTouch={id:ev.pointerId,x:ev.clientX,y:ev.clientY,ori:s.orbit||0,tilt:s.tilt||0};return}
+ if(s.angle!=null){s.angle=null;render();return}
  const o=current();if(!o||o.options)return
  ev.preventDefault()
  const a=field.getBoundingClientRect(),x=ev.clientX-a.x,y=ev.clientY-a.y
@@ -235,6 +320,7 @@ field.addEventListener('pointerdown',ev=>{
  finger={id:ev.pointerId,x,y,dx:x,dy:y,a,t:performance.now(),p:m.p,dist:0,angle:Math.atan2(y-a.height/2,x-a.width/2),sweep:0}
 })
 field.addEventListener('pointermove',ev=>{
+ if(orbitTouch?.id===ev.pointerId){s.orbit=orbitTouch.ori+(ev.clientX-orbitTouch.x)*.012;s.tilt=Math.min(.94,Math.max(-.46,orbitTouch.tilt+(ev.clientY-orbitTouch.y)*.008));paint();return}
  const f=finger;if(ev.pointerId!==f?.id||!motion)return
  const {a}=f,x=ev.clientX-a.x,y=ev.clientY-a.y,k=motion.o.kind
  const dx=x-f.dx,dy=y-f.dy
@@ -250,24 +336,34 @@ field.addEventListener('pointermove',ev=>{
  f.dx=x;f.dy=y;move(bound(p),bound(x/a.width))
 })
 field.addEventListener('pointerup',ev=>{
+ if(ev.pointerId===orbitTouch?.id){orbitTouch=null;save();return}
  if(ev.pointerId!==finger?.id)return
  const f=finger;finger=null
  if(f.dist<5&&performance.now()-f.t<820)animate(motion)
- else stop()
+ else if(motion?.o.kind==='press'&&motion.p>0){
+   const m=motion,from=m.p,t0=performance.now(),duration=opt.reduced?75:Math.max(120,(m.latched?(m.e.wheels>1?650:355):305)*from)
+   function springBack(t){
+    if(m!==motion)return
+    const u=bound((t-t0)/duration)
+    move(from*(1-u)**1.35)
+    if(u===1)stop();else raf=requestAnimationFrame(springBack)
+   }raf=requestAnimationFrame(springBack)
+ }else stop()
 })
-field.addEventListener('pointercancel',()=>{if(finger){finger=null;stop(true)}})
+field.addEventListener('pointercancel',()=>{orbitTouch=null;if(finger){finger=null;stop(true)}})
 field.addEventListener('click',ev=>{
+ if(turning)return
  const o=current()
  if(!o)showPiece(s.id)
  else if(o.options)notice('Choose a position below the machine.')
  else if(ev.detail===0&&!motion)auto(o)
 })
 field.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)field.click()}})
-function sleep(){finger=null;stop(true);batch=false;audio.suspend();save()}
+function sleep(){orbitTouch=null;finger=null;stop(true);batch=false;audio.suspend();save()}
 document.addEventListener('visibilitychange',()=>document.hidden?sleep():audio.resume())
 window.addEventListener('pagehide',sleep)
 window.addEventListener('pageshow',()=>{if(!document.hidden)audio.resume()})
-new ResizeObserver(()=>{if(!motion)photograph(visibleState().id,shown,visibleState(),s.angle!=null)}).observe(field)
+new ResizeObserver(()=>{if(!motion){if(s.angle!=null)photograph(visibleState().id,shown,visibleState(),true);paint()}}).observe(field)
 
 function piece(r,mini=false){
  const id=r.id,c=colors[r.choice]||({Ochre:'#a16826',Cherry:'#c24530',Lemon:'#f4c02e',Mint:'#6eba9f'})[r.choice]||'#3d5347'
@@ -333,11 +429,11 @@ function switchSound(){
 }
 function preferences(){
  const label=(n,t,html)=>'<label class="line">'+t+html+'</label>'
- const check=(n,t)=>label(n,t,'<input data-pref="'+n+'" type="checkbox" '+(opt[n]?'checked':'')+'>')
+ const check=(n,t)=>label(n,t,'<input data-pref="'+n+'" type="checkbox" '+((n==='closeup'?opt[n]!==false:opt[n])?'checked':'')+'>')
  const range=(n,t,min=0,max=100)=>label(n,t,'<input type="range" data-pref="'+n+'" min="'+min+'" max="'+max+'" value="'+(n==='size'?opt.size:opt[n]*100)+'">')
  modal('Sound & comfort',check('mute','Sound off')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','Close-up'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
- (!navigator.vibrate?'<p class="soft">Vibration is unavailable in this browser.</p>':'')+check('smooth','Soften scratches')+check('captions','Sound captions')+check('left','Left-handed tools')+check('reduced','Reduce motion')+range('size','Text size',100,145)+
- '<p class="soft">Drag on the photograph or use a large button. Lift and continue a long turn. A short press on a handle springs back without a print. Progress stays in this browser.</p>'+btn('dismiss','Done','primary'))
+ (!navigator.vibrate?'<p class="soft">Vibration is unavailable in this browser.</p>':'')+check('smooth','Soften scratches')+check('captions','Sound captions')+check('left','Left-handed tools')+check('closeup','Close-up on stamp return')+check('reduced','Reduce motion')+range('size','Text size',100,145)+
+ '<p class="soft">Drag on the machine or use a large button. Lift and continue a long turn. A short press on a handle springs back without a print. Progress stays in this browser.</p>'+btn('dismiss','Done','primary'))
 }
 panel.addEventListener('input',ev=>{
  const b=ev.target,n=b.dataset.pref;if(!n)return
@@ -402,7 +498,8 @@ document.addEventListener('click',ev=>{
  if(k==='cabinet')cabinet()
  if(k==='dismiss'){hide();render()}
  if(k==='home')home()
- if(k==='zoom'){s.peek=!s.peek;render()}
+ if(k==='zoom'){if(s.angle!=null){s.angle=null;s.peek=false}else s.peek=!s.peek;render()}
+ if(k==='orbit'){turning=!turning;render()}
  if(k==='gallery')modal('Study the machine','<p class="soft">Choose a view. The current operation stays in place.</p><div class="gallery">'+Array.from({length:12},(_,i)=>btn('photo'+i,tile(s.id,i),'','aria-label="View '+(i+1)+'"')).join('')+'</div>'+btn('resetAngle','Return to work view','primary'),'wide')
  if(k.startsWith('photo')||k==='resetAngle'||k==='inspectPart'){
   s.angle=k==='inspectPart'?4:k==='resetAngle'?null:+k.slice(5);s.peek=false;hide();render()
@@ -445,7 +542,7 @@ setup();render()
 if(db.end===3&&s.id===20&&s.done)album()
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!sandbox)navigator.serviceWorker.register('sw.js').catch(()=>{})
 
-if(['rapid','run'].includes(params.get('qa')))import('./qa.js?v=3').then(({campaign})=>campaign({snapshot:()=>JSON.parse(localStorage.getItem(store)),jobs,busy:()=>!!motion}))
+if(['rapid','run'].includes(params.get('qa')))import('./qa.js?v=5').then(({campaign})=>campaign({snapshot:()=>JSON.parse(localStorage.getItem(store)),jobs,busy:()=>!!motion}))
 // Run an ordinary first repair and capture the game's own frames and master bus.
 if(params.has('record')&&params.has('fresh')&&s.id===1){
  let d=document.createElement('button');d.textContent='Capture stamp trial';d.style='position:fixed;bottom:0;right:0;background:#102924;color:#fff';document.body.append(d)

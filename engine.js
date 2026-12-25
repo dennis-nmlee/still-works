@@ -2,7 +2,7 @@ import {advance,proof} from "./output.js"
 import {jobs} from './jobs.js'
 export const pad=(v,n=2)=>String(v).padStart(n,'0')
 export const clone=x=>JSON.parse(JSON.stringify(x))
-export const create=id=>({id,parts:{},settings:{},tests:[],tray:[],choice:'',hint:0,misses:0,error:'',peek:false,angle:null,phase:0,travel:0,n:0,strip:[],done:false,value:id===1?'0000':id===14?'12:58':'',trace:[]})
+export const create=id=>({id,parts:{},settings:{},tests:[],tray:[],choice:'',hint:0,misses:0,error:'',peek:false,angle:null,phase:0,travel:0,n:id===1?99:0,strip:[],done:false,value:id===1?'0099':id===14?'12:58':'',trace:[]})
 export const operations=s=>{
  if(s.done)return []
  let a=jobs[s.id].steps, i=a.findIndex(v=>!s.parts[v.key])
@@ -32,7 +32,8 @@ export function stamp(s){
 export function run(s,k){
  const a=s.parts,g=closed(s)
  if(s.id===1){
-  if(k==='failure'||k==='again'||k.startsWith('print')||k==='finish')stamp(s)
+  if(k==='failure'||k==='again'){s.n=increment(k==='failure'?99:0,coupled(s)).n;s.value=pad(s.n,4);s.strip.push(s.value)}
+  if(k.startsWith('print')||k==='finish')stamp(s)
   if(k==='verify')s.value=pad(increment(99,coupled(s)).n,4)
   if(k==='preset'){s.n=98;s.strip=[];s.value='0098'}
  }

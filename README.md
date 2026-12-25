@@ -2,11 +2,11 @@
 
 [Play on GitHub Pages](https://dennis-nmlee.github.io/still-works/)
 
-Press the wooden handle. Check the first impression against the two already on the paper. Touch a photograph or use the large controls. A magnifier keeps the moving parts visible. The overlapping pictures open a set of twelve views of the current machine. Open the drawer icon for the cabinet.
+Press the wooden handle. Watch the two nines roll over and listen for the missing third click. The magnifier moves in close. On jobs 2–20 tap the circular arrow and drag to turn or tilt the machine, then tap the arrow again to work. The picture icon opens twelve reference views per machine. The drawer icon opens the cabinet.
 
 ## Play and sound
 
-- Swipe down on the stamp. A partial stroke returns without printing. A short tap completes one stroke. Turn a crank in a circle or use a short line. Pause, lift and regrip. Drag a brush in either direction.
+- Swipe down on the stamp. A partial stroke returns without printing. Guide the handle up slowly to separate the wheel clicks. Turn off the close-up on return in Sound & comfort if you prefer the wide view. A short tap completes one stroke. Turn a crank in a circle or use a short line. Pause, lift and regrip. Drag a brush in either direction.
 - Each machine has two fit decisions. Try a position and inspect the result. You can choose another on the spot. Undo and the last successful test are local to the repair.
 - The speaker opens volume, impact profile, captions, haptics, reduced motion, handedness and text options. Sound begins on interaction. Vibration depends on browser support. The web version has no native iPhone haptics.
 - Once a test is complete, the cabinet lets you listen to the machine, compare its fault, revisit cleaning or replay the repair without losing your original piece. A local browser save holds the campaign. Clearing site data removes it. Private browsing can discard it.
@@ -18,15 +18,21 @@ Use a current browser. From the directory containing index.html run `python3 -m 
 
 ## Edit and test
 
-- jobs.js contains the English repair cards, owner notes, diagnostic text, choice outcomes and hint sources. engine.js contains persistent state, operation dependencies and the numbering, ink and loop models. output.js contains the other functional tests. game.js binds events and handles the campaign. mechanism.js, ui.js and audio.js render them.
+- jobs.js contains the English repair cards, owner notes, diagnostic text, choice outcomes and hint sources. engine.js contains persistent state, operation dependencies and the numbering, ink and loop models. output.js contains the other functional tests. game.js binds events and handles the campaign. workshop.js, lathe.js, lighting.js and modelsA.js through modelsC.js implement the 3D workbench. software.js draws the same assembly without WebGL. stamp.js and frames.js select rendered regions. ui.js, mechanism.js and audio.js handle the interface, optional diagrams and sound.
 - [Browser playtest](RELEASE.md) · [Mechanism notebook](REFERENCES.md) · [Sound notes](SOUND.md) · [All twenty results](TESTS.md)
-- [Isolated job](https://dennis-nmlee.github.io/still-works/?job=5) accepts numbers 1 through 20. Append `&fresh` for an empty practice state. The ordinary campaign uses a separate local storage entry.
-- Run `node test.mjs` and `node audio-offline.mjs` on a current Node version. Optional renderer tests use `node mech.cjs` with @napi-rs/canvas installed. [Accelerated UI checks](https://dennis-nmlee.github.io/still-works/?qa=run&fresh) exercise the game through its controls in a separate test save. [Audio](https://dennis-nmlee.github.io/still-works/audio.html), [cutaways](https://dennis-nmlee.github.io/still-works/mech.html) and [phone viewport lab](https://dennis-nmlee.github.io/still-works/phone.html) run in a browser.
+- [Isolated job](https://dennis-nmlee.github.io/still-works/?job=5) accepts numbers 1 through 20. Append `&fresh` for an empty practice state. The ordinary campaign uses a separate local storage entry. Add &software to use the CPU renderer or &lite to cap GPU resolution.
+- Run `node test.mjs`, `node motion-test.mjs` and `node audio-offline.mjs` on a current Node version. Optional renderer tests use `node mech.cjs` with @napi-rs/canvas installed. [Accelerated UI checks](https://dennis-nmlee.github.io/still-works/?qa=run&fresh) exercise the game through its controls in a separate test save. [Audio](https://dennis-nmlee.github.io/still-works/audio.html), [cutaways](https://dennis-nmlee.github.io/still-works/mech.html) and [phone viewport lab](https://dennis-nmlee.github.io/still-works/phone.html) run in a browser.
 - `?record&fresh` exposes a local gameplay recorder for supported browsers. It recomposes live game canvases and text and captures only the game audio bus. No microphone or upload is used.
+
+## Rendering and sources
+
+The stamp has 582 pre-rendered full images and matching regions. Its 27 plunger positions, two return branches, brush path, carry pick, selector and final ticket settings share a Blender model. Load each set of images as needed. The [art source](stamp-art.zip) includes a packed animated scene, geometry generator, render and atlas scripts and credits.
+
+The other 19 machines use perspective 3D geometry with joint transforms, a shadow map, rough surface textures and environment reflections. WebGL 2 uses instanced geometry. A more economical software rasterizer keeps the same mechanisms available on devices without WebGL 2. Each operation drives its own travel from the player's gesture. The pitch and yaw persist separately for each active repair. The workshop background is a render from the stamp scene. The lighting probe is derived from the Blender interior environment by Greg Zaal (Poly Haven, CC0). Oswald and DM Mono are used on the rendered stamp under the SIL Open Font License 1.1. Font notices are in the art source.
 
 ## Art, sound and scope
 
-The cover and 20 atlases of 12 photographic-style views each, plus paper, walnut and two still lifes, are original AI-generated images made for this project using OpenAI image generation. The photographic views are illustrative. They can differ in lettering, part details and perspective. Use the interactive cutaway and on-screen readings for the actual game state. The cutaways are original layered Canvas drawings, not free-rotating 3D scans. Audio is generated from motion with original Web Audio synthesis, including individual music-box pitches. No material was sampled from research footage.
+The cover and 20 atlases of 12 photographic-style views each, plus paper, walnut and two still lifes, are original AI-generated images made for this project using OpenAI image generation. The photographic views are illustrative. They can differ in lettering, part details and perspective. The primary view uses the animated model. Diagrams remain available in the hints. The optional cutaways are original layered Canvas drawings. Audio is generated from motion with original Web Audio synthesis, including individual music-box pitches. No material was sampled from research footage.
 
 The Lora and Caveat typefaces are bundled as Latin subsets under their respective SIL Open Font Licenses in Lora-OFL.txt and OFL.txt. The code and artwork are supplied for this game. No separate open-source licence is granted for them.
 

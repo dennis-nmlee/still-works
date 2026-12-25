@@ -1,6 +1,6 @@
 export const $=id=>document.getElementById(id)
 export const esc=t=>String(t??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))
-const signs={
+const signs={orbit:'M17 8l4 2-2 4 M19 10c-2-5-17-4-17 2 0 5 11 7 16 4 M12 2v5 M12 17v5',
 sound:'M3 9H7L12 5V19L7 15H3Z M16 8 Q20 12 16 16 M19 5 Q26 12 19 19',
 muted:'M3 9H7L12 5V19L7 15H3Z M16 9L22 15 M22 9L16 15',
 album:'M12 6Q8 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q16 3 12 6V20',

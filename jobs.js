@@ -11,7 +11,7 @@ function job(id,name,owner,reply,sample,part,clue,relation,sounds,steps){
 job(1,'Numbering stamp','It always goes wrong here.','I can finish the raffle books tonight.','Raffle ticket','Carry pawl','Watch the next wheel when the nines roll over.','The left catch should fall into the deep notch beside the nine. Watch the gap on the return stroke.','Wood creaks, then the pad lands|A missing click after the nines|Three wheels step together',`
 failure press 0|Press the stamp|The last ticket reads 0099. What comes next?
 again press 1|Try another print|0000. The two nines turned, but the next wheel stayed still.
-open lift 3|Turn it over|0001. Tip the base towards the light to see the row of teeth.
+open lift 3|Inspect the catches|0001. Bring the catches into the light to see the row of teeth.
 +clean brush 5|Brush the digits|Sweep the old ink out of the narrow grooves.
 +probe turn 4|Rock the handle|Compare the short catch on the left with the two that drop.
 fixed fit 7|Seat the catch|At nine the gap is deep. Where should the small tip rest?|On the rim/In the notch|1|The tip rides above the tooth. The hundreds wheel stays still.|The catch drops as far as its neighbour.

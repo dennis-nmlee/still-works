@@ -11,7 +11,7 @@ async function reopen(s,last){
  localStorage.setItem(key,target)
  let f=document.createElement('iframe')
  f.width=390;f.height=780
- f.src='./?qa=reload'
+ f.src='./?qa=reload&software'
  let ready=new Promise(r=>f.onload=r)
  document.getElementById('place').appendChild(f)
  await ready

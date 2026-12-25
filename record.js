@@ -22,6 +22,8 @@ function layout(element,mechanism){
  const c=frame.getContext('2d',{alpha:false})
  const part=id=>element.querySelector('#'+id)||document.getElementById(id)
  const text=id=>part(id)?.textContent?.replace(/\s+/g,' ').trim()||''
+ const bench=new Image()
+ bench.src="sw-bench.webp"
  const shade=c.createLinearGradient(0,0,0,115)
  shade.addColorStop(0,'rgba(6,15,12,.89)');shade.addColorStop(1,'rgba(6,15,12,0)')
  function photo(img,h){
@@ -46,8 +48,16 @@ function layout(element,mechanism){
  function paint(moving){
    const visible=mechanism?.width&&mechanism.height&&(moving||mechanism.getClientRects().length>0&&getComputedStyle(mechanism).visibility!=='hidden'&&Number(getComputedStyle(mechanism.parentElement).opacity)>.05)
    c.fillStyle='#20382f';c.fillRect(0,0,540,810)
-   photo(part('photo'),visible?270:630)
-   if(visible)c.drawImage(mechanism,0,270,540,360)
+   const surface=part('object').dataset.surface
+   if(surface==='live'||surface==='soft'){
+     if(bench.naturalWidth)photo(bench,630)
+     photo(part(surface),630)
+   }else if(surface==='press')photo(part('press'),630)
+   else {photo(part('photo'),visible?270:630);if(visible)c.drawImage(mechanism,0,270,540,360)}
+   if(text('print')){
+     c.fillStyle='#f8ecca';c.fillRect(62,567,416,48);c.fillStyle='#243838';c.font='bold 24px monospace'
+     c.textAlign='center';c.fillText(text('print'),270,600,390);c.textAlign='left'
+   }
    c.fillStyle=shade;c.fillRect(0,0,540,115)
    c.fillStyle='#ebcf9e';c.font='bold 15px system-ui';c.fillText('S T I L L   W O R K S',25,32)
    c.fillStyle='#fff8e6';c.font='30px Georgia,serif';c.fillText(text('job'),24,71,492)
