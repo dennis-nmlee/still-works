@@ -36,14 +36,18 @@ function art(i){
 const arrow=icon('next')
 const action=(k,t)=>btn(k,t+arrow,'primary')
 const minor=(k,t)=>btn(k,t,'textAction')
-export function createStory({db,fast,showAlbum,home,save,render,setScore}){
+export function createStory({db,fast,showAlbum,home,save,render,setScore,unlocked}){
  const root=$('story'),work=$('work'),opt=db.opt,st=db.story
  const complete=()=>db.end===3&&!!db.album[20]
  const advanced=()=>!!st.started||db.state.id>1||Object.keys(db.state.parts).length>0||db.state.travel
  const chapter=()=>Math.floor((db.state.id-1)/4)
  let page='',reader=false,choice=false,creditBack='',altEnding=false
  function music(){
-  return btn('score',musicIcon+'<span>Music '+(opt.music&&!opt.mute?'on':'off')+'</span>','scoreToggle','aria-pressed="'+!!(opt.music&&!opt.mute)+'"')
+  // A returning player needs one gesture before the browser can play audio.
+  const on=opt.music&&!opt.mute&&opt.volume>0
+  const armed=on&&unlocked()
+  const label=armed?'Music on':on?'Play music':'Music off'
+  return btn('score',musicIcon+'<span>'+label+'</span>','scoreToggle','aria-pressed="'+!!armed+'"')
  }
  function screen(name,markup){
   if($('panel').open)$('panel').close()
@@ -146,9 +150,9 @@ export function createStory({db,fast,showAlbum,home,save,render,setScore}){
  }
  function handle(k){
   if(k==='score'){
-   if(opt.mute){opt.mute=false;opt.music=true}else opt.music=!opt.music
-   if(opt.music&&!opt.volume)opt.volume=.5
    const b=root.querySelector('[data-do="score"]')
+   opt.music=b.getAttribute('aria-pressed')!=='true'
+   if(opt.music){opt.mute=false;if(!opt.volume)opt.volume=.55}
    b.querySelector('span').textContent='Music '+(opt.music&&!opt.mute?'on':'off')
    b.setAttribute('aria-pressed',String(!!opt.music&&!opt.mute))
    save();setScore();return true

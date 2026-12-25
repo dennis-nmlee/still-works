@@ -1,4 +1,5 @@
-import {BenchAudio} from './audio.js';
+import {BenchAudio} from './audio.js?v=7';
+import {Score} from './score.js?v=9';
 const el=document.querySelector('#log');el.textContent='';
 const rate=44100,write=s=>el.textContent+=s+'\n';
 const assert=(ok,info)=>{if(!ok)throw new Error(info)};
@@ -45,6 +46,26 @@ async function fixture(seconds,seq,settings={}){
   const out=stereo(pcm);
   assert(out.peak<.99,'Peak clipped');
   return {...out,logs};
+}
+async function music(mode,seconds){
+  if(document.hidden){
+    write('Return to this tab to check the music.')
+    await new Promise(resolve=>document.addEventListener('visibilitychange',resolve,{once:true}))
+  }
+  const ctx=new OfflineAudioContext(2,at(5),rate)
+  const bench=new BenchAudio({context:ctx,clock:()=>0})
+  const opt={...testSettings,music:true,volume:.55}
+  bench.setup(opt)
+  const score=new Score(bench,msg=>{throw Error(msg)})
+  score.allow()
+  await score.sync(mode,opt)
+  const src=score.voice?.player
+  assert(src?.loop&&Math.abs(src.buffer.duration-seconds)<.15,mode+' duration or loop flag')
+  const out=stereo(await ctx.startRendering())
+  const main=stats(out.mono,0,5)
+  assert(out.peak<.99&&main.rms>.0001,mode+' missing or clipped')
+  write(mode+' · '+seconds+' s · decoded and mixed · first 5 s peak '+db(out.peak).toFixed(1)+' dBFS')
+  return out.peak
 }
 async function run(){
   let peakAll=0;
@@ -113,6 +134,16 @@ async function run(){
   },{profile:'close',contact:1,mechanism:1});
   peakAll=Math.max(peakAll,fast.peak);
   write('Mute is digital zero. Rapid drive peak '+db(fast.peak).toFixed(1)+' dBFS.');
+  for(const [name,duration] of [['sunday',62],['bench',132]]){
+    peakAll=Math.max(peakAll,await music(name,duration))
+  }
+  if(new URLSearchParams(location.search).has('full')){
+    const {checkListening}=await import('./listening-check.js')
+    const r=await checkListening(write)
+    assert(r.cases===395&&r.comparisons===20,'Missing listening checks')
+    write(r.cases+' audible combinations · '+r.comparisons+' distinct fault comparisons')
+    peakAll=Math.max(peakAll,10**(r.maxStereoPeakDBFS/20))
+  }
   write('PASS • overall peak '+db(peakAll).toFixed(1)+' dBFS');document.title='PASS';
 }
 run().catch(e=>{write('FAIL '+e.message+'\n'+e.stack);document.title='FAIL'});

@@ -2,6 +2,14 @@
 
 [Play on GitHub Pages](https://dennis-nmlee.github.io/still-works/)
 
+## Listening at the bench · version 9
+
+Music starts off. Tap **Music off** on the cover to hear the story score. If you return with music enabled, tap **Play music** or continue your repair to start playback. The music softens when you touch a machine. During the music box, the last printing sequence, the ending and Listening mode, the score makes way for the mechanism.
+
+Open a finished repair from the cabinet and choose **Listening bench**. **Run** operates the machine. **Sample** is available when the last action uses the result separately, such as shading with a sharpened pencil. Use **Mix** for individual sounds. The choices match the movement. A cloth has only its touch sound. **Compare** switches between the fault and the repair. Your original work stays in the album.
+
+[Run the audio checks](https://dennis-nmlee.github.io/still-works/audio.html?full) to render both scores and test all 395 Listening combinations in the browser. Keep this tab in front while it runs. It measures digital audio with the speakers silent.
+
 ## Workshop light · version 8
 
 All nineteen machines after the stamp now share the light and materials of the workshop. Turn the [twin-lens camera](https://dennis-nmlee.github.io/still-works/?job=3&fresh) to catch the window in the finder, wind the [music box](https://dennis-nmlee.github.io/still-works/?job=13&fresh) or follow a ribbon of peel around the [apple](https://dennis-nmlee.github.io/still-works/?job=6&fresh). These links start separate practice sessions. Your campaign stays where you left it.

@@ -8,6 +8,18 @@ OpenAI Sound generated two original instrumentals for Still Works. The Spare Key
 
 `score.js` shares the Web Audio output, eases the music down to 19% of its current level during contact and brings it back after release. Listening mode, the music box and the last printing sequence leave space for the mechanism. The closing scene stays quiet. The score can return in the credits. Sound & comfort controls the music independently of contact and mechanism levels.
 
+## Returning to the game
+
+A music volume of zero switches background music off. Raising it from zero re-enables the score. The cover also restores a usable level in one tap. Saved music preferences cannot start sound until a new gesture, so a returning player sees **Play music**. The master mute still covers both sounds and music.
+
+When the page goes into the background, the game keeps the music position and detaches every playing and fading source before suspending audio. Returning starts one loop at the saved position. The score can intentionally crossfade between different tracks when a chapter changes.
+
+## Listening
+
+The original cabinet offered the same four channels for every movement. On a cleaning pass, for instance, Drive and Result had no event to play. The current menu only shows channels for the selected action. Switching to an action without the selected channel returns to All. When the gumball chute is blocked, there is no impact to isolate.
+
+Run uses the working test. The buttonholer sews, the pen fills, the label maker embosses, the stapler fastens, the sharpener turns, the eyelet press crimps and the pigeon clock records an arrival. Each keeps its previous final operation under Sample. Listening starts on a separate copy of the mechanism and keeps its paper, thread or other material in position.
+
 ## Controls and sound path
 
 A gesture creates a touch, moves through a normalized stroke, optionally reaches its working stop, then releases. Crossing a tooth position triggers a detent. If a frame crosses several teeth, the engine interpolates their spacing within a short scheduling window. Surface speed and load affect the friction envelope and filter. Friction decays without another move event. The stamp's optional `wheels` count governs its return clicks. The mechanism flag changes the fault cue. Reversing direction changes travel and timbre.
@@ -29,3 +41,16 @@ Serve the game over HTTP and open `audio.html` to render stereo and mono checks 
 ## Animated workshop retest
 
 The browser fixture checks two separate paths. A silent start leaves the audio graph uninitialised. Muting after the first stroke suppresses the next gesture. Restoring sound makes a later stroke audible in the rendered signal. In the previous build Chromium 141 rendered the full set with a maximum peak of −8.3 dBFS and a rapid drive peak of −9.2 dBFS. The five repeated-contact tests had onsets within 6.6 ms of their scheduled times. These are positions in the offline waveform. They exclude input and output device latency.
+
+## Version 9 checks
+
+For a browser signal check, run [audio.html?full](audio.html?full) on a secure site or localhost. It measures sound internally without playing to your speakers. It decodes both complete music files, renders their first five seconds through the master output, checks the 20 fault and repair pairs, the five 30-contact sequences, holds and mute, then tests all offered Listening choices. Allow the page to finish before changing tabs.
+
+For repeated tests with Node, Playwright Chromium and a local copy on port 8080, run these commands in the project folder.
+
+```sh
+SCORE_URL=http://127.0.0.1:8080/ node score-test.cjs
+LISTEN_URL=http://127.0.0.1:8080/ node listening-test.cjs
+```
+
+The first test uses the real-time audio context, normal-speed input and a temporary browser profile. It measures a full press with music, tests two simulated interruptions, and checks mute, saved zero volume and subsequent playback. The second uses stereo 44.1 kHz offline contexts and checks mono fold-down, isolation and distinctions between the 20 fault and restored runs. These measurements cannot establish the quality of a phone speaker or a headset.

@@ -5,11 +5,12 @@ import {draw} from './mechanism.js'
 import {$,btn,icon,esc,tile,modal,photograph,load} from './ui.js?v=5'
 import {record} from './record.js?v=5'
 
-import {createStory,after} from './story.js?v=8'
+import {createStory,after} from './story.js?v=9'
 import {panBench,snapshot} from './travel.js?v=8'
 import {turns as rotate,phaseAt,regrip,fitting,lineTo,flourish} from './hands.js'
-import {offlineCard,inspectCache,saveAll} from './offline.js?v=8'
-import {Score} from './score.js?v=6'
+import {offlineCard,inspectCache,saveAll} from './offline.js?v=9'
+import {Score} from './score.js?v=9'
+import {listeningLayers,listeningParts,runKey,listeningState} from './listening.js'
 const params=new URLSearchParams(location.search)
 const test=Number(params.get('job')),sandbox=!!jobs[test]||params.has('qa')||params.has('record')
 const store=sandbox?'still.test.4.'+(params.get('qa')||test||1):'still.workshop.4'
@@ -22,6 +23,7 @@ if(withStory){
  db.story??={enabled:true,started:false,pending:false}
  db.opt.music??=false;db.opt.volume??=.55
 }
+if(db.opt.volume===0)db.opt.music=false
 let s=db.state,opt=db.opt,listen=null,practice=false,past=db.past,historyPoint=db.last,saving=true
 let audio=new BenchAudio(), panel=$('panel'),cv=$('mechanism'),ctx=cv.getContext('2d'),field=$('object')
 const score=new Score(audio,notice)
@@ -119,7 +121,7 @@ function physical(state,op,p,phase){
    const preview=motion.name||op.options[motion.choice]
    data.color=colors[preview]||data.color;state={...state,choice:preview}
  }
- const wrong=motion&&op?.wrong?motion.choice!==op.right:!!state.error
+ const wrong=listen?listen.bad:motion&&op?.wrong?motion.choice!==op.right:!!state.error
  if(state.id===1&&['again','open','retry'].includes(k))state={...state,n:k==='open'?1:0}
  const d={...data,key:k,state,latched:!!motion?.latched,moving:!!motion,wrong,choice:motion?.choice??state.settings[k]??null,
   fast,pace:opt.pace,reduced:opt.reduced,left:opt.left,peek:!!state.peek,detail:opt.closeup!==false,orbit:state.orbit||0,tilt:state.tilt||0,listening:!!listen,done:state.done&&!listen&&!ending()}
@@ -195,7 +197,7 @@ function tell(op){
  if(s.id===9&&s.value)t=s.value
  if(op?.key==='stamp')t=s.strip.join('  ·  ')
  if(op?.key==='open'&&s.id===1&&s.strip.length>1)t='Last impressions  '+s.strip.join('  ')
- if(listen)t=listen.bad?'Original fault':'Restored'
+ if(listen)t=(listen.bad?'Original fault':'Restored')+(listen.mode==='all'?'':' · '+listen.mode)
  if(!t&&s.choice)t=s.choice
  return t
 }
@@ -207,7 +209,7 @@ function render(){
  $('meta').innerHTML=progress()
  $('job').textContent=listen?j.name:end&&db.end===1?'The last impression':j.name
  $('notes').className=first||done?'personal':s.error?'problem':''
- $('note').textContent=listen?(listen.bad?j.clue:j.sounds[2]):done?j.reply:s.error||(first?j.owner:s.id===1&&o.key==='open'?'Watch the last wheel turn back to zero. Which brass catch sits at an angle?':o.note)
+ $('note').textContent=listen?(listen.bad?j.clue:o.key===runKey(s.id)?j.sounds[2]:o.note):done?j.reply:s.error||(first?j.owner:s.id===1&&o.key==='open'?'Watch the last wheel turn back to zero. Which brass catch sits at an angle?':o.note)
  let controls=''
  if(done){
   controls=btn(practice?'home':s.id===20?'album':'next',practice?'Back to workshop':s.id===20?'Open the album':jobs[s.id+1].name+icon('next'),'primary','id="action"')
@@ -319,6 +321,7 @@ function stop(cancel=false){
  }
  if(m.repeat){render();return}
  if(listen){
+  s.travel=0
   s.phase=m.phase
   if(s.id===1){s.n=99;s.value='0099'}
   render();return
@@ -498,11 +501,11 @@ field.addEventListener('click',ev=>{
 })
 field.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)field.click()}})
 function sleep(){
- batch=false;score.silence();orbitTouch=null;finger=null
+ batch=false;score.suspend();orbitTouch=null;finger=null
  if(motion)stop(!motion.latched)
  held=null;audio.suspend();save()
 }
-function wake(){if(!document.hidden){audio.resume();setScore()}}
+function wake(){if(!document.hidden){audio.resume();score.resume();setScore()}}
 document.addEventListener('visibilitychange',()=>document.hidden?sleep():wake())
 window.addEventListener('pagehide',sleep)
 window.addEventListener('pageshow',wake)
@@ -541,23 +544,31 @@ function rehearsal(){
  if(m){m.repeat=true;animate(m)}
 }
 function mix(){
- modal('Listening bench','<h3>'+jobs[s.id].name+'</h3><p>Tap the machine as often as you like. Your saved repair stays in the cabinet.</p>'+
- '<div class="row">'+['all','contact','drive','result'].map((k,i)=>btn('layer'+k,['All','Contact','Drive','Result'][i],listen.mode===k?'selected':'')).join('')+'</div>'+
- ['clean','fixed','finish'].map((k,i)=>btn('part'+k,['Clean','Fit','Run'][i]+' · '+dial(s,k).label,listen.op.key===k?'primary':'secondary')).join('')+
+ const key=listen.op.key,labels={all:'All',contact:'Contact',drive:'Drive',result:'Result'}
+ const layers=listeningLayers(s.id,key,listen.bad)
+ const text=s.id===17&&listen.bad&&key==='finish'?'The jammed wheel turns without dropping a sweet.':layers.length===2?'This movement only makes contact sounds.':'Choose a sound, then tap the machine to hear it.'
+ modal('Listening bench','<h3>'+jobs[s.id].name+'</h3><p>'+text+'</p>'+
+ '<div class="row">'+layers.map(k=>btn('layer'+k,labels[k],listen.mode===k?'selected':'','aria-pressed="'+(listen.mode===k)+'"')).join('')+'</div>'+
+ listeningParts(s.id).map(([k,title])=>btn('part'+k,title+' · '+dial(s,k).label,key===k?'primary':'secondary','aria-pressed="'+(key===k)+'"')).join('')+
  btn('slow',listen.slow?'Half speed ✓':'Half speed','secondary')+btn('dismiss','Back to listening','primary'))
 }
+function selectSound(id,key,first=false){
+ const prev=s
+ s=listeningState(id,key,listen.bad,db.album[id])
+ s.peek=first||prev.peek
+ if(!first){s.orbit=prev.orbit;s.tilt=prev.tilt}
+ listen.op={...dial(s,key),options:null,wrong:null}
+ if(!listeningLayers(id,key,listen.bad).includes(listen.mode))listen.mode='all'
+ hide();render()
+}
 function audition(id){
- listen={bad:false,slow:false,mode:'all',op:dial({id},'finish')}
- s=pilot(id);s.choice=db.album[id]?.choice||s.choice;s.peek=true;s.n=99
- if(id===1)s.value='0099'
- panel.close();render();mix()
+ listen={bad:false,slow:false,mode:'all'}
+ selectSound(id,runKey(id),true)
+ mix()
 }
 function switchSound(){
- const id=s.id
- listen.bad=!listen.bad;s=listen.bad?create(id):pilot(id)
- s.choice=db.album[id]?.choice||s.choice;s.peek=true;s.n=99
- if(id===1)s.value='0099'
- render()
+ listen.bad=!listen.bad
+ selectSound(s.id,listen.op.key)
 }
 function preferences(){
  const label=(n,t,html)=>'<label class="line">'+t+html+'</label>'
@@ -570,7 +581,12 @@ function preferences(){
 }
 panel.addEventListener('input',ev=>{
  const b=ev.target,n=b.dataset.pref;if(!n)return
+ const wasZero=opt.volume===0
  opt[n]=b.type==='checkbox'?b.checked:b.type==='range'?Number(b.value)/(n==='size'?1:100):b.value
+ if(n==='volume'&&(wasZero||opt.volume===0)){
+   opt.music=opt.volume>0
+   panel.querySelector('[data-pref=music]').checked=opt.music
+ }
  if(n==='music'&&opt.music&&!opt.volume){opt.volume=.55;panel.querySelector('[data-pref=volume]').value=55}
  score.allow();setup();if(!opt.mute)audio.unlock();save()
 })
@@ -675,11 +691,11 @@ document.addEventListener('click',ev=>{
  if(k.startsWith('replay'))replay(+k.slice(6))
  if(k==='slow'){listen.slow=!listen.slow;mix()}
  if(k.startsWith('layer')){listen.mode=k.slice(5);mix()}
- if(k.startsWith('part')){listen.op={...dial(s,k.slice(4)),options:null};hide();render()}
+ if(k.startsWith('part'))selectSound(s.id,k.slice(4))
  if(k==='record')el.textContent=record(audio,$('work'),cv)?'Stop capture':'Record'
 })
 if(params.has('record'))document.body.insertAdjacentHTML('beforeend',btn('record','Record','','style="position:fixed;bottom:0;left:0;background:#112820;color:white"'))
-if(withStory)story=createStory({db,fast,showAlbum:album,home,save,render,setScore})
+if(withStory)story=createStory({db,fast,showAlbum:album,home,save,render,setScore,unlocked:()=>!!score.gesture})
 setup();render()
 if(story)story.cover()
 else if(db.end===3&&s.id===20&&s.done)album()

@@ -4,6 +4,23 @@
 
 This release uses a ray-traced numbering stamp and nineteen interactive 3D assemblies. The case, moving parts and lighting stay together during play. Open the picture icon for the existing 240 photographic-style studies. Some details differ from the interactive models.
 
+## Audio and music · version 9
+
+The music switch reflects zero volume and whether playback needs a tap. Backgrounding the app disconnects both current and fading music sources before suspension. The cabinet offers only the channels that make a sound for the selected action. Seven machines now have separate Run and Sample buttons.
+
+| Check | Local Chromium result |
+|---|---|
+| Normal repair audio | All 287 operations, 41 extra incorrect fits and 12 alternate customisations produced stereo and mono signals at two simulated stroke lengths. No clipping across 680 rendered cases. |
+| Listening bench | 395 offered combinations produced sound in both stereo and mono. The 80 cleaning, 120 fitting, 159 operating and 36 sample combinations all passed. All 20 pairs of original and restored machines produced distinct event sequences when run. |
+| Music and controls | Both the 62-second story and 132-second bench tracks reached the master output. Verified master mute, unmute, zero volume, reload and one-tap restoration. |
+| Simultaneous sound | During the first stamp at normal speed, music fell to 19% of its starting level. The meter detected music and effects together and observed recovery past 95% after release. |
+| Interruptions | Two simulated page suspensions preserved position within 60 ms and resumed with one track. |
+| Offline | Saved and reloaded all 103 media files. |
+
+[Browser signal test](audio.html?full) · [Sound and test details](SOUND.md)
+
+Tests used a desktop browser, including a 390 × 844 emulated touch viewport. They do not measure physical speaker volume, device latency, iOS audio session behaviour, headphone comfort or vibration.
+
 ## Light and motion · version 8
 
 The stamp uses pre-rendered Blender frames. Jobs 2–20 combine detailed moving meshes with light traced through each assembly and shading calculated during play. The new fields add 3.52 MB across all nineteen jobs. The game loads only the current machine’s field during ordinary play. A full offline copy of the game is about 26.4 MB.
