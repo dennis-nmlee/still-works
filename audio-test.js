@@ -24,7 +24,9 @@ async function fixture(seconds,seq,settings={}){
   const ctx=new OfflineAudioContext(2,at(seconds),rate);
   const bench=new BenchAudio({context:ctx,clock:()=>t});
   bench.setup({...testSettings,...settings});
-  assert(bench.unlock(),'Context failed');
+  const opened=bench.unlock();
+  if(settings.mute)assert(!opened&&!bench.output&&!bench.fail,'Muted start created audio nodes or failed');
+  else assert(opened,'Context failed');
   const logs=[],trigger=bench._hit.bind(bench);
   bench._hit=(e,bus,name,amp,offset=0,...args)=>{
     if(bench._listen(e,bus))logs.push([bus,name,t+offset]);
@@ -93,7 +95,19 @@ async function run(){
   assert(stats(paused.mono,.48,.72).peak<.0001,'Stationary press sounded');
   write('No print on rocking. Hold is silent at >240 ms.');
   const muted=await fixture(1.6,(_,play)=>play(1,'press',.2,.8,true),{mute:true});
-  assert(muted.peak===0,'Mute output');
+  assert(muted.peak===0&&muted.logs.length===0,'Muted start produced sound');
+  const toggled=await fixture(3.5,(a,play,at)=>{
+    play(1,'press',.2,.32,true);
+    at(.85);a.setup({mute:true});
+    play(1,'press',1.2,.32,true);
+    at(2);a.setup({mute:false});assert(a.unlock(),'Could not resume sound');
+    play(1,'press',2.3,.32,true);
+  });
+  assert(stats(toggled.mono,1.2,1.95).peak<.000001,'Sound leaked while muted');
+  assert(!toggled.logs.some(row=>row[2]>=1.2&&row[2]<2),'Muted contact was triggered');
+  assert(stats(toggled.mono,2.3,3.3).rms>.001,'Unmuted stroke silent');
+  peakAll=Math.max(peakAll,toggled.peak);
+  write('Muted start created no audio nodes. Live mute and re-enable passed.');
   const fast=await fixture(4,(_,play)=>{
     for(let i=0;i<14;i++)play(5,'turn',.2+.21*i,.18,true,{force:1,speed:1});
   },{profile:'close',contact:1,mechanism:1});
