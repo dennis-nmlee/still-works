@@ -13,7 +13,7 @@ assert(['localhost','127.0.0.1'].includes(new URL(base).hostname))
  p.setDefaultTimeout(45000)
  p.on('pageerror',e=>errors.push(e.message))
  const tap=k=>p.locator('[data-do='+k+']').first().tap()
- await p.goto(base+'?v=7')
+ await p.goto(base+'?v=8')
  await p.waitForFunction(()=>navigator.serviceWorker.controller!=null)
  await tap('direct')
  await tap('sound')
@@ -36,7 +36,7 @@ assert(['localhost','127.0.0.1'].includes(new URL(base).hostname))
  await tap('act')
  await p.waitForFunction(()=>JSON.parse(localStorage['still.workshop.4']).state.parts.again)
  const stats=await p.evaluate(async()=>{
-  const keys=await (await caches.open('still-works-7')).keys()
+  const keys=await (await caches.open('still-works-8')).keys()
   const files=keys.filter(r=>/\.(webp|mp3|woff2)$/.test(r.url))
   const missing=[]
   for(const f of files){
@@ -45,7 +45,7 @@ assert(['localhost','127.0.0.1'].includes(new URL(base).hostname))
   }
   return {count:files.length,missing}
  })
- assert.equal(stats.count,84)
+ assert.equal(stats.count,103)
  assert.deepEqual(stats.missing,[])
  assert.deepEqual(errors,[])
  console.log('PASS offline reload, persisted stamp, reference photo, second strike and',stats.count,'media files')

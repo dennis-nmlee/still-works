@@ -1,8 +1,9 @@
-import {vertex,fragment,depthFrag} from './lighting.js'
-import {Assembly,unit,shape,pi,aim,add,projection,multiply,cos,sin,point} from './lathe.js'
-import {modelsA} from './modelsA.js'
-import {modelsB} from './modelsB.js'
-import {modelsC} from './modelsC.js'
+import {Radiance,access} from './radiance.js'
+import {vertex,fragment,depthFrag} from './lighting.js?v=8'
+import {Assembly,unit,shape,pi,aim,add,projection,multiply,cos,sin,point} from './lathe.js?v=8'
+import {modelsA} from './modelsA.js?v=8'
+import {modelsB} from './modelsB.js?v=8'
+import {modelsC} from './modelsC.js?v=8'
 
 function program(gl,v,f){
  const p=gl.createProgram()
@@ -85,9 +86,13 @@ class Atlas{
  reset(){this.cells.clear();this.g.clearRect(0,0,1024,1024);this.dirty=true}
 }
 export function repairTool(R,s,target){
- if(!s.moving||!['cloth','brush'].includes(s.kind)||!target||s.p<.015||s.p>.99)return
+ if(!s.moving||!['cloth','brush'].includes(s.kind)||!target||s.p<=0||s.p>=1)return
  const [x,y,z,r]=target,h=sin(s.p*pi),left=s.left?-1:1
- const tip=[x+(s.p-.5)*r*1.45, y+.06+.07*sin(s.p*pi*5),z+.04]
+ // A tool approaches from the player's side, then lifts clear on return.
+ // Carry it outside the frame before retiring the mesh, even at macro scale.
+ const edge=Math.min(s.p,1-s.p),u=Math.max(0,1-edge/.185),out=u*u*(3-2*u)
+ const yaw=(dirs[s.id]?.[0]||0)+(s.orbit||0),side=left*out*10
+ const tip=[x+(s.p-.5)*r*1.45+cos(yaw)*side,y+.06+.07*sin(s.p*pi*5)+3.2*out,z+.04-sin(yaw)*side]
  const v=unit([1.3*left,.87,1.1]),at=n=>add(tip,v,n+.28*(1-h))
  if(s.kind==='cloth'){
    for(let j=0;j<4;j++)R.ball(...add(at(.09),[0,j*.055,j*.046]),.38-j*.034,.136,.21,'fabric')
@@ -113,7 +118,8 @@ export function build(R,s){
 export const dirs={2:[.37,.54],3:[.34,.18],4:[.28,.54],5:[.41,.68],6:[.27,.31],7:[.12,.59],8:[.45,.39],9:[.26,.56],10:[.42,.33],11:[.31,.38],12:[.43,.39],13:[.21,.73],14:[.28,.22],15:[.44,.31],16:[.22,.34],17:[.26,.17],18:[.26,.2],19:[.22,.47],20:[.29,.46]}
 // The two renderers share the same lens, fitting and motion. Never derive the
 // framing from a moving crank or needle. Only reconsider it at a rest pose.
-const lens=Math.tan(.205),panMs=1400
+export const panMs=2260
+const lens=Math.tan(.205)
 const look=(a,b)=>[sin(a)*cos(b),sin(b),cos(a)*cos(b)]
 const lerp=(a,b,t)=>a+(b-a)*t
 const blend=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t))
@@ -173,23 +179,24 @@ export class WorkshopCamera{
   const ratio=!fresh&&Math.abs(aspect/prev.aspect-1)<.004?prev.aspect:aspect
   const origin=peek?target.slice(0,3):center
   const distance=peek?Math.max(2.4,(target[3]||1.32)/(Math.min(ratio,1)*lens)):fit(size,base,ratio)
-  const goal={size,center,origin,distance,aspect:ratio,macro:+peek}
+  const lift=s.id===3&&peek&&['target','aligned','focus'].includes(s.key)?1.16-el:0
+  const goal={size,center,origin,distance,aspect:ratio,macro:+peek,lift}
   if(instant){
    this.id=s.id;this.current=this.goal=goal;this.from=null
    this.yaw=s.orbit||0;this.pitch=s.tilt||0
   }else if(prev.size!==size||prev.aspect!==ratio||prev.macro!==+peek||
-       prev.distance!==distance||prev.origin.some((v,i)=>v!==origin[i])){
+       prev.lift!==lift||prev.distance!==distance||prev.origin.some((v,i)=>v!==origin[i])){
    // A second tap or an undo starts at the last frame the player saw.
-   this.from=this.current;this.start=t;this.goal=goal
+   this.from=this.current;this.start=t;this.goal=goal;this.duration=panMs*(s.pace==="extra"?1.45:s.pace==="brisk"?.81:1)
   }
   if(this.from){
    // A background tab or a stalled software renderer must not skip the
    // rest of a pan on the first frame back. Stretch only that long gap.
-   if(this.start<t)this.start+=Math.max(0,t-this.last-125)
-   const a=this.from,b=this.goal,u=Math.min(1,Math.max(0,(t-this.start)/panMs))
-   const f=u*u*(3-2*u)
+   if(this.start<t)this.start+=Math.max(0,t-this.last-78)
+   const a=this.from,b=this.goal,u=Math.min(1,Math.max(0,(t-this.start)/this.duration))
+   const f=u*u*u*(10+u*(6*u-15))
    // Interpolating logarithmic distance gives uniform perceived zoom.
-   this.current={size:blend(a.size,b.size,f),center:blend(a.center,b.center,f),
+   this.current={lift:lerp(a.lift,b.lift,f),size:blend(a.size,b.size,f),center:blend(a.center,b.center,f),
     origin:blend(a.origin,b.origin,f),aspect:lerp(a.aspect,b.aspect,f),
     distance:a.distance*(b.distance/a.distance)**f,macro:lerp(a.macro,b.macro,f)}
    if(u===1){this.current=this.goal;this.from=null}
@@ -201,7 +208,7 @@ export class WorkshopCamera{
   const yaw=Math.atan2(sin(dy),cos(dy)),turning=Math.abs(yaw)+Math.abs(dp)>.0006
   if(turning){
    // Limit angular travel after a skipped display refresh, even on a fast flick.
-   const k=Math.min(1-Math.exp(-dt/76),dt*.0032/Math.hypot(yaw,dp))
+   const k=Math.min(1-Math.exp(-dt/115),dt*.00165/Math.hypot(yaw,dp))
    this.yaw+=yaw*k;this.pitch+=dp*k
   }else{this.yaw=s.orbit||0;this.pitch=s.tilt||0}
   this.last=t
@@ -209,7 +216,7 @@ export class WorkshopCamera{
   if(this.active&&this.pending==null&&this.refresh&&typeof requestAnimationFrame==='function')
    this.pending=requestAnimationFrame(this.redraw)
   if(!this.active&&this.pending!=null){cancelAnimationFrame(this.pending);this.pending=null}
-  const q=this.current,dir=look(az+this.yaw,Math.max(.075,Math.min(1.35,el+this.pitch)))
+  const q=this.current,dir=look(az+this.yaw,Math.max(.075,Math.min(1.35,el+this.pitch+q.lift)))
   // A rotating object can need more clearance. Do not zoom inward when
   // the narrow side turns toward the viewer, especially on tall phones.
   let dist=q.distance
@@ -217,9 +224,24 @@ export class WorkshopCamera{
    dist+=(1-q.macro)*Math.max(0,fit(q.size,dir,q.aspect)-fit(q.size,base,q.aspect))
   // If a new row of choices changes canvas height, hold the top of the
   // projected image still, then pan to its new centre over the same curve.
+  // Carry the out-of-focus cabinet along with a dolly. Angles use sine
+  // so an orbit through the wrap point cannot flip the background.
+  this.rail={x:4.5*sin(this.yaw)-q.macro*6.7*(q.origin[0]-q.center[0])/Math.max(...q.size),
+   y:3-10*el-10*Math.sin(this.pitch+q.lift)+q.macro*7*(q.origin[1]-q.center[1])/Math.max(...q.size),
+   zoom:1.24+.52*q.macro+.26*Math.abs(Math.sin(this.pitch+q.lift))}
   const relative=aspect/q.aspect
   return {origin:q.origin,eye:add(q.origin,dir,dist),center:q.center,size:q.size,
    target,tan:lens/relative,offset:relative-1,active:this.active}
+ }
+}
+export function followLens(canvas,camera){
+ const node=canvas.parentElement
+ if(!node||node.id!=='object')return
+ const {x,y,zoom}=camera.rail
+ const style='translate3d('+x.toFixed(3)+'%,'+y.toFixed(3)+'%,0) scale('+zoom.toFixed(4)+')'
+ if(style!==camera.lastRail){
+  node.style.setProperty('--bench-pan',style)
+  camera.lastRail=style
  }
 }
 export class Bench{
@@ -253,6 +275,16 @@ export class Bench{
   g.useProgram(this.colour.p)
   for(const [k,v] of ['env','grain','face','depth'].entries())g.uniform1i(this.colour[v],k)
   g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.clearColor(0,0,0,0)
+  this.field=new Radiance(refresh)
+  this.volume=g.createTexture()
+  g.activeTexture(g.TEXTURE4);g.bindTexture(g.TEXTURE_3D,this.volume)
+  g.uniform1i(this.colour.chamber,4)
+  for(const [k,v] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_R,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_3D,k,v)
+  g.texImage3D(g.TEXTURE_3D,0,g.RGBA8,1,1,1,0,g.RGBA,g.UNSIGNED_BYTE,null)
+  this.footprint=texture(g,5)
+  g.uniform1i(this.colour.receiver,5)
+  for(const [k,v] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(T,k,v)
+  g.texImage2D(T,0,g.RG8,1,1,0,g.RG,g.UNSIGNED_BYTE,null)
   this.frames=0;this.cam=new WorkshopCamera(refresh)
  }
  draw(s,w,h){
@@ -262,13 +294,14 @@ export class Bench{
   if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h}
   const aspect=w/h
   const {size,center,target,origin,eye,tan,offset}=this.cam.sample(s,build(R,s),aspect)
+  followLens(this.canvas,this.cam)
   const extent=Math.max(...size),lensMatrix=projection(2*Math.atan(tan),aspect,.13,150)
   lensMatrix[9]=offset
   const camera=multiply(lensMatrix,aim(eye,origin))
   const sun=unit([-.575,.707,.412]),ls=Math.max(extent*.98,4)
   const light=multiply([1/ls,0,0,0,0,1/ls,0,0,0,0,-1/(ls*2),0,0,0,-1,1],aim(add(center,sun,ls*2),center))
   repairTool(R,s,target)
-  R.box(0,-.029,0,38,.05,38,"floor",0)
+  R.box(0,-.029,0,86,.05,86,"floor",0)
   this.atlas.refresh(g)
   const batches=Array.from(R.batches.values()).filter(b=>b.n)
   this.count=R.count
@@ -296,7 +329,18 @@ export class Bench{
   const p=this.colour
   g.useProgram(p.p);g.uniformMatrix4fv(p.camera,false,camera);g.uniformMatrix4fv(p.light,false,light)
   g.uniform3fv(p.eye,eye);g.uniform3fv(p.centre,center);g.uniform1f(p.scale,extent);g.uniform2f(p.pixel,1.3/sh,1.3/sh)
-  g.uniform1i(p.simple,Number(s.reduced||s.low||this.cam.active))
+  const sample=this.field.sample(s)
+  if(sample&&sample!==this.uploaded){
+   g.activeTexture(g.TEXTURE4)
+   g.texImage3D(g.TEXTURE_3D,0,g.RGBA8,96,80,128,0,g.RGBA,g.UNSIGNED_BYTE,sample.volume)
+   g.activeTexture(g.TEXTURE5)
+   g.texImage2D(g.TEXTURE_2D,0,g.RG8,384,384,0,g.RG,g.UNSIGNED_BYTE,sample.floor)
+   this.uploaded=sample
+  }else if(!sample)this.uploaded=null
+  const bounds=sample?.box||[-4,0,-4,8,8,8,7]
+  g.uniform3fv(p.corner,bounds.slice(0,3));g.uniform3fv(p.extents,bounds.slice(3,6))
+  g.uniform3f(p.travel,access(s),this.field.mix,bounds[6])
+  g.uniform1i(p.simple,Number(!!s.low))
   for(const b of batches)if(!b.glass&&b.shape!=='plate')draw(b)
   g.disable(g.CULL_FACE)
   for(const b of batches)if(b.shape==='plate')draw(b)

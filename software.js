@@ -1,8 +1,9 @@
 // CPU path for devices without a WebGL 2 context. The workshop generates one
 // set of articulated model matrices for both renderers. The nearest visible
 // fragment wins in a reciprocal depth buffer, including on intersecting parts.
-import {Assembly,shape,aim,point,unit} from './lathe.js'
-import {orient,build,repairTool,WorkshopCamera,changedScene} from './workshop.js?v=7'
+import {Radiance,access,ground,readProbe} from './radiance.js'
+import {Assembly,shape,aim,point,unit} from './lathe.js?v=8'
+import {followLens,orient,build,repairTool,WorkshopCamera,changedScene} from './workshop.js?v=8'
 
 const {sin,cos,sqrt,abs,min,max,ceil,floor}=Math
 const sun=unit([-.575,.707,.412]),light=aim(sun,[0,0,0])
@@ -12,7 +13,7 @@ const numChannels=12
 const levels=new Uint8ClampedArray(8192)
 for(let i=0;i<levels.length;i++){
  const x=i/1024
- levels[i]=255*bound(x*(2.33*x+.035)/(x*(2.15*x+.59)+.15))**.455
+ levels[i]=255*bound(.002+x*(2.07*x+.088)/(x*(2.13*x+.68)+.15))**.455
 }
 // Fewer circular segments on small parts. Corners, normals and cap bevels
 // use the same layout as the instanced vertex shader.
@@ -103,9 +104,14 @@ for(let i=0;i<noise.length;i++){
  seed=(Math.imul(1664525,seed)+1013904223)>>>0
  noise[i]=seed/4294967295-.5
 }
-const at=(x,y)=>noise[((x|0)&255)+(((y|0)&255)<<8)]
+const at=(x,y)=>noise[(floor(x)&255)+((floor(y)&255)<<8)]
+function cloudAt(x,y){
+ const a=floor(x),b=floor(y),p=x-a,q=y-b
+ return (1-q)*((1-p)*at(a,b)+p*at(a+1,b))+q*((1-p)*at(a,b+1)+p*at(a+1,b+1))
+}
 export class Software{
  constructor(canvas,refresh){
+  this.field=new Radiance(refresh)
   this.cam=new WorkshopCamera(refresh)
   this.canvas=canvas
   this.ctx=canvas.getContext('2d',{alpha:true})
@@ -114,7 +120,7 @@ export class Software{
   this.materials=[]
   this.frames=0
   this.slow=false
-  const n=this.side=256
+  const n=this.side=384
   this.shadow=new Float32Array(n*n)
  }
  resize(w,h){
@@ -132,9 +138,10 @@ export class Software{
   if(this.job!==s.id||this.atlas.cells.length>127){this.atlas.clear();this.job=s.id}
   const R=this.R
   const {size,center,target,origin,eye,tan,offset,active}=this.cam.sample(s,build(R,s),width/height,begin)
+  followLens(this.canvas,this.cam)
   const camera=aim(eye,origin),moving=s.moving||active
   const slow=s.low||this.slow
-  const budget=moving?(slow?54944:105625):258048
+  const budget=s.fast?151000:moving?(slow?103680:166400):559000
   const factor=min(1,sqrt(budget/max(1,width*height)))
   const w=max(1,Math.round(width*factor)),h=max(1,Math.round(height*factor))
   this.resize(w,h)
@@ -180,7 +187,7 @@ export class Software{
     this.submit(mesh(b.shape,small,tiny),m,slot,tiny)
    }
   }
-  this.compose()
+  this.compose(this.field.sample(s),this.field.mix,access(s))
   this.ctx.putImageData(this.image,0,0)
   this.frames++
   if(moving&&performance.now()-begin>48)this.slow=true
@@ -273,7 +280,13 @@ export class Software{
      const nx=g*v[a+6]+j*v[b+6]+k*v[c+6],ny=g*v[a+7]+j*v[b+7]+k*v[c+7],nz=g*v[a+8]+j*v[b+8]+k*v[c+8]
      if(glass){
       const cam=this.view,front=max(0,nx*cam[2]+ny*cam[6]+nz*cam[10])/sqrt(nx*nx+ny*ny+nz*nz+.000001)
-      this.tint[pos]=17+126*power5(1-front)+155*lobe(.26*nx+.749*ny+.612*nz,.025)
+      // Reflected window, mullions and a narrow light card on curved glass.
+      const inv=2*front/sqrt(nx*nx+ny*ny+nz*nz+.000001)
+      const rx=nx*inv-cam[2],ry=ny*inv-cam[6],rz=nz*inv-cam[10]
+      const r=abs(rx+.52),u=abs(ry-.42)
+      const window=bound((.255-r)*14)*bound((.333-u)*13)*bound((rz-.2)*4)*(.3+.7*bound(r*51)*bound(u*64))
+      const streak=bound((.045-abs(rx-.598-.09*ry))*24)*bound((.55-abs(ry-.15))*8)*bound(rz*6)
+      this.tint[pos]=6+117*power5(1-front)+83*window+55*streak+45*lobe(.26*nx+.749*ny+.612*nz,.023)
      }else{
       ids[pos]=index
       const q=pos*5
@@ -292,7 +305,8 @@ export class Software{
   const ix=x|0,iy=y|0,p=iy*n+ix,U=x-ix,V=y-iy,D=this.shadow
   return ((D[p]>z)*(1-U)+(D[p+1]>z)*U)*(1-V)+((D[p+n]>z)*(1-U)+(D[p+n+1]>z)*U)*V
  }
- compose(){
+ compose(field,blend,opening){
+  const weights=new Float32Array(3),offset=field?.scale*.0126
   const {w,h,color,z,ids,attrs,view,eye,center,extent,materials}=this
   const scale=1/this.zoom, texel=1/this.lscale
   const rx=view[0]*scale,ry=view[4]*scale,rz=view[8]*scale
@@ -315,7 +329,8 @@ export class Software{
         const o=texel*1.95
         occlusion=.36*occlusion+.16*(this.occlusion(X-o,0,Z,.5*texel)+this.occlusion(X+o,0,Z,.5*texel)+this.occlusion(X,0,Z-o,.5*texel)+this.occlusion(X,0,Z+o,.5*texel))
        }
-       alpha=min(.844,.56*occlusion+.58/(1+r2*(1+r2*.72)))
+       alpha=min(.844,.23*occlusion+.53/(1+r2*(1+r2*.72)))
+       if(field)alpha+=blend*(min(.926,.87*ground(field,X,Z,opening)+.105*occlusion+.097/(1+r2*2))-alpha)
       }
      }
      if(glass){
@@ -330,17 +345,19 @@ export class Software{
     const m=materials[id],metal=m[3],type=m[5]
     const j=i*5,U=attrs[j+3],V=attrs[j+4]
     let nx=attrs[j],ny=attrs[j+1],nz=attrs[j+2]
-    const grain=at(U*76,V*76),cloud=at(U*11,V*11),line=at(U*4,V*155)
+    const grain=at(U*76,V*76),cloud=cloudAt(U*6,V*6),line=at(U*4,V*155)
     let stain=1,rough=m[4]
     if(type===1){
-     const wear=.175*grain+.142*cloud+.109*line
-     stain=.944+wear;rough=min(.87,max(.118,rough+.687*wear))
+     const wear=.11*grain+.276*cloud+.15*line
+     stain=.903+1.13*wear;rough=min(.87,max(.148,rough+.56*wear))
      nx+=.043*grain;ny+=.045*line
     }else if(type===4){
-     stain=.918+.27*sin(V*37+U*2.23+cloud)+.284*line+.235*grain
+     const bands=V*34+U*1.47+cloud*1.52+cloudAt(U*1.5,V*1.85)*5
+     stain=.63+.077*sin(bands)+.044*sin(2.9*bands)+.21*line+.14*grain+.3*cloud
+     rough+=cloud*.12
      ny+=.028*line
     }else{
-     const grainSize=type===2?.194:type===7?.22:type===6?.074:.017
+     const grainSize=type===2?.098:type===7?.162:type===6?.074:.023
      nx+=grain*grainSize;ny+=line*grainSize
      stain+=grainSize*(grain+.5*cloud)
      if(type===7)stain*=.934+.072*(cos(U*280)+cos(V*260))
@@ -352,8 +369,14 @@ export class Software{
     const facing=bound(nx*vx+ny*vy+nz*vz), specX=2*facing*nx-vx,specY=2*facing*ny-vy,specZ=2*facing*nz-vz
     const diffuse=max(0,sun[0]*nx+sun[1]*ny+sun[2]*nz)
     let shade=this.occlusion(X,Y,Z,(.52+1.266*(1-diffuse))*texel)
-    const visibility=1-.92*shade
-    const baseOcclusion=(1-.43*shade)*(.702+.298*bound(Y*3.06))
+    let visibility=1-.69*shade,baseOcclusion=(1-.38*shade)*(.72+.28*bound(Y*3.06)),warm=0
+    if(field){
+      readProbe(field,X+nx*offset,Y+ny*offset,Z+nz*offset,opening,weights)
+      const occ=bound((weights[0]-.12)*1.55)
+      baseOcclusion+=blend*((.125+.875*occ*occ)*(.84+.16*bound(Y*6))-baseOcclusion)
+      visibility+=blend*(.13+.18*(1-shade)+.69*weights[1]-visibility)
+      warm=blend*(weights[2]-.5)
+    }
     const rim=max(0,-.279*nx+.623*ny-.729*nz),fill=max(0,.869*nx+.17*ny+.456*nz)
     const window=reflected(specX,specY,specZ,rough)
     const width=.082+.538*rough*rough
@@ -362,12 +385,14 @@ export class Software{
     const edge=lobe(-.28*specX+.62*specY-.734*specZ,width)*1.18
     const reflect=(flash+soft+edge)*(.665-.521*rough)+(window+.117)*baseOcclusion
     const gloss=power5(1-facing)*(.847-.67*rough)
-    const spec=reflect*(.044*(1-metal)+gloss)
+    const spec=reflect*((type===3?.053:.042)*(1-metal)+gloss)
     const albedo=stain*((1-metal)*((.296+.095*ny)*baseOcclusion+.947*diffuse*visibility+.18*fill+.311*rim)+metal*reflect)
     let red=albedo*m[0]*(1.05+.073*diffuse)+spec
     let green=albedo*m[1]+spec
     let blue=albedo*m[2]*(.947-.078*diffuse+.094*fill)+spec
-    if(glass){red+=(.55-red)*glass;green+=(.687-green)*glass;blue+=(.783-blue)*glass}
+    const seal=.41+.59*baseOcclusion
+    red*=seal*(1.02+.57*warm);green*=seal*1.02;blue*=seal*(.986-.58*warm)
+    if(glass){red+=(.58-red)*glass;green+=(.69-green)*glass;blue+=(.78-blue)*glass}
     color[pixel]=levels[min(8191,max(0,(red*1024)|0))]
     color[pixel+1]=levels[min(8191,max(0,(green*1024)|0))]
     color[pixel+2]=levels[min(8191,max(0,(blue*1024)|0))]

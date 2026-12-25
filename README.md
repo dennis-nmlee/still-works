@@ -2,6 +2,12 @@
 
 [Play on GitHub Pages](https://dennis-nmlee.github.io/still-works/)
 
+## Workshop light · version 8
+
+All nineteen machines after the stamp now share the light and materials of the workshop. Turn the [twin-lens camera](https://dennis-nmlee.github.io/still-works/?job=3&fresh) to catch the window in the finder, wind the [music box](https://dennis-nmlee.github.io/still-works/?job=13&fresh) or follow a ribbon of peel around the [apple](https://dennis-nmlee.github.io/still-works/?job=6&fresh). These links start separate practice sessions. Your campaign stays where you left it.
+
+Tap the magnifier to ease into a detail. Tap again during the move to return from that point. Hold a moving mechanism to study the fit. The camera stays on the assembly as its cover opens. **Extra slow** gives more time to watch the parts move. With **Reduced motion**, camera travel is disabled.
+
 ## The spare key
 
 Nell needs someone to mind the workshop while she organises Sunday’s raffle. Choose the story on the cover to take the key. Five short chapters follow twenty repairs. Decide where visitors will see the album and choose a favourite sample with **Put on the first page**. Sunday’s visitors respond to your choices. You can see the other ending from the epilogue.
@@ -17,7 +23,7 @@ Press the wooden handle. Watch the two nines roll over and listen for the missin
 - Slide on the machine toward the fitting you want to test. The matching button darkens. Pull back before lifting to withdraw, or lift when the label says **Release to fit**. For the apple peeler’s middle setting, slide down. Left-handed mode mirrors both the positions and the gesture. The same choices work with a tap.
 - Hold the machine during an assisted stroke to pause. Lift to resume. A crank, cleaning stroke or pen line can be picked up again after lifting your finger.
 - On the pen’s final sheet, move up and down as you draw across the page. The nib and album use the same path. Use **Result** after a replay to see that trial. The first sample stays in your book.
-- To keep the game offline, use the speaker button and **Save all 20 repairs offline**. It requests up to 23 MB of game content from this site and checks all 84 media files. Keep the tab open until it confirms completion. Then reopen the same game address in the same browser. Local progress stays in this browser profile. Clearing site data removes the save and the offline files.
+- To keep the game offline, use the speaker button and **Save all 20 repairs offline**. It requests up to 27 MB of game content from this site and checks all 103 media files. Keep the tab open until it confirms completion. Then reopen the same game address in the same browser. Local progress stays in this browser profile. Clearing site data removes the save and the offline files.
 
 ## Play and sound
 
@@ -47,6 +53,20 @@ Use a current browser. From the directory containing index.html run `python3 -m 
 The stamp has 718 pre-rendered full images and matching regions. Its 27 plunger positions, two return branches, brush path, carry pick, selector and final ticket settings share a Blender model. Load each set of images as needed. The [art source](stamp-art.zip) includes a packed animated scene, geometry generator, render and atlas scripts and credits.
 
 [Camera source](stamp-camera.zip) adds the path between work and inspection and the corresponding render tools. The stamp moves through 47 intermediate positions. The other 19 machines use perspective 3D geometry with joint transforms, a shadow map, rough surface textures and environment reflections. WebGL 2 uses instanced geometry. A more economical software rasterizer keeps the same mechanisms available on devices without WebGL 2. Each operation drives its own travel from the player's gesture. The pitch and yaw persist separately for each active repair. The workshop background is a render from the stamp scene. The lighting probe is derived from the Blender interior environment by Greg Zaal (Poly Haven, CC0). Oswald and DM Mono are used on the rendered stamp under the SIL Open Font License 1.1. Font notices are in the art source.
+
+### Rebuilding the light
+
+The existing light maps ship with the game. They load one machine at a time. Each pair of 96 × 80 × 64 grids stores the ambient light, window visibility and warm reflections for the closed and open assembly. A detailed shadow on the mat anchors the feet. The renderer samples between these poses while the hinges move. It calculates reflections and part motion from the current view and geometry. This lets you rotate the objects freely. Very fine reflections, glass and temporary shadows remain approximations.
+
+For optional authoring, use a current Node version with the sharp package, a C++17 compiler with OpenMP and Intel Embree 4. The following commands assume Linux and the standard Embree 4 shared library. Embree and sharp are only used by the authoring tools.
+
+```sh
+g++ -O3 -fopenmp -std=c++17 lightbake.cpp -l:libembree4.so.4 -o /tmp/sw-baker
+OMP_NUM_THREADS=6 BAKER=/tmp/sw-baker node lightbake.mjs
+node light-test.mjs
+```
+
+A full run writes the nineteen lamp WebPs and volumes.js. For a single revision, pass the job number after lightbake.mjs and copy the printed grid into its entry in volumes.js. The game itself runs directly from the published files. Run `PAN_URL=http://127.0.0.1:8080/ node pan-test.cjs` against a local copy with Playwright Chromium installed to test pan interruption.
 
 ## Art, sound and scope
 

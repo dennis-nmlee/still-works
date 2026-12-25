@@ -5,10 +5,10 @@ import {draw} from './mechanism.js'
 import {$,btn,icon,esc,tile,modal,photograph,load} from './ui.js?v=5'
 import {record} from './record.js?v=5'
 
-import {createStory,after} from './story.js?v=6'
-import {panBench,snapshot} from './travel.js?v=6'
+import {createStory,after} from './story.js?v=8'
+import {panBench,snapshot} from './travel.js?v=8'
 import {turns as rotate,phaseAt,regrip,fitting,lineTo,flourish} from './hands.js'
-import {offlineCard,inspectCache,saveAll} from './offline.js'
+import {offlineCard,inspectCache,saveAll} from './offline.js?v=8'
 import {Score} from './score.js?v=6'
 const params=new URLSearchParams(location.search)
 const test=Number(params.get('job')),sandbox=!!jobs[test]||params.has('qa')||params.has('record')
@@ -64,8 +64,8 @@ function progress(){
  return (listen?'Listening':practice?'Replay':sandbox?'Practice':s.done?'Restored':'Job')+' '+pad(s.id)+' / 20 <b aria-label="'+n+' of '+j.steps.length+'">'+j.steps.map((o,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</b>'
 }
 import {Stamp} from './stamp.js?v=7'
-import {Bench} from './workshop.js?v=7'
-import {Software} from './software.js?v=7'
+import {Bench} from './workshop.js?v=8'
+import {Software} from './software.js?v=8'
 let stage,soft,turning=false,orbitTouch=null,rendererId=0
 const strip=$('print'),live=$('live'),fallback=$('soft'),press=$('press')
 function refresh(){const m=motion;if(!m)paint();else if(finger)paint(m.p,m.phase,m.o,m.v)}
@@ -122,20 +122,28 @@ function physical(state,op,p,phase){
  const wrong=motion&&op?.wrong?motion.choice!==op.right:!!state.error
  if(state.id===1&&['again','open','retry'].includes(k))state={...state,n:k==='open'?1:0}
  const d={...data,key:k,state,latched:!!motion?.latched,moving:!!motion,wrong,choice:motion?.choice??state.settings[k]??null,
-  fast,reduced:opt.reduced,left:opt.left,peek:!!state.peek,detail:opt.closeup!==false,orbit:state.orbit||0,tilt:state.tilt||0,listening:!!listen,done:state.done&&!listen&&!ending()}
+  fast,pace:opt.pace,reduced:opt.reduced,left:opt.left,peek:!!state.peek,detail:opt.closeup!==false,orbit:state.orbit||0,tilt:state.tilt||0,listening:!!listen,done:state.done&&!listen&&!ending()}
  if(state.id===1&&k==='fixed'&&!motion&&wrong)d.p=1
  if(rendererId!==state.id){if(rendererId&&!fast&&!opt.reduced&&(!story?.page||story.page==='ending'))panBench(field,state.id===1?-1:1);if(rendererId===1)stampView.clear();rendererId=state.id}
  setSlip(state,op,p)
  if(state.angle!=null&&!motion&&!ending()&&!state.peek&&field.dataset.surface)return true
  let low=params.has('lite')||!!motion&&slowFrames>=5
  const cssW=field.clientWidth||360,cssH=field.clientHeight||440
- const ratio=Math.min(devicePixelRatio||1,(state.id===1?740:low?414:790)/Math.max(cssW,cssH))
+ const ratio=Math.min(state.id===1?devicePixelRatio||1:Math.max(1.78,devicePixelRatio||1),(state.id===1?740:low?520:880)/Math.max(cssW,cssH))
  const w=Math.max(10,Math.round(cssW*ratio)),h=Math.max(10,Math.round(cssH*ratio))
  if(state.id===1){surface('press');return stampView.draw(d,w,h)}
  d.low=low
  if(!forceSoft){
   try{
-   stage ||= new Bench(live,refresh)
+   if(!stage){
+     stage=new Bench(live,refresh)
+     // A CPU emulating a GPU can block the compositor for seconds per frame.
+     // Use the native software rasterizer on those platforms.
+     const g=stage.g,info=g.getExtension('WEBGL_debug_renderer_info')
+     if(!params.has('webgl')&&info&&/SwiftShader|llvmpipe|softpipe|Software Rasterizer/i.test(g.getParameter(info.UNMASKED_RENDERER_WEBGL))){
+       forceSoft=true;stage=null;return physical(state,op,p,phase)
+     }
+   }
    stage.draw(d,w,h)
    surface('live');return true
   }catch(err){console.warn('Using CPU rendering',err);forceSoft=true}
@@ -349,14 +357,16 @@ function animate(m){
  const camera=m.v.id===1&&['open','close'].includes(o.key)
  const duration=fast?20:opt.reduced?330:Math.round(scale*(slow?2:1)*Math.max(.26,1-m.p)*(
    camera?2350:special?(m.e.wheels>1?2920:2180):m.v.id===1&&o.kind==='turn'?2700:
-   rotate(o.kind)?1860:({brush:1940,cloth:1890,write:2180,press:1500,snap:1280,look:1210,paper:1880,thread:1840,fit:1590})[o.kind]||1530))
+   m.v.id===6&&['turn','rock','finish'].includes(o.key)?6300:m.v.id===2&&['sew','sample'].includes(o.key)?5160:
+   m.v.id===5&&o.kind==='turn'?4450:m.v.id===13&&o.kind==='pluck'?3870:m.v.id!==1&&['open','close'].includes(o.key)?2980:m.v.id===10&&o.key==='finish'?5500:
+   m.v.id!==1&&rotate(o.kind)?2800:m.v.id!==1?({brush:2660,cloth:2590,write:3120,press:2180,snap:2050,look:2100,paper:2600,thread:2800,fit:2380})[o.kind]||2360:rotate(o.kind)?1860:({brush:1940,cloth:1890,write:2180,press:1500,snap:1280,look:1210,paper:1880,thread:1840,fit:1590})[o.kind]||1530))
  let elapsed=0,previous=performance.now()
  const base=m.p,spring=['press','snap'].includes(o.kind)
  function tick(t){
   if(m!==motion)return
   if(held!=null)return
   // Bound catch-up after a missed frame while keeping the whole return visible.
-  elapsed+=Math.min(fast||opt.reduced?1000:Math.max(76,duration/16),Math.max(0,t-previous));previous=t
+  elapsed+=Math.min(fast||opt.reduced?1000:Math.min(76,duration/27),Math.max(0,t-previous));previous=t
   const u=bound(elapsed/duration)
   if(special){
    if(u>=.46&&!m.latched)move(1)
@@ -433,6 +443,16 @@ function unhold(){
  held=null
  if(motion?.resume){$('tell').textContent=motion.caption;motion.resume()}
 }
+function withdrawPart(m){
+ const from=m.p,t0=performance.now(),duration=fast||opt.reduced?1:m.o.options?460:420+from*620
+ function withdraw(now){
+   if(motion!==m)return
+   const u=bound((now-t0)/duration)
+   move(from*(1-u*u*(3-2*u)))
+   if(u===1)stop(true);else raf=requestAnimationFrame(withdraw)
+ }
+ raf=requestAnimationFrame(withdraw)
+}
 field.addEventListener('pointerup',ev=>{
  if(ev.pointerId===held){unhold();return}
  if(ev.pointerId===orbitTouch?.id){orbitTouch=null;save();return}
@@ -442,16 +462,7 @@ field.addEventListener('pointerup',ev=>{
    if(!motion){render();return}
    const m=motion
    if(f.amount>=.66){$('tell').textContent=f.fit.options[m.choice];animate(m)}
-   else{
-     const from=m.p,t0=performance.now()
-     function withdraw(now){
-      if(motion!==m)return
-      const u=opt.reduced?1:bound((now-t0)/460)
-      move(from*(1-u*u*(3-2*u)))
-      if(u===1)stop(true);else raf=requestAnimationFrame(withdraw)
-     }
-     raf=requestAnimationFrame(withdraw)
-   }
+   else withdrawPart(m)
    return
  }
  if(f.dist<5&&performance.now()-f.t<820)animate(motion)
@@ -463,14 +474,16 @@ field.addEventListener('pointerup',ev=>{
     move(from*(.5+.5*Math.cos(Math.PI*u)))
     if(u===1)stop();else raf=requestAnimationFrame(springBack)
    }raf=requestAnimationFrame(springBack)
- }else stop()
+ }else if(motion&&!motion.latched&&motion.p>0&&!regrip(motion.o.kind))withdrawPart(motion)
+ else stop()
 })
 function interrupt(ev){
  if(ev.pointerId===held)unhold()
  if(ev.pointerId===orbitTouch?.id){orbitTouch=null;save()}
  if(ev.pointerId===finger?.id){
   finger=null
-  if(motion)stop(!motion.latched)
+  if(motion&&!motion.latched&&motion.p>0&&!regrip(motion.o.kind))withdrawPart(motion)
+  else if(motion)stop(!motion.latched)
   else render()
  }
 }

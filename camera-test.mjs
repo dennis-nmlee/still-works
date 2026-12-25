@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {WorkshopCamera,build} from './workshop.js'
+import {WorkshopCamera,build,panMs} from './workshop.js'
 import {Assembly,aim,point} from './lathe.js'
 import {create,act,step,view} from './engine.js'
 let queue=new Map(),lastId=0,t=0,checks=0,pans=0,maxJump=0
@@ -30,16 +30,16 @@ for(let id=2;id<=20;id++){
   }
   prevHeight=h
   for(let j=1;j<=84;j++){
-    q=frame(v,b,t+j*1400/84)
+    q=frame(v,b,t+j*panMs/84)
     assert.equal(q.active,n>0&&j<84)
   }
   assert.equal(q.active,false)
   for(let p of [0,.4,.76,1]){
    const moving={...v,moving:true,p}
-   const l=frame(moving,build(R,moving),t+1550+850*p)
+   const l=frame(moving,build(R,moving),t+panMs+150+850*p)
    equal(l.eye,q.eye,id+' jitter '+o.key)
   }
-  t+=2500
+  t+=panMs+1100
   act(s,o.key,o.right)
   n++
  }
@@ -48,19 +48,19 @@ const b={size:[3,3,3],center:[0,1,0],target:[1,1,0,1.4]},v={id:5},cam=new Worksh
 let a=cam.sample(v,b,.75,0)
 const zoom=cam.sample({...v,peek:true},b,.75,0)
 assert(zoom.active)
-for(let ms=100;ms<700;ms+=100)cam.sample({...v,peek:true},b,.75,ms)
-const half=cam.sample({...v,peek:true},b,.75,700)
+for(let ms=50;ms<panMs/2;ms+=50)cam.sample({...v,peek:true},b,.75,ms)
+const half=cam.sample({...v,peek:true},b,.75,panMs/2)
 assert.equal(half.origin[0],.5)
-const undone=cam.sample(v,b,.75,710)
+const undone=cam.sample(v,b,.75,panMs/2+10)
 equal(half.eye,undone.eye,'interruption')
-for(let ms=810;ms<2110;ms+=100)cam.sample(v,b,.75,ms)
-const end=cam.sample(v,b,.75,2110)
+for(let ms=panMs/2+60;ms<panMs*1.5+10;ms+=50)cam.sample(v,b,.75,ms)
+const end=cam.sample(v,b,.75,panMs*1.5+10)
 equal(a.eye,end.eye,'undo result')
 assert(!end.active&&queue.size===0)
 const turn={...v,orbit:2.2,tilt:.45}
 let first=cam.sample(turn,b,.75,6200)
 assert(first.active&&cam.yaw>0&&cam.yaw<.2)
-for(let k=1;k<95;k++)cam.sample(turn,b,.75,6200+17*k)
+for(let k=1;k<190;k++)cam.sample(turn,b,.75,6200+17*k)
 assert(!cam.active&&queue.size===0)
 for(let key of ['reduced','fast']){
  const exposed=cam.sample({...v,peek:true,[key]:true},b,.75,9999)

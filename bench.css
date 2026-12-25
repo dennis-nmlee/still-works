@@ -141,3 +141,14 @@ small{font-size:.68rem;letter-spacing:.1em}.soft{font-size:.9rem;color:#665f50}.
 .grid .mount,.grid .tile{flex-shrink:0}
 #offline{margin:8px 0 15px}
 #offline button{width:100%;margin-bottom:6px}
+
+/* The workbench sits behind the mechanism and follows the same damped lens. */
+#object:is([data-surface=live],[data-surface=soft])::before,.railCopy.withBench::before{
+ content:"";display:block;position:absolute;inset:0;pointer-events:none;
+ background:#32271a url(sw-bench.webp) center/cover no-repeat;
+ transform:var(--bench-pan,scale(1.24));filter:blur(1.25px) saturate(.89);will-change:transform
+}
+#object:is([data-surface=live],[data-surface=soft])::after,.railCopy.withBench::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at 46% 43%,transparent 45%,#24140610 74%,#1e12082e 100%)
+}

@@ -1,7 +1,7 @@
 // Download stays opt-in. Assets are immutable within one release.
 // Missing entries can be retried after a network interruption.
-const cacheName='still-works-7'
-const media='bench.mp3 chapters.webp cover.webp keepsakes.webp m1.webp m10.webp m11.webp m12.webp m13.webp m14.webp m15.webp m16.webp m17.webp m18.webp m19.webp m2.webp m20.webp m3.webp m4.webp m5.webp m6.webp m7.webp m8.webp m9.webp note.woff2 paper.webp sunday.mp3 sw-bench.webp sw-carriage00.webp sw-carriage01.webp sw-fix00.webp sw-head00.webp sw-initial00.webp sw-light.webp sw-miss00.webp sw-miss01.webp sw-miss02.webp sw-miss03.webp sw-n0-00.webp sw-n0-01.webp sw-n1-00.webp sw-n1-01.webp sw-n100-00.webp sw-n100-01.webp sw-n101-00.webp sw-n101-01.webp sw-n102-00.webp sw-n102-01.webp sw-n103-00.webp sw-n2-00.webp sw-n2-01.webp sw-n20-00.webp sw-n20-01.webp sw-n21-00.webp sw-n3-00.webp sw-n98-00.webp sw-n98-01.webp sw-pick00.webp sw-pick01.webp sw-plunge00.webp sw-plunge01.webp sw-plunge02.webp sw-select00.webp sw-step00.webp sw-step01.webp sw-step02.webp sw-step03.webp sw-step04.webp sw-step05.webp sw-sweep00.webp sw-sweep01.webp sw-sweep02.webp sw-sweep03.webp sw-tip00.webp sw-track-in0.webp sw-track-in1.webp sw-track-in2.webp sw-track-in3.webp sw-track-out0.webp sw-track-out1.webp sw-track-reset0.webp sw-track-side0.webp title.webp type.woff2'.split(' ')
+const cacheName='still-works-8'
+const media='lamp2.webp lamp3.webp lamp4.webp lamp5.webp lamp6.webp lamp7.webp lamp8.webp lamp9.webp lamp10.webp lamp11.webp lamp12.webp lamp13.webp lamp14.webp lamp15.webp lamp16.webp lamp17.webp lamp18.webp lamp19.webp lamp20.webp bench.mp3 chapters.webp cover.webp keepsakes.webp m1.webp m10.webp m11.webp m12.webp m13.webp m14.webp m15.webp m16.webp m17.webp m18.webp m19.webp m2.webp m20.webp m3.webp m4.webp m5.webp m6.webp m7.webp m8.webp m9.webp note.woff2 paper.webp sunday.mp3 sw-bench.webp sw-carriage00.webp sw-carriage01.webp sw-fix00.webp sw-head00.webp sw-initial00.webp sw-light.webp sw-miss00.webp sw-miss01.webp sw-miss02.webp sw-miss03.webp sw-n0-00.webp sw-n0-01.webp sw-n1-00.webp sw-n1-01.webp sw-n100-00.webp sw-n100-01.webp sw-n101-00.webp sw-n101-01.webp sw-n102-00.webp sw-n102-01.webp sw-n103-00.webp sw-n2-00.webp sw-n2-01.webp sw-n20-00.webp sw-n20-01.webp sw-n21-00.webp sw-n3-00.webp sw-n98-00.webp sw-n98-01.webp sw-pick00.webp sw-pick01.webp sw-plunge00.webp sw-plunge01.webp sw-plunge02.webp sw-select00.webp sw-step00.webp sw-step01.webp sw-step02.webp sw-step03.webp sw-step04.webp sw-step05.webp sw-sweep00.webp sw-sweep01.webp sw-sweep02.webp sw-sweep03.webp sw-tip00.webp sw-track-in0.webp sw-track-in1.webp sw-track-in2.webp sw-track-in3.webp sw-track-out0.webp sw-track-out1.webp sw-track-reset0.webp sw-track-side0.webp title.webp type.woff2'.split(' ')
 const enabled='serviceWorker' in navigator&&'caches' in window&&window.isSecureContext
 let busy=false,count=0,ready=false,error=''
 export function offlineCard(){
@@ -14,7 +14,7 @@ function update(){
  const b=card.querySelector('button')
  b.disabled=busy||ready
  b.textContent=busy?'Saving '+count+' of '+media.length:ready?'All 20 repairs saved offline':error?'Retry missing files':'Save all 20 repairs offline'
- card.querySelector('p').textContent=error||(ready?'Reopen this address in the same browser. Clearing site data removes the files and your progress.':'Up to 23 MB, including the music and photographs. Keep this tab open while it saves.')
+ card.querySelector('p').textContent=error||(ready?'Reopen this address in the same browser. Clearing site data removes the files and your progress.':'Up to 27 MB, including the music and photographs. Keep this tab open while it saves.')
 }
 export async function inspectCache(){
  if(!enabled)return

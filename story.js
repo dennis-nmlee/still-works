@@ -1,4 +1,4 @@
-import {glide,pageTurn} from './travel.js?v=6'
+import {glide,pageTurn} from './travel.js?v=8'
 import {$,btn,esc,icon,modal} from './ui.js?v=5'
 import {jobs} from './jobs.js'
 import {pad} from './engine.js'

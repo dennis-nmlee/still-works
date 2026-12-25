@@ -50,6 +50,26 @@ export function shape(name){
    const a=i*tau/n,b=(j/m-.5)*pi,v=[cos(a)*cos(b),sin(b),sin(a)*cos(b)]
    return [...v,...v]
   })
+ }else if(name.startsWith('apple')){
+  // Each quarter turn has its own patch. Its two helical edges and normals
+  // coincide with the preceding and following course until the skin comes off.
+  const q=+name.slice(5)
+  const surface=(s,a)=>{
+   const t=Math.max(-1,Math.min(1,s)),k=1-t*t
+   const d=Math.sqrt(k)*(.967+.068*t+.093*t*t)
+   const rib=cos(5*a+.14*t)*(.006+.034*t**4)
+   const r=d*(1+rib)
+   const x=t-t**15*(.146+rib)
+   return [x,r*sin(a),r*cos(a)]
+  }
+  grid(12,6,(i,j)=>{
+   const turn=(q+i/12)*.25,a=turn*tau,t=(turn+j/6)/4-1
+   const p=surface(t,a),e=.0001
+   const axial=add(surface(t+e,a),surface(t-e,a),-1)
+   const circum=add(surface(t,a+e),surface(t,a-e),-1)
+   const n=Math.abs(t)>.999999?[Math.sign(t),0,0]:unit(cross(axial,circum))
+   return [...p,...n]
+  })
  }else if(name==='ring'){
   grid(40,10,(i,j)=>{
    const a=i*tau/40,b=j*tau/10
@@ -134,6 +154,9 @@ export class Assembly{
  }
  cyl(x,y,z,r,h,mat,axis='y',top=r){
   this.part(Math.max(r,top)>.18?'cyl':'pin',this.at(x,y,z,axis),[r,Math.abs(h)*.5,top],Math.max(0,Math.min(r*.115,Math.abs(h)*.12,top*.115,.022)),mat,1)
+ }
+ apple(q,scale,mat){
+  this.part('apple'+q,this.m,[scale,scale,scale],0,mat,2)
  }
  ball(x,y,z,rx,ry,rz,mat){this.part(Math.max(rx,ry,rz)>.18?'ball':'small',this.at(x,y,z),[rx,ry,rz],0,mat,2)}
  torus(x,y,z,r,t,mat,axis='y'){this.part('ring',this.at(x,y,z,axis),[r+t,t,r+t],t,mat,3)}

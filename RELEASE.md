@@ -4,6 +4,25 @@
 
 This release uses a ray-traced numbering stamp and nineteen interactive 3D assemblies. The case, moving parts and lighting stay together during play. Open the picture icon for the existing 240 photographic-style studies. Some details differ from the interactive models.
 
+## Light and motion · version 8
+
+The stamp uses pre-rendered Blender frames. Jobs 2–20 combine detailed moving meshes with light traced through each assembly and shading calculated during play. The new fields add 3.52 MB across all nineteen jobs. The game loads only the current machine’s field during ordinary play. A full offline copy of the game is about 26.4 MB.
+
+The standard close-up takes 2.26 seconds. Examples of assisted motions include a 2.98 second lift, a 5.16 second buttonhole and a 6.3 second apple peel. Times stretch when rendering falls behind. The player can still move a part by hand. A new camera move begins from the last displayed position. Direct inspection, opening a cover and withdrawing a tool all stay in the same scene. Reference photographs and story pages slide separately. Reduced motion deliberately skips pans.
+
+| Check | Local result |
+|---|---|
+| Appearance | Rendered the 19 first views in WebGL 2 with Chromium’s SwiftShader and 57 additional views with the CPU renderer. Reviewed close-ups, half-open assemblies and repaired machines. |
+| Light | Decoded all 19 maps and sampled 145,920 locations across the closed and open states. Midpoint interpolation, contrast and ground shadows passed. |
+| Camera | 24,208 samples across 253 pans. Verified continuity when a new control row changes the height, during mid-pan reversal and while orbiting. Also checked the stamp across 406 frames. |
+| Browser motion | In Chromium at 390 × 844, four interrupted slide tests stayed within 0.001 CSS pixels at the handoff. The camera loaded its light map, reversed a close-up and completed its first action at normal speed. |
+| Mechanisms | 7,140 motion samples. All 287 actions showed a change. No early finish in 287 attempts. Rejected 100 broken outputs and 41 wrong fits. |
+| Controls | Emulated touch across all 20 jobs. Tested 80 correct and 82 incorrect placements across left and right hand settings. Checked the pen line, final swipe and save isolation. |
+| Progress | Completed all 20 jobs in both story and direct modes. Checked chapter resumption, album, cabinet, replay, listening, ending, credits and previous saves. The campaign tests accelerate travel. |
+| Offline and sound | Cached and fetched all 103 media files offline. Rechecked sound generation for all jobs including 30 contacts per common tool family. |
+
+These are browser and model tests. Frame counts in the camera test measure the path mathematically. Actual frame delivery varies by device. CPU shading simplifies fine markings and reflections. Some changes such as selecting a colour or a coin entering its chute are discrete. There was no physical phone or human playtest in this revision.
+
 ## Working by hand · version 7
 
 | Check | Result in local Chromium or Node |
@@ -70,4 +89,4 @@ node audio-offline.mjs
 
 ## Limits
 
-These checks use desktop emulation and deterministic tests. There were no physical iPhone or Android runs, headphone or speaker listening panel, sustained device frame-rate measurements or human playtest timing. The stamp uses a sampled path between wide and inspection views. Later models are original visual approximations with procedurally lit surfaces. Ink, yarn, contact, spring and tool effects are simplified. There is no newly filmed live-action footage. The repairs remain shorter guided sequences. An initial visit needs connectivity. Offline replay covers resources the browser has cached and retained.
+These checks use desktop emulation and deterministic tests. There were no physical iPhone or Android runs, headphone or speaker listening panel, sustained device frame-rate measurements or human playtest timing. The stamp uses a sampled path between wide and inspection views. Later models use traced lighting fields and real-time shading on original 3D geometry. Ink, yarn, contact, spring and tool effects are simplified. There is no newly filmed live-action footage. The repairs remain shorter guided sequences. An initial visit needs connectivity. Offline replay covers resources the browser has cached and retained.
