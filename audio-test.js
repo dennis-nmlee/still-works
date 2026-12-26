@@ -1,4 +1,4 @@
-import {BenchAudio} from './audio.js?v=15';
+import {BenchAudio} from './audio.js?v=16';
 import {Score} from './score.js?v=9';
 const el=document.querySelector('#log');el.textContent='';
 const rate=44100,write=s=>el.textContent+=s+'\n';
@@ -146,7 +146,7 @@ async function run(){
     if(full)peakAll=Math.max(peakAll,await music(name,duration,1))
   }
   if(full){
-    const {checkListening}=await import('./listening-check.js?v=15')
+    const {checkListening}=await import('./listening-check.js?v=16')
     const r=await checkListening(write)
     assert(r.cases===395&&r.comparisons===20,'Missing listening checks')
     write(r.cases+' audible combinations · '+r.comparisons+' distinct fault comparisons')

@@ -308,10 +308,12 @@ async function journey(page,base){
     }
     assert.equal((await state()).album[20].stamp,'0020')
     await save('20-ending')
-    await tap('dismiss')
+    assert.equal(await page.locator('dialog[open]').count(),0,'Final strip opened a dialog')
    }
    await reload()
-   if(j.id===20&&await page.locator('dialog[open]').count())await tap('dismiss')
+   assert.equal(await page.locator('dialog[open]').count(),0,'Reload opened a dialog')
+   assert.equal(await page.locator('#card button:visible').count(),j.id===20?0:1,'Only the next repair belongs on the card')
+   if(j.id<20)assert.ok(await page.locator('#card [data-do=next]').isVisible())
    const saved=await state()
    assert.equal(Object.keys(saved.album).length,j.id-first+1)
    assert.equal(saved.album[j.id].proof,done.state.proof)
@@ -322,6 +324,7 @@ async function journey(page,base){
     await waitFor('job','',j.id+1)
    }
   }
+  await tap('extras')
   await tap('album')
   assert.equal(await page.locator('dialog[open] .grid button').count(),last-first+1)
   await tap('cabinet')

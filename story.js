@@ -36,7 +36,7 @@ function art(i){
 const arrow=icon('next')
 const action=(k,t)=>btn(k,t+arrow,'primary')
 const minor=(k,t)=>btn(k,t,'textAction')
-export function createStory({db,fast,showAlbum,home,save,render,setScore,unlocked}){
+export function createStory({db,fast,home,save,render,setScore,unlocked}){
  const root=$('story'),work=$('work'),opt=db.opt,st=db.story
  const complete=()=>db.end===3&&!!db.album[20]
  const advanced=()=>!!st.started||db.state.id>1||Object.keys(db.state.parts).length>0||db.state.travel
@@ -73,12 +73,14 @@ export function createStory({db,fast,showAlbum,home,save,render,setScore,unlocke
  }
  function cover(){
   const finished=complete(),resume=advanced(),current=jobs[db.state.id]
-  const primary=finished?'Open your album':resume?'Continue story':'Begin story'
+  const actions=finished?action('begin','Return to the bench')+minor('storyEnd','Read the ending'):
+   resume&&!st.enabled?action('direct','Continue repairs')+minor('begin','Continue with story'):
+   action('begin',resume?'Continue story':'Begin story')+minor('direct',resume?'Continue without story':'Just the repairs')
   const status=finished?'20 repairs complete':resume?'Job '+pad(current.id)+' · '+current.name:'Twenty small machines to bring back to life'
   screen('cover','<div class="jacket"><div class="coverArt"></div><div class="haze"></div><div class="dust" aria-hidden="true"></div>'+
    '<div class="coverTop">'+minor('credits','Credits')+music()+'</div>'+
    '<div class="wordmark">'+key+'<h1 tabindex="-1">Still Works</h1><div class="coverLine">'+status+'</div></div>'+
-   '<div class="openShop">'+action('begin',primary)+(finished?minor('storyEnd','Read the ending')+minor('direct','Return to the bench'):minor('direct',resume?'Continue without story':'Just the repairs'))+'</div></div>')
+   '<div class="openShop">'+actions+'</div></div>')
  }
  function storyText(i,other=false){
   const a=db.album
@@ -111,9 +113,9 @@ export function createStory({db,fast,showAlbum,home,save,render,setScore,unlocke
   const end=i===5
   const str=storyText(i,other)
   let controls=''
-  if(end)controls=action('seeAlbum','See all 20 pieces')+'<div class="postlinks">'+minor('otherEnding',other?'Your ending':'The other ending')+minor('credits','Credits')+'</div>'
+  if(end)controls=action('backWorkshop','Return to the bench')+'<div class="postlinks">'+minor('otherEnding',other?'Your ending':'The other ending')+minor('credits','Credits')+'</div>'
   else if(choice)controls='<div class="places">'+btn('window','In the window','primary')+btn('bench','On the bench','secondary')+'</div>'
-  else controls=action('enter',review?'Back to chapters':['Take the key','Back to work','Open the ledger','Listen to the box','Open the parcels'][i])
+  else controls=action('enter',review?'Back to chapters':['Take the key','Back to work','Repair the calculator','Repair the music box','Repair the gumball machine'][i])
   const tag=end?(other?'Another Sunday':'Epilogue'):'Chapter '+numerals[i]+' &nbsp;·&nbsp; Jobs '+pad(i*4+1)+'–'+pad(i*4+4)
   const upper=review?minor('toBook','Chapters'):end?minor('toCover','Title page'):minor('skipStory','Skip story')
   const imprint=end?'<div class="lastProof">'+db.album[20].strip.map(esc).join(' &nbsp; ')+' &nbsp; № 0020</div>':''
@@ -165,7 +167,7 @@ export function createStory({db,fast,showAlbum,home,save,render,setScore,unlocke
   if(k==='toBook'){book();return true}
   if(k==='switchMode'){st.enabled=!st.enabled;st.started=true;st.pending=false;save();book();return true}
   if(/^chapter[0-4]$/.test(k)&&+k.at(-1)<=chapter()){scene(+k.at(-1),true);return true}
-  if(k==='seeAlbum'){close();showAlbum();return true}
+  if(k==='backWorkshop'||k==='begin'&&complete()){close();return true}
   if(k==='direct'||k==='skipStory'){
    st.started=true;st.enabled=false;st.pending=false;save();close();return true
   }
@@ -174,8 +176,7 @@ export function createStory({db,fast,showAlbum,home,save,render,setScore,unlocke
    st.enabled=true;st.started=true
    if(first)st.pending=true
    save()
-   if(complete()){close();showAlbum()}
-   else if(st.pending)scene(chapter())
+   if(st.pending)scene(chapter())
    else close()
    return true
   }

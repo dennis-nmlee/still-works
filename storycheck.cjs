@@ -104,6 +104,8 @@ async function lastSlip(p){
   return d
 }
 async function album(p){
+  assert.equal(await p.locator('dialog[open]').count(),0,'Unexpected dialog at the bench')
+  await click(p,'extras','album')
   await p.waitForSelector('dialog[open] .grid [data-do="piece20"]',{timeout:5000})
   assert.equal(await p.locator('.grid [data-do^=piece]').count(),20,'Missing final album pieces')
   const text=await p.locator('.grid [data-do="piece20"]').innerText()
@@ -116,7 +118,7 @@ async function replay(p){
   assert((await p.locator('#panel').innerText()).includes('WREN 20'),'Cabinet label did not persist')
   await click(p,'box1','replay1','act','home')
   same(await state(p),saved,'Replay changed original')
-  await click(p,'cabinet','box13','listen13','dismiss','act','hint','act','undo')
+  await click(p,'extras','cabinet','box13','listen13','dismiss','act','hint','act','undo')
   same(await state(p),saved,'Listening changed original')
 }
 async function musicPrefs(p){
@@ -263,7 +265,7 @@ async function run(browser) {
   assert.equal((await state(p)).story.place,'window','Alternate ending changed saved choice')
   await click(p,'otherEnding')
   assert.equal(await screen(p,'ending'),endText)
-  await click(p,'seeAlbum')
+  await click(p,'backWorkshop')
   await album(p)
   await click(p,'storyEnd')
   assert.equal(await screen(p,'ending'),endText,'Ending replay')
@@ -299,25 +301,25 @@ async function run(browser) {
   const benchEnd=await screen(p,'ending')
   assert.notEqual(benchEnd,endText,'Album placement did not affect ending')
   console.log('Second placement and narrow viewport PASS')
-  await click(p,'seeAlbum','piece12','feature12')
+  await click(p,'backWorkshop','extras','album','piece12','feature12')
   assert.equal((await state(p)).story.featured,12)
   assert.equal(await p.locator('.grid button').first().getAttribute('data-do'),'piece12')
   await click(p,'storyEnd')
   assert.match(await screen(p,'ending'),/wheel marks/)
-  await click(p,'seeAlbum','toBook')
+  await click(p,'backWorkshop','extras','album','toBook')
   assert.equal(await p.locator('#panel [data-do^=chapter]:enabled').count(),5)
   for(let i=0;i<5;i++){
     await click(p,'chapter'+i)
     await screen(p,i?'chapter':'intro')
     await click(p,'enter')
   }
-  await click(p,'storyEnd','credits','backCredits','seeAlbum')
+  await click(p,'storyEnd','credits','backCredits','backWorkshop')
   await album(p)
   await go(p,true)
   await click(p,'credits','backCredits','begin','skipStory')
   const skipped=await state(p)
   assert(!skipped.story.enabled)
-  await click(p,'album','toBook')
+  await click(p,'extras','album','toBook')
   assert.equal(await p.locator('#panel [data-do^=chapter]:enabled').count(),1)
   await click(p,'switchMode','chapter0')
   assert((await state(p)).story.enabled)
@@ -331,6 +333,11 @@ async function run(browser) {
   await click(p,'direct')
   await screen(p)
   assert.equal((await state(p)).story.enabled,false)
+  await go(p)
+  await screen(p,'cover')
+  assert.equal(await p.locator('.openShop button').first().getAttribute('data-do'),'direct','Resume should respect repairs-only mode')
+  await click(p,'direct')
+  await screen(p)
   for(const j of jobs){
     await repair(p,j)
     if(j.id===20)break

@@ -134,7 +134,7 @@ async function exercise(browser){
    assert.ok(Math.abs(t-i/72)<1e-6&&h>=0&&h<=1)
   }
   assert.equal(await p.locator('#panel').evaluate(e=>e.open),false)
-  await click('tray')
+  await click('extras','sampleResult')
   assert.ok(await p.locator('dialog .paper svg').isVisible())
   await click('dismiss')
   return a.trace
@@ -220,7 +220,7 @@ async function exercise(browser){
  assert.equal(Object.keys(db.album).length,20)
  assert.equal(await p.locator('#story').getAttribute('data-page'),'ending')
  assert.equal(await p.locator('dialog[open]').count(),0)
- await click('seeAlbum')
+ await click('backWorkshop','extras','album')
  assert.equal(await p.locator('.grid button').count(),20)
  console.log('PASS all fits and final swipe', {good,bad,centre})
  // Restart just the pen from an isolated snapshot. Many tiny events must

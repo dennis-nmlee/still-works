@@ -1,5 +1,18 @@
 # Still Works · Animated workshop
 
+## Dry brushes and easier gestures · version 16
+
+[Play](https://dennis-nmlee.github.io/still-works/?v=16) · [Listen](https://dennis-nmlee.github.io/still-works/listen.html?v=16) · [Audio measurements](SOUND.md#v16-dry-brushes-and-effects) · [Handover](HANDOVER.md)
+
+Start on the green ring and follow the dotted line. The ring follows your finger while the part moves through its contacts. Reverse when the arrow turns, or lift and regrip. Leaving inspection brings the machine back to its working view. After a repair, the next machine is the main action. Use More options (•••) to revisit a result, replay a job or listen.
+
+- Desktop and emulated touch campaigns each completed 20 machines and 287 actions with 41 wrong fits, 60 probes, 20 solved trials and all 20 pieces. Separate pointer runs checked 365 drags, 206 stray swipes and 60 reloads per profile. Both completed without layout, page or network errors. Those runs spanned the audio calibration. See the final sound measurements above.
+- The first stamp handle at 55% travel showed 55% on the next animation frame on desktop and emulated touch. The v15 marker was still at its starting point. This measures position in the browser, not touchscreen latency.
+- Gesture tests passed 8,664 paths across all machines, fit choices, screen sizes and hands, including 3,552 overshoots. Camera checks covered 152 returns and both tilt stops. All 19 rotatable models returned to their original paths on desktop and touch in software rendering. WebGL spot checks covered machines 1, 2, 3 and 20. The stamp has a fixed view.
+- The offline upgrade checked 157 files. Embedded play, progress, diagnosis, probe drag and undo passed at 390×844, 844×390 and 960×600. Both scores, both endings, legacy saves, replay and the optional album passed. These are Chromium tests.
+
+Run `node gesture16-test.mjs` and `node camera-test.mjs`. With the game served locally, set CAMERA_URL, STORY_URL, SCORE_URL and OFFLINE_URL to the local base URL, then run `node orbit-test.cjs`, `node storycheck.cjs`, `node score-test.cjs` and `node offline-test.cjs`. Use `?qa=rapid&fresh` for an isolated campaign.
+
 ## Louder workshop · version 15
 
 [Play](https://dennis-nmlee.github.io/still-works/?v=15) · [Listen](https://dennis-nmlee.github.io/still-works/listen.html?v=15) · [Measurements](SOUND.md#v15-master-level) · [Handover](HANDOVER.md)

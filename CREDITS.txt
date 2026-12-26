@@ -12,6 +12,8 @@ Version 13. The twenty detail MP3s are new stereo edits from original OpenAI Sou
 
 Version 12. The near1.mp3 through near20.mp3 stereo edits use nine new OpenAI Sound effects created for Still Works, the machine stems from version 11 and original digital processing. Source families include soft and firm bristles, woven fabric, light rustling, case movement, metal parts and brass detents, plus two fruit and vegetable peeling effects. See audio12-notes.md for the layout and checks. They are interpretations of the materials. No on-site recording of these particular machines is claimed.
 
+The 14 dry brush effects in version 16 combine original OpenAI Sound takes with simulated hair and metal contact. No external recording was sampled in these effects. See audio16-prompts.json and BRUSH-REFERENCES.md.
+
 The Spare Key and On the Bench were made for this game with OpenAI Sound. The twenty workshop MP3s are original effects made with OpenAI Sound for this game. They combine edited brush or cloth takes with separate mechanical sounds. See audio11-notes.md for the playback and testing record. The box plucks individual synthesised steel teeth. No sound or pictures were extracted from research videos, publications, manuals or other games. Original writing and code were produced with AI assistance.
 
 Lora and Caveat are used under the SIL Open Font License. See Lora-OFL.txt and OFL.txt in this package. Source URLs and limitations appear in the illustrated views and the accompanying field notes.

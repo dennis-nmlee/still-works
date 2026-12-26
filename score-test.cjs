@@ -71,7 +71,7 @@ function observe(){
    const now=ctx?.currentTime || 0
    const active=tracks.filter(t=>t.until>now)
    const t=active.at(-1)
-   return {brushes,resumes,time:now,age:t?now-t.began:0,offset:t?.offset,state:ctx?.state,tracks:active.map(t=>t.seconds),gain:t?.bus.gain.value??0,
+   return {brushes,resumes,time:now,wall:performance.now(),age:t?now-t.began:0,offset:t?.offset,state:ctx?.state,tracks:active.map(t=>t.seconds),gain:t?.bus.gain.value??0,
      music:t?.peak()??0,effects:mechanism?.()??0,mix:master?.()??0}
  }
  setInterval(()=>{if(collect)samples.push(read())},25)
@@ -224,6 +224,9 @@ async function run(browser){
    await draw(i===0)
    if(i<2){
      await page.waitForFunction(pass=>Number(document.querySelector('#guide').dataset.pass)===pass,i+1)
+     // The ring already points back. Wait for the loaded bristles to
+     // arrive before measuring the silent hold.
+     await page.waitForFunction(pass=>parseFloat(document.querySelector('#track').style.transform.slice(7))>=pass/3-1e-5,i+1)
      assert(!(await state()).parts.clean)
    }else{
      await page.mouse.up()
@@ -251,8 +254,56 @@ async function run(browser){
    assert(layer.previousStopped,'contact sources stacked')
    assert(Math.abs(layer.position-layer.travel)<.012,'resumed at the wrong stroke offset')
  }
- assert(active>=7,'three passes were too fast')
+ assert(active>=1.9,'manual passes skipped the loaded part of the stroke')
  console.log('PASS sustained brushing with music, two silent holds and release',{seconds:active,contactPercent:levels})
+ // No pause at either edge. Every turn must register before the next
+ // drag, even when the part is still moving, and only one job step lands.
+ await tap('undo')
+ const depth=await page.evaluate(()=>JSON.parse(localStorage['still.test.4.story']).past.length)
+ const path=await rail()
+ await page.mouse.move(...path[0])
+ await page.mouse.down()
+ await page.mouse.move(...path[1])
+ const error=await page.locator('#knob').evaluate((e,[x,y])=>{
+   const p=e.getBoundingClientRect()
+   return Math.hypot(x-p.x-p.width/2,y-p.y-p.height/2)
+ },path[1])
+ assert(error<3,'ring lagged a short drag by '+error+'px')
+ await page.mouse.move(...path[2])
+ await page.mouse.move(...path[3])
+ assert.equal(await page.locator('#guide').getAttribute('data-pass'),'1')
+ await draw(false)
+ assert.equal(await page.locator('#guide').getAttribute('data-pass'),'2')
+ await draw(false)
+ await page.mouse.up()
+ await page.waitForFunction(()=>JSON.parse(localStorage['still.test.4.story']).state.parts.clean)
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage['still.test.4.story']).past.length),depth+1)
+ console.log('PASS immediate ring and continuous quick reversals',{errorPx:error})
+ // Lift and regrip immediately while each pass is still settling.
+ await tap('undo')
+ for(let i=0;i<3;i++){
+   assert.equal(await page.locator('#guide').getAttribute('data-pass'),String(i))
+   await draw()
+   await page.mouse.up()
+ }
+ await page.waitForFunction(()=>JSON.parse(localStorage['still.test.4.story']).state.parts.clean)
+ console.log('PASS three fast separate grips')
+ // The assisted option still runs the full 7.44 seconds. Use the same
+ // monotonic clock as requestAnimationFrame. Chromium's simulated audio
+ // clock can run slower than real time when the renderer is under load.
+ await tap('undo')
+ await tap('sound')
+ await pref('buttons').check()
+ await tap('dismiss')
+ await page.evaluate(()=>meters.begin())
+ await tap('act')
+ await page.waitForFunction(()=>JSON.parse(localStorage['still.test.4.story']).state.parts.clean)
+ const assisted=await page.evaluate(()=>meters.end())
+ const seconds=(assisted.at(-1).wall-assisted[0].wall)/1000
+ assert(seconds>=7.32,'assisted brushing was shortened')
+ assert(assisted.filter(r=>r.effects>.00005).length>assisted.length*.65,'missing assisted contact')
+ assert(assisted.every(r=>r.tracks.length===1&&r.mix<.99),'missing music or clipped assisted brushing')
+ console.log('PASS full assisted brushing with music',{seconds})
  assert.equal(await page.evaluate(()=>localStorage.getItem('still.workshop.4')),null)
  assert.deepEqual(errors,[])
 }

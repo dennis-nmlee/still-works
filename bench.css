@@ -36,6 +36,9 @@ h1{font-size:clamp(1.55rem,6.9vw,2.2rem);letter-spacing:-.035em;margin:6px 0}
 .secondary,.choice{background:#faf6ed;color:#223e34;border:1px solid #b5ab96}.choice:hover:not(:disabled){color:#fff}
 .choice.selected,.selected{background:#b48a4533;box-shadow:inset 0 0 0 2px #9f662a}
 #sub{border-top:1px solid var(--line);margin-top:16px;padding-top:3px}
+#sub[hidden]{display:none}
+#object[role="img"]{cursor:default}
+#controls [data-do="next"]{text-wrap:balance}
 #sub button{gap:7px;font-size:.91rem;padding:0 3px}#sub svg{width:20px}
 #sub .nudge{background:#ffdf9b77;padding:0 9px}
 #status:not(:empty){position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:11px 16px;background:#152a24;color:white;border-radius:8px;pointer-events:none;z-index:6;max-width:94%;width:max-content}
@@ -215,7 +218,7 @@ small{font-size:.68rem;letter-spacing:.1em}.soft{font-size:.9rem;color:#665f50}.
 #tip{stroke:#fff1ce;stroke-width:3.4}
 #knob{stroke:#f2d399;stroke-width:2.1;fill:#123930ea}
 #arrow{stroke:#fff7de;stroke-width:2}
-#guide.engaged #peg{opacity:.36}
+#guide.engaged #peg{opacity:.8}
 #guide.engaged #rail{opacity:.68}
 #guide.engaged #routeInk{opacity:.19}
 #tell{z-index:2;line-height:1.26}

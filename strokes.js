@@ -35,14 +35,14 @@ export function prompt(kind,pass=0){
  if(kind==='sweep')return ['Sweep right slowly','Sweep back to the left','Finish with a soft sweep right'][pass]+' · '+(pass+1)+' of 3'
  return instructions[kind]||'Trace the path from the ring'
 }
-export function layout(id,o,slot,w,h,target,pass=0,left=false){
+export function layout(id,o,slot,w,h,target,pass=0,left=false,bottom=64){
  const task=shape(id,o),u=min(w,h*1.17,535),x=clamp(target[0],.15,.85)*w,y=clamp(target[1],.13,.81)*h
- const s=clamp(u*.39,96,190),d=slot===0?-1:slot===2?1:o.options?.length===3?0:1
+ const s=clamp(u*.35,86,175),d=slot===0?-1:slot===2?1:o.options?.length===3?0:1
  let raw
  const arcs={round:[-PI*.5,1.82],arc:[-PI,.94],back:[.08,-1.24],rock:[PI*1.18,.66],swing:[.47,-.84],index:[-PI*.5,d*.68],loop:[-PI*.5,1.9]}
  if(arcs[task]&&!(task==='index'&&!d)){
    const [a,b]=arcs[task]
-   const R=min(u*(task==='round'?.22:.207),h*.29,107)
+   const R=min(u*.20,h*.27,99)
    raw=t=>[R*cos(a+b*PI*t),R*sin(a+b*PI*t)*(task==='loop'?.55:1)]
  }else{
    const f=t=>Math.sin(t*PI)
@@ -61,30 +61,51 @@ export function layout(id,o,slot,w,h,target,pass=0,left=false){
  const [X,Y]=[0,1].map(i=>samples.map(p=>p[i]))
  const cx=(min(...X)+max(...X))/2,cy=(min(...Y)+max(...Y))/2
  const rx=(max(...X)-min(...X))/2,ry=(max(...Y)-min(...Y))/2
- const H=max(160,h-35),anchor=['lift','press','short','push','lower','hook','seat','route'].includes(task)
- let a=clamp(x,rx+32,w-rx-32),b=clamp(y+(anchor?(task==='lift'||task==='hook'?-ry:ry):0),ry+26,H-ry-19)
- if(ry*2+45>H)b=H/2
- if(b-ry<173){
-   if(!left)a=min(a,w-74-rx)
-   else a=max(a,74+rx)
-   a=clamp(a,rx+25,w-25-rx)
+ // Keep a thumb-width of space past the stop, above the live hint and
+ // clear of the side tools. Shrink tall paths only on very short screens.
+ const H=h-min(bottom,max(34,h*.44)),anchor=['lift','press','short','push','lower','hook','seat','route'].includes(task)
+ const scale=min(1,max(32,H-32)/max(1,ry*2),max(40,w-120)/max(1,rx*2))
+ const dy=ry*scale,dx=rx*scale
+ const b=clamp(y+(anchor?(task==='lift'||task==='hook'?-dy:dy):0),dy+32,H-dy)
+ const side=b-dy<184?80:40
+ const a=clamp(x,dx+(left?side:40),w-dx-(left?40:side))
+ const pts=samples.map(([xx,yy])=>[a+(xx-cx)*scale,b+(yy-cy)*scale])
+ function point(t){
+   const n=clamp(t)*60,i=min(59,Math.floor(n)),f=n-i
+   return pts[i].map((v,k)=>v+(pts[i+1][k]-v)*f)
  }
- const pts=samples.map(([xx,yy])=>[a+xx-cx,b+yy-cy])
- return {task,pts,pass,point:t=>pts[clamp(Math.round(t*60),0,60)]}
+ return {task,pts,pass,point}
 }
-// Subdivide long moves so a chord through a crank cannot advance a full turn.
-export function follow(track,from,xx,yy,x,y,allowance=29){
+// Project onto nearby segments, including between samples. Subdivide long
+// events so a straight shortcut cannot jump to the far side of a crank.
+export function follow(track,from,xx,yy,x,y,allowance=34){
  const {pts,task}=track,steps=min(80,max(1,Math.ceil(hypot(x-xx,y-yy)/7)))
- let n=Math.round(from*60)
+ let n=from*60
  for(let j=1;j<=steps;j++){
   const u=xx+(x-xx)*j/steps,v=yy+(y-yy)*j/steps
   let dist=Infinity,best=n
-  for(let i=max(0,n-8);i<=min(60,n+8);i++){
-    const e=hypot(pts[i][0]-u,pts[i][1]-v)
-    if(e<dist){best=i;dist=e}
+  for(let i=max(0,Math.floor(n)-8);i<=min(59,Math.floor(n)+8);i++){
+    const [a,b]=pts[i],dx=pts[i+1][0]-a,dy=pts[i+1][1]-b
+    const t=clamp(((u-a)*dx+(v-b)*dy)/(dx*dx+dy*dy||1))
+    const e=hypot(a+t*dx-u,b+t*dy-v)
+    if(e<dist){best=i+t;dist=e}
   }
-  if(dist>(task==='write'?allowance*2.6:allowance))return {p:n/60,lost:true}
+  if(dist>(task==='write'?76:allowance)){
+    // A sparse last event can land beyond a valid stop. Keep that stroke
+    // only if earlier input established the path and this ran past its tip.
+    const [a,b]=pts[60],[c,d]=pts[59]
+    const over=from>.2&&n>59&&hypot(x-a,y-b)<=54&&(x-a)*(a-c)+(y-b)*(b-d)>0
+    return over?{p:1,lost:false}:{p:n/60,lost:true}
+  }
   n=best
  }
  return {p:n/60,lost:false}
+}
+// Help with the final thumb-width. Keep the whole bend of a crank, and
+// leave the last few samples available for the player's handwriting.
+export function atStop(track,p){
+ const long=track.task==='round'||track.task==='loop'||track.task==='back'
+ if(p<(track.task==='write'?.94:long?.87:.81))return false
+ const [x,y]=track.point(p),[a,b]=track.pts[60]
+ return hypot(x-a,y-b)<=(long?46:36)
 }

@@ -32,19 +32,28 @@ async function test(){
  check(!save().opt.music,'Initial music setting')
  tap('begin');check(story()==='intro','Intro');tap('enter','sound')
  doc().querySelector('[data-pref=mute]').click()
+ doc().querySelector('[data-pref=buttons]').click()
  tap('dismiss')
  let count=0,chapters=1
  for(const job of jobs.slice(1)){
   log.textContent='Job '+job.id+' of 20 · '+job.name+'\n'+count+' actions'
   check(save().state.id===job.id,'Progression')
   for(const op of job.steps){
+   if(op.key==='fixed'){
+    tap('hint','more','more','assistTrial')
+    check(save().state.decision?.solved,'Trial '+job.id)
+   }
    tap(op.options?'opt'+op.right:'act')
+   if(op.key==='open'){
+    tap('hint','more','more','guidePart')
+    check(save().state.survey?.solved,'Inspection '+job.id)
+   }
    check(save().state.parts[op.key],'Operation '+op.key)
    count++
   }
   check(save().state.done,'Functional test')
   if(job.id===20)break
-  if(job.id===3){tap('album','piece3','feature3','dismiss');check(save().story.featured===3,'First page')}
+  if(job.id===3){tap('extras','album','piece3','feature3','dismiss');check(save().story.featured===3,'First page')}
   tap('next')
   if(job.id%4===0){
    check(story()==='chapter','Chapter '+job.id)
@@ -61,8 +70,8 @@ async function test(){
  const text=doc().getElementById('story').innerText
  tap('otherEnding');check(doc().getElementById('story').innerText!==text&&save().story.place==='bench','Other ending')
  tap('credits');check(story()==='credits','Credits')
- tap('backCredits','seeAlbum');check(doc().querySelectorAll('.grid button').length===20,'Album')
- tap('storyEnd','seeAlbum','cabinet')
+ tap('backCredits','backWorkshop','extras','album');check(doc().querySelectorAll('.grid button').length===20,'Album')
+ tap('storyEnd','backWorkshop','extras','cabinet')
  check(doc().querySelectorAll('.drawers button:enabled').length===20,'Cabinet')
  check(real===localStorage.getItem('still.workshop.4'),'Original save changed')
  log.textContent=document.title='PASS · '+chapters+' chapters · '+count+' actions · 2 endings · 20 pieces · cabinet · credits'

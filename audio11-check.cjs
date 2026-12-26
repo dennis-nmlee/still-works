@@ -49,6 +49,8 @@ async function run(){
       const a=new BenchAudio({context:ctx,clock:()=>t})
       a.setup({haptics:0});a.unlock()
       const pack=await a.prepare(id)
+      const dry=dial({id},'clean').kind==='brush'
+      check(Boolean(pack?.dry)===dry,id+' wrong or missing dry brush')
       check(pack?.passes?.length===3&&pack.passes.every(x=>x.numberOfChannels===2&&x.duration===pack.brush.duration),id+' stereo passes')
       if(id===6)check(pack.motor.duration>6.3&&pack.motor.numberOfChannels===2,'Missing continuous fruit contact')
       check(pack.handling?.duration>2.8&&pack.seats?.length===5,id+' handling layers')

@@ -214,7 +214,7 @@ export class WorkshopCamera{
   const goal={size,center,origin,distance,aspect:ratio,macro:+peek,lift}
   if(instant){
    this.id=s.id;this.current=this.goal=goal;this.from=null
-   this.yaw=s.orbit||0;this.pitch=s.tilt||0
+   this.yaw=s.orbit||0
   }else if(prev.size!==size||prev.aspect!==ratio||prev.macro!==+peek||
        prev.lift!==lift||prev.distance!==distance||prev.origin.some((v,i)=>v!==origin[i])){
    // A second tap or an undo starts at the last frame the player saw.
@@ -232,16 +232,33 @@ export class WorkshopCamera{
     distance:a.distance*(b.distance/a.distance)**f,macro:lerp(a.macro,b.macro,f)}
    if(u===1){this.current=this.goal;this.from=null}
   }
-  // Direct inspection follows the finger with a short, non-oscillating
-  // response. Cap the first sample after a long pause or dropped frame.
+  // Keep the tilt within the visible arc, especially above a magnified
+  // part. Otherwise the return can spend several frames against a stop.
+  const level=el+this.current.lift
+  const pitch=Math.max(.075-level,Math.min(1.35-level,s.tilt||0))
+  if(instant)this.pitch=pitch
   const dt=fresh?0:Math.max(0,Math.min(this.active?64:17,t-this.last))
-  const dy=(s.orbit||0)-this.yaw,dp=(s.tilt||0)-this.pitch
-  const yaw=Math.atan2(sin(dy),cos(dy)),turning=Math.abs(yaw)+Math.abs(dp)>.0006
-  if(turning){
+  const dy=(s.orbit||0)-this.yaw,dp=pitch-this.pitch
+  const yaw=Math.atan2(sin(dy),cos(dy))
+  let turning=Math.abs(yaw)+Math.abs(dp)>.0006
+  // On leaving inspection, ease from the last displayed angle along the
+  // shortest arc to this machine's work pose. A new drag can interrupt it.
+  if(instant||!s.workView)this.returning=null
+  else if(!this.returning&&turning)
+   this.returning={yaw:-yaw,pitch:this.pitch,start:t,duration:Math.min(860,260+200*Math.hypot(yaw,dp))}
+  if(this.returning){
+   const a=this.returning
+   if(a.start<t)a.start+=Math.max(0,t-this.last-78)
+   const u=Math.min(1,Math.max(0,(t-a.start)/a.duration)),left=1-u*u*(3-2*u)
+   this.yaw=a.yaw*left;this.pitch=a.pitch*left
+   turning=u<1
+   if(!turning)this.returning=null
+  }else if(turning){
+   // Direct inspection follows the finger with a short, non-oscillating response.
    // Limit angular travel after a skipped display refresh, even on a fast flick.
    const k=Math.min(1-Math.exp(-dt/115),dt*.00165/Math.hypot(yaw,dp))
    this.yaw+=yaw*k;this.pitch+=dp*k
-  }else{this.yaw=s.orbit||0;this.pitch=s.tilt||0}
+  }else{this.yaw=s.orbit||0;this.pitch=pitch}
   this.last=t
   this.active=!!this.from||turning
   if(this.active&&this.pending==null&&this.refresh&&typeof requestAnimationFrame==='function')

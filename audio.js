@@ -282,12 +282,17 @@ export function impulse(ctx,name,take,id=1,near=false,studio=false) {
 // most two decoded jobs. A missing or late file leaves the motion model live.
 const library=new Map();
 const packKey=(id,near)=>(near?'close':'detail')+id;
+const soundBytes=name=>fetch(new URL('./'+name+'.mp3',import.meta.url))
+  .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 function fetchWorkshop(id,ctx,near){
   const token=packKey(id,near);
   let row=library.get(token);
   if(!row){
     row={};
-    row.bytes=fetch(new URL('./'+token+'.mp3',import.meta.url)).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null).then(data=>{
+    // Fetch only the current machine's dry brush. The original eight
+    // seconds remain available in the main pack, even offline after v15.
+    if(near&&jobs[id].steps.some(o=>o.kind==='brush'))row.hair=soundBytes('brush16-'+id);
+    row.bytes=soundBytes(token).then(data=>{
       if(!data&&library.get(token)===row)library.delete(token);
       return data;
     });
@@ -296,10 +301,19 @@ function fetchWorkshop(id,ctx,near){
   }
   if(!ctx)return row.bytes;
   if(!row.ready){
-    row.ready=row.bytes.then(data=>data&&ctx.decodeAudioData(data)).then(buf=>{
-      row.bytes=null;
+    const decode=bytes=>bytes?.then(data=>data&&ctx.decodeAudioData(data)).catch(()=>null);
+    const hair=decode(row.hair);
+    row.ready=decode(row.bytes).then(async buf=>{
+      row.bytes=row.hair=null;
       if(!buf||buf.duration<10.8)return null;
-      row.pack=extract(ctx,buf,near,id);return row.pack;
+      // A slow optional layer must never hold up a mechanism or restart a stroke.
+      row.pack=extract(ctx,buf,near,id);
+      const take=await hair;
+      if(take?.duration>=7.96){
+        const brush=stereoBand(ctx,take,.055,7.95,.104);
+        Object.assign(row.pack,{brush,passes:rotations(ctx,brush),dry:true});
+      }
+      return row.pack;
     }).catch(()=>null).then(data=>{
       if(!data&&library.get(token)===row)library.delete(token);
       return data;
@@ -330,6 +344,21 @@ function stereoBand(ctx,buf,start,stop,gain){
     out.copyToChannel(sample.getChannelData(0),ch);
   }
   return out;
+}
+function rotations(ctx,brush){
+  // Start each fresh stroke on another of the three passes. Rotate
+  // the entire already-spliced loop to keep the re-grip coordinate exact.
+  const passes=[brush];
+  for(const shift of [1,2]){
+    const n=brush.length,cut=Math.round(n*shift/3);
+    const next=ctx.createBuffer(brush.numberOfChannels,n,brush.sampleRate);
+    for(let ch=0;ch<brush.numberOfChannels;ch++){
+      const y=next.getChannelData(ch),x=brush.getChannelData(ch);
+      y.set(x.subarray(cut));y.set(x.subarray(0,cut),n-cut);
+    }
+    passes.push(next);
+  }
+  return passes;
 }
 function extract(ctx,buf,detail,id){
   const rate=buf.sampleRate,pcm=buf.getChannelData(0);
@@ -385,18 +414,7 @@ function extract(ctx,buf,detail,id){
     }
     return clip;
   });
-  // Start each fresh stroke on another of the three passes. Rotate
-  // the entire already-spliced loop to keep the re-grip coordinate exact.
-  const passes=[brush];
-  for(const shift of [1,2]){
-    const n=brush.length,cut=Math.round(n*shift/3);
-    const next=ctx.createBuffer(brush.numberOfChannels,n,rate);
-    for(let ch=0;ch<brush.numberOfChannels;ch++){
-      const y=next.getChannelData(ch),x=brush.getChannelData(ch);
-      y.set(x.subarray(cut));y.set(x.subarray(0,cut),n-cut);
-    }
-    passes.push(next);
-  }
+  const passes=rotations(ctx,brush);
   const pack={brush,motor,taps,ticks,handling,seats,passes};
   pack.studio=detail;
   // A dedicated edit for each inspection site and each additional action.
@@ -425,6 +443,9 @@ function extract(ctx,buf,detail,id){
 // a press, while the spinning cutter occupies most of the sharpener stroke.
 // Match the loudest 80 ms of each sweep to the moving part. Cloth
 // around rubber has much more low-mid energy than dry sable on steel.
+// Static per-tool calibration against the same three passes in v15.
+// Zeroes are cloth jobs. The effects bus adds its 15% after this match.
+const hairLevel=[0,1.5085,1.4669,1.4924,0,1.4928,0,0,1.3305,1.7555,1.359,0,1.5436,1.3927,1.6293,1.4786,0,1.4194,1.7246,1.6147,0];
 const napLevel=[0,.74,.67,.71,.62,.88,.61,.50,.74,.61,.61,.67,.78,.75,.70,.66,.52,.64,.76,.65,.60];
 const dragWeight=[0,.31,.49,.15,.52,.37,.84,.26,.24,.21,.65,.73,
  .37,.23,.26,.20,.52,.32,.17,.89,.23];
@@ -575,15 +596,18 @@ export class BenchAudio {
     const output=c.createGain();output.gain.value=0;
     this.tone.connect(filter).connect(comp).connect(master).connect(guard).connect(trim).connect(output).connect(c.destination);
     this.output=output;
+    // +1.214 dB for the three effects buses only. Room and score join later.
+    const effects=c.createGain();effects.gain.value=1.15;
+    effects.connect(this.tone);
     this.bus={};
     for (const name of ['contact','drive','result']) {
-      const g=c.createGain();g.connect(this.tone);this.bus[name]=g;
+      const g=c.createGain();g.connect(effects);this.bus[name]=g;
     }
     const low=c.createBiquadFilter(),panel=c.createBiquadFilter(),lid=c.createBiquadFilter();
     low.type=panel.type='peaking';low.Q.value=2;panel.Q.value=3.2;
     lid.type='lowpass';lid.Q.value=-2;
     this.bus.drive.disconnect();
-    this.bus.drive.connect(low).connect(panel).connect(lid).connect(this.tone);
+    this.bus.drive.connect(low).connect(panel).connect(lid).connect(effects);
     this.bridge={low,panel,lid};
     // Early reflection from the bench. One tap only, no feedback network.
     const delay=c.createDelay(.05),wall=c.createBiquadFilter(),returnGain=c.createGain();
@@ -759,6 +783,7 @@ export class BenchAudio {
     const cleaning=['brush','cloth'].includes(e.kind),machine=motorOn(e);
     const rotor=e.id===19&&e.kind==='test';
     const handling=!cleaning&&!machine&&!rotor&&!!pack?.handling;
+    const dry=e.kind==='brush'&&pack?.dry;
     const sweep=pack?.passes?.[this.g?.pass??0]||pack?.brush;
     const writing=e.kind==='write'||e.id===5&&['turn','thread'].includes(e.kind)||
       e.id===20&&['paper','thread'].includes(e.kind);
@@ -801,6 +826,7 @@ export class BenchAudio {
     model.gain.value=rotor?1.27:cleaning?(clip?.046:.70):
       handling?(rubbing?.23:.042):rubbing?(e.kind==='write'?.51:.35):clip?.14:driveGain;
     if(this.opt.intimate)model.gain.value*=rotor?.51:clip?(cleaning?.42:rubbing?.48:.28):.67;
+    if(dry)model.gain.value*=.34;
     noise.connect(filter).connect(model);noise.connect(texture).connect(under).connect(model);
     const edge=c.createBiquadFilter();
     edge.type='lowpass';edge.Q.value=-3;
@@ -831,10 +857,12 @@ export class BenchAudio {
         send.gain.value*=cleaning?napLevel[e.id]*(fabric?.92:.81):machine?(e.id===6?.58:e.id===11?.47:.79):
           writing&&pack.fibres?(e.id===5?.47:.85):rubbing?.65:e.kind==='fit'?(.22+.035*(e.id%3)):action(e)?.24:.22;
       }
+      if(dry)send.gain.value*=hairLevel[e.id];
       const bristles=c.createBiquadFilter();
       bristles.type='lowpass';
       bristles.frequency.value=pack.contacts?(cleaning?(pack.studio?10900:12100):writing?(mat==='laid'?11100:8600):
         machine?8500:handling?(rubbing?9200:e.kind==='fit'?8400:6400):7200):handling?(rubbing?4400:3050):cleaning?(pack.handling?5800:3240):3900;bristles.Q.value=-3;
+      if(dry)bristles.frequency.value=7400;
       if(cleaning){
         const rub=c.createBiquadFilter();rub.type='highpass';rub.frequency.value=pack.studio?155:e.kind==='cloth'?255:210;rub.Q.value=-4;
         detail.connect(rub).connect(bristles);
@@ -844,7 +872,10 @@ export class BenchAudio {
       // Preserve the three recorded passes when regripping at a reversal.
       // A fresh entry into the fibres on every pass. The fine contact
       // drifts against the longer strokes and follows the same gain gate.
-      if(cleaning&&pack.handling){
+      // The new hair recordings already contain flex and release. Keep
+      // handling transients out of these strokes, including on regrip.
+      if(dry)drift=.026*Math.sin(2.4*take+.7*e.id);
+      if(cleaning&&!dry&&pack.handling){
         drift=.039*Math.sin(2.4*take+.7*e.id);
         nap=this._track(c.createBufferSource());
         nap.buffer=pack.handling;nap.loop=true;
@@ -859,7 +890,7 @@ export class BenchAudio {
         machine&&e.id===6&&pack.handling?.09*Math.sin(take*1.63)+.09:(take-1)*1.859;
       detail.start(t,(e.p*clip.duration+offset)%clip.duration);
     }
-    return {noise,filter,mix,detail,nap,drift,handling,writing,rotor,cleaning,machine,freq,gain,pan,
+    return {noise,filter,mix,detail,nap,drift,dry,handling,writing,rotor,cleaning,machine,freq,gain,pan,
       mat,cells,depth,texture,undertone,width};
   }
   _silence(t) {
@@ -881,7 +912,9 @@ export class BenchAudio {
       e.kind==='write'&&e.id===10?'woodchip':
       e.kind==='turn'&&e.id===17?'hard':
       hand[e.kind]||grip;
-    this._hit(e,'contact',touched,['brush','cloth','look'].includes(e.kind)?.029:e.kind==='fit'?.042:action(e)?.034:.044);
+    // A feathering contact keeps the next mechanism's variation in sequence.
+    const feather=e.kind==='brush'&&this._pack(e.id)?.dry;
+    this._hit(e,'contact',touched,feather?.005:['brush','cloth','look'].includes(e.kind)?.029:e.kind==='fit'?.042:action(e)?.034:.044);
     if(e.id===3&&e.kind==='lift')this._hit(e,'drive','leaf',.069,.023,.9);
     if(e.id===7&&e.kind==='thread')this._hit(e,'contact','vinyl',.058,.015,1.25);
     if(e.id===10&&e.kind==='fit')this._hit(e,'contact','walnut',.073,.015,1.22);
@@ -1162,7 +1195,8 @@ export class BenchAudio {
         const peak=(p,w)=>Math.exp(-(((e.p-p)/w)**2));
         if(d.cleaning){
           const load=Math.abs(Math.sin(3*Math.PI*e.p));
-          contact=(.245+.90*load**.61)*(1+.91*(brushLoad(e)-.98));
+          contact=d.dry?(.18+.99*load**.66)*(1+.60*(brushLoad(e)-.98)):
+            (.245+.90*load**.61)*(1+.91*(brushLoad(e)-.98));
         }else if(e.key==='fixed'&&d.handling){
           contact=.013;
           for(const [p,w,pressure] of seats[e.id][0])contact+=pressure*peak(p,w);
@@ -1189,7 +1223,7 @@ export class BenchAudio {
       envelope(d.noise.playbackRate,t,rel*(1.06-.17*width),.039);
       envelope(d.filter.frequency,t,d.freq*(.69+speed*.32+load*.25)*grain*drag,.028);
       if(d.detail)envelope(d.detail.playbackRate,t,d.cleaning?1.031+.024*speed+d.drift+
-        (d.nap?.037*Math.sin(13*e.p+e.id+d.drift*56)+.043*(e.force-.53):0):
+        (d.dry?.061*(e.force-.53)+.025*Math.sin(13*e.p+e.id):d.nap?.037*Math.sin(13*e.p+e.id+d.drift*56)+.043*(e.force-.53):0):
         .89+.08*speed+.05*load+(delta<0?-.052:.02),.078);
       if(d.pan)envelope(d.pan.pan,t,this._pan(e),.034);
     }

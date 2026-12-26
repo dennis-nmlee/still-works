@@ -2,7 +2,7 @@ import {decisions} from './decisions.js?v=14'
 // Browser acceptance run. It can use the practice save only.
 import {probes} from './probes.js?v=14'
 export async function campaign({snapshot,jobs,busy}){
- const b=k=>document.querySelector('[data-do="'+k+'"]')
+ const b=k=>(document.querySelector('dialog[open]')||document.getElementById('work')).querySelector('[data-do="'+k+'"]')
  const click=k=>{const t=b(k);if(!t||t.disabled)throw Error('Cannot press '+k);t.click()}
  const tag=document.createElement('output')
  tag.style='position:fixed;top:0;left:0;background:white;color:black;z-index:990'
@@ -54,13 +54,19 @@ export async function campaign({snapshot,jobs,busy}){
    check(snapshot().state.done,'Finish '+j.id)
    if(j.id===20){
     for(let k=0;k<3;k++){click('act');await idle()}
-    check(document.querySelectorAll('.grid button').length===20,'Album');click('dismiss')
+    check(!document.querySelector('dialog[open]'),'Unexpected dialog after the last repair')
+    click('extras');click('album');check(document.querySelectorAll('.grid button').length===20,'Album');click('dismiss')
    }
+   check(!b('album')&&!b('cabinet')&&!b('againHere')&&document.getElementById('sub').hidden,'Replay controls on the bench')
+   check(j.id===20||b('next')?.textContent.includes(jobs[j.id+1].name),'Next repair')
+   document.getElementById('object').click()
+   check(!document.querySelector('dialog[open]'),'Machine tap opened a dialog')
+   click('extras');click('sampleResult');check(b('listen'+j.id),'Listening access from result');click('dismiss')
    const before=JSON.stringify(snapshot().album)
-   click('cabinet');click('box'+j.id);click('listen'+j.id);click('dismiss')
+   click('extras');click('cabinet');click('box'+j.id);click('listen'+j.id);click('dismiss')
    click('act');await idle();click('hint');click('act');await idle();click('undo')
    check(before===JSON.stringify(snapshot().album),'Listening isolation')
-   click('cabinet');click('box'+j.id);click('replay'+j.id);click('act');await idle();click('home')
+   click('extras');click('cabinet');click('box'+j.id);click('replay'+j.id);click('act');await idle();click('home')
    check(before===JSON.stringify(snapshot().album),'Replay isolation')
    tests++
    if(j.id!==20)click('next')

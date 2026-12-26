@@ -1,5 +1,42 @@
 # Bench sound
 
+## v16 dry brushes and effects
+
+The three effects buses share a 1.15× gain (+1.214 dB) before the tone filter. The room and score keep their v15 paths. The shared output still uses the original mute, score ducking and v15 peak guard. There is no new compressor. The two scores played alone at maximum level produced identical stereo PCM to v15 at 44.1 and 48 kHz.
+
+[Four original takes](audio16-prompts.json) contain fourteen 9-second sections. Each edited stereo MP3 has eight seconds of contact. The edit removes isolated ticks with adjacent grains, lowers the pitch of the fine hairs and adds damped bristle and metal resonances. [Reference notes](BRUSH-REFERENCES.md) distinguish the preview excerpts and the ASMR listening list. No third-party samples were mixed in.
+
+The default player requests just the active machine's brush. The existing pack supplies the fallback if a file is missing or fails to decode. Cloth jobs and the alternate Close v13 mix keep their original surface audio. Each dry brush uses three rotated cuts, a softened initial contact and a lift at each reversal. Pressure and the existing edge map shape the sound as the tool moves. The old extra layer of slowed handling audio stays out of the new dry sweeps.
+
+| Check | Result |
+| --- | --- |
+| 200 v15 and v16 fault and restored pairs at 32 kHz | +1.2139 to +1.2140 dB, peak −11.34 dBFS |
+| 40 cleaning, 40 fitting and 40 operating pairs at 44.1 kHz | +1.209 to +1.214 dB RMS across both banks |
+| 40 matched room controls | 0.000 dB change |
+| Both full scores plus maximum room and repeated machine 5 turns near each loudest passage, 44.1 and 48 kHz | Worst −1.3 dBTP. No clipping |
+| 395 listening cases at maximum effect settings in Close profile | Peak −8.30 dBFS with ASMR detail, −7.99 dBFS with the alternative bank |
+| Motion, interruption and recovery | 720 timing checks, 20 quiet holds and releases, all passed |
+| Fault contrast diagnostic | 0 of 600 comparisons below the 1.15 threshold |
+
+A fixed calibration for each new brush matches the energy of the v15 three-pass stroke before the 15% increase. A single short excerpt can differ because the textures changed. Perceived loudness and comfort need human judgement. The fault metric is an automated spectral check.
+
+### Reproduce v16 checks
+
+Use the dependencies listed below. The local comparison exports JSON and optional stereo float samples for the first three tools when given a second directory argument. Use a fresh output directory.
+
+```sh
+scratch=$(mktemp -d)
+mkdir "$scratch/v15"
+git archive 82b912030885e7bd8a21d1cb01e0905586ff7b2d | tar -x -C "$scratch/v15"
+node audio16-compare.cjs "$scratch/v15" "$scratch/contact"
+node audio14-render.cjs "$scratch/v15" "$scratch/before"
+node audio14-render.cjs . "$scratch/after"
+python3 audio15-compare.py "$scratch/before" "$scratch/after" --scale 1.15 --delay-ms 0
+python3 audio14-stats.py "$scratch/after"
+node audio14-travel.mjs .
+node audio11-check.cjs
+```
+
 ## v15 master level
 
 The request was a 50% increase in waveform amplitude. A common 1.5× gain adds 3.5218 dB. Perceived loudness varies with the listener and playback equipment. The two sound packs, both scores and room tone keep the same balance outside peak protection. No files were normalized or re-encoded. The original tone filters, motion cues, score ducking to 19%, mute and volume settings are unchanged.
@@ -24,10 +61,11 @@ Run in a full checkout with Node, Playwright Chromium, Python, NumPy and SciPy. 
 
 ```sh
 scratch=$(mktemp -d)
-mkdir "$scratch/v14"
+mkdir "$scratch/v14" "$scratch/v15"
+git archive 82b912030885e7bd8a21d1cb01e0905586ff7b2d | tar -x -C "$scratch/v15"
 git archive 0d9c4253fca7ac36b568fc7b41895189c38ada88 | tar -x -C "$scratch/v14"
 node audio14-render.cjs "$scratch/v14" "$scratch/before"
-node audio14-render.cjs . "$scratch/after"
+node audio14-render.cjs "$scratch/v15" "$scratch/after"
 python3 audio14-stats.py "$scratch/before"
 python3 audio14-stats.py "$scratch/after"
 python3 audio15-compare.py "$scratch/before" "$scratch/after"
