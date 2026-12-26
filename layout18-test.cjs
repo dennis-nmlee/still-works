@@ -2,6 +2,7 @@
 // game module to visit success, failed fit, survey and completion UI quickly.
 // The separate journey suite exercises the real renderers and interactions.
 const {chromium}=require('playwright')
+const buttons=process.env.LARGE_BUTTONS==='1'
 const root=new URL(process.env.LAYOUT_URL||'http://127.0.0.1:8080/')
 if(!['localhost','127.0.0.1','[::1]'].includes(root.hostname))throw Error('Use a local server for layout tests')
 const sizes=[[390,844],[844,390],[1366,900],[320,568],[768,1024],[568,320],[375,667],[393,680],[740,360],[1024,768],[710,700],[700,740]]
@@ -39,7 +40,7 @@ const phones=[[390,844],[844,390],[390,664],[375,812],[812,375],[375,628],[430,9
     const response=await route.fetch()
     const body=(await response.text()).replace('const rendered=physical(state,op,p,phase)','const rendered=window.skipRender||physical(state,op,p,phase)')+`
      window.qaState=(state,size,left)=>{
-       window.skipRender=true;db.state=s=state; db.opt.mute=true; db.opt.reduced=true;db.opt.size=size; db.opt.left=left; setup(); render()
+      window.skipRender=true;db.state=s=state; db.opt.mute=true; db.opt.reduced=true;db.opt.size=size; db.opt.left=left; db.opt.buttons=${buttons}; setup(); render()
      }
     `
     await route.fulfill({response,body})
@@ -107,6 +108,6 @@ const phones=[[390,844],[844,390],[390,664],[375,812],[812,375],[375,628],[430,9
    }
   }
   if(errors.length)throw Error(JSON.stringify(errors))
-  console.log('PASS',checks,'layout checks across',states.length,'states, two text sizes and both hands')
+  console.log('PASS',checks,buttons?'large button':'gesture','layout checks across',states.length,'states, two text sizes and both hands')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

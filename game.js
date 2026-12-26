@@ -8,7 +8,7 @@ import {record} from './record.js?v=5'
 import {createStory,after} from './story.js?v=22'
 import {panBench,snapshot} from './travel.js?v=8'
 import {turns as rotate,phaseAt,regrip,fitting,lineTo,flourish} from './hands.js?v=14'
-import {offlineCard,inspectCache,saveAll} from './offline.js?v=22'
+import {offlineCard,inspectCache,saveAll} from './offline.js?v=23'
 import {Score} from './score.js?v=20'
 import {listeningLayers,listeningParts,runKey,listeningState} from './listening.js?v=14'
 import {inspection,notes} from './inspect.js?v=21'
@@ -50,6 +50,7 @@ const padArea=$('guide'),guide=makeGuide(padArea)
 const trial=()=>!listen&&!ending()&&needsDecision(s)
 const slot=()=>s.pick?.key===current()?.key?s.pick?.slot:undefined
 const byButtons=()=>!!opt.buttons||!!listen
+const backToSwipe='Back to tap &amp; swipe'
 const canTrace=o=>o&&!byButtons()&&!trial()&&!survey.on()&&!turning&&s.angle==null&&(!o.options||byHand(o)&&slot()!=null)
 const cue=(o,p=s.travel)=>s.id===16?['Sweep up · 1 of 3','Sweep down · 2 of 3','Sweep up · 3 of 3'][lap(o,p)]:
  ['Sweep right · 1 of 3','Sweep left · 2 of 3','Sweep right · 3 of 3'][lap(o,p)]
@@ -83,7 +84,7 @@ function instructions(o){
    byHand(o)?'Choose where to fit the part. Follow the hand in the dotted area to seat it. Undo lets you try another position.':
    task==='cw'||task==='ccw'?'Draw a small circle anywhere in the dotted area. Turn '+(task==='cw'?'clockwise.':'anticlockwise.')+' Follow the moving hand.':
    'Touch the dotted area and move with the hand. '+prompt(task,1)+', then lift.'+(guidedLine(o)?' Move up or down as you draw to shape the ink.':'')
- modal(o.label,'<p id="helper">'+words+'</p><p>Prefer taps? Large buttons move the tool for you. You still choose each part and fit. Switch back with the speaker icon.</p>'+btn('dismiss','Work by hand','primary')+btn('buttonMode','Use large buttons','secondary'))
+ modal(o.label,'<p id="helper">'+words+'</p><p>Large buttons move the tool for you. You still choose each part and fit. To switch back, tap “'+backToSwipe+'” below the buttons.</p>'+btn('dismiss','Keep tap &amp; swipe','primary')+btn('buttonMode','Use large buttons','secondary'))
 }
 
 const score=new Score(audio,notice,()=>story?.refreshMusic())
@@ -311,6 +312,8 @@ function tell(op){
 }
 function render(){
  if(s.travel>=1)s.travel=.982
+ // A gesture selection left in a saved repair or replay is not a completed fit.
+ if(opt.buttons&&!listen)delete s.pick
  guide.hide();$('controls').classList.remove('busy')
  audio.prepare?.(visibleState()?.id||s.id)
  // After seating the part, an unfinished comparison cannot be reopened.
@@ -353,6 +356,8 @@ function render(){
   if(!listen&&!s.travel&&operations(s).length>1)controls+=btn('alt',esc(operations(s)[1-(s.alt||0)].label),'secondary')
  }
  if(survey.on())controls=survey.controls()
+ else if(opt.buttons&&!listen&&!done&&!trial()&&(!o.options||byHand(o)))
+  controls+=btn('handMode',icon('back')+backToSwipe,'handMode')
  $('controls').innerHTML=controls
  $('sub').hidden=done
  setButton('undo',listen?'Back':'Undo',!listen&&(done||end||!past.length&&!s.travel&&!s.pick),listen?'back':'undo')
@@ -829,7 +834,8 @@ function extras(){
  const count=Object.keys(db.album).length
  const collection=btn('album',icon('album')+'Paper album · '+count+' / 20','secondary')+
   (count?btn('cabinet',icon('cabinet')+'Replay or listen','secondary'):'')
- modal('More options',btn('dismiss',returnLabel(),'primary')+actions+
+ modal('More options',btn('dismiss',returnLabel(),'primary')+
+  (opt.buttons&&!listen?btn('handMode',icon('back')+backToSwipe,'secondary'):'')+actions+
   (story?btn('toBook',icon('book')+'Chapters & title page','secondary'):'')+
   (practice||listen?btn('home','Leave '+(listen?'listening':'replay')+' · Job '+pad(db.state.id),'secondary'):'')+
   collection+(story&&!listen&&!practice?btn('newGame','Start a new game','secondary','aria-haspopup="dialog"'):''))
@@ -939,7 +945,7 @@ function preferences(){
  }
  const select=(n,t,values,defaultValue)=>label(t,'<select data-pref="'+n+'">'+values.map(([value,name])=>'<option value="'+value+'" '+((opt[n]||defaultValue)===value?'selected':'')+'>'+name+'</option>').join('')+'</select>')
  const group=(title,content)=>'<details><summary>'+title+'</summary>'+content+'</details>'
- const compare='<a href="listen.html?v=22#from=workshop&machine='+visibleState().id+'" target="_blank" rel="noopener">Compare sounds in a new tab ↗</a>'
+ const compare='<a href="listen.html?v=23#from=workshop&machine='+visibleState().id+'" target="_blank" rel="noopener">Compare sounds in a new tab ↗</a>'
  const quiet=listen?'Music pauses while you listen.':s.id===13?'Music pauses for the music box.':ending()||s.id===20&&s.done?'Music pauses for the final strip.':''
  modal('Sound & comfort',
   check('mute','Mute all sounds')+check('music','Background music')+range('volume','Music volume')+
@@ -950,7 +956,7 @@ function preferences(){
    range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+
    check('smooth','Soften scratches')+check('captions','Sound captions')+
    (navigator.vibrate?range('haptics','Vibration'):'<p class="soft">Vibration is unavailable in this browser.</p>'))+
-  '<h3>Repair controls</h3>'+check('buttons','Use large buttons for gestures')+
+  '<h3>Repair controls</h3>'+check('buttons','Use large buttons instead of tap &amp; swipe')+
   check('guided','Skip fault finding')+
   group('Movement & display',select('pace','Tool speed',[['slow','Slow'],['extra','Extra slow'],['brisk','Moderate']],'slow')+
    check('left','Left-handed tools')+check('closeup','Follow the wheels on stamp return')+check('reduced','Reduce motion')+range('size','Text size',100,145))+
@@ -969,7 +975,7 @@ panel.addEventListener('input',ev=>{
  const wasZero=opt.volume===0
  opt[n]=b.type==='checkbox'?b.checked:b.type==='range'?Number(b.value)/(n==='size'?1:100):b.value
  if(n==='guided'&&s.survey){s.hint=0;render()}
- if(n==='buttons'){delete s.pick;render()}
+ if(n==='buttons')render()
  if(n==='volume'&&(wasZero||opt.volume===0)){
    opt.music=opt.volume>0
    panel.querySelector('[data-pref=music]').checked=opt.music
@@ -1091,6 +1097,12 @@ document.addEventListener('click',ev=>{
  }
  if(!el||el.disabled)return
  if(motion){
+   // Let the current assisted movement land once, then return control.
+   if(el.dataset.do==='handMode'&&motion.auto&&!listen){
+    opt.buttons=false;batch=false;save()
+    el.disabled=true;el.textContent='Tap & swipe on the next step'
+    return
+   }
    if(!['undo','sound'].includes(el.dataset.do))return
    finger=null;batch=false;stop(true)
    if(el.dataset.do==='undo'){notice('Movement stopped');return}
@@ -1120,7 +1132,14 @@ document.addEventListener('click',ev=>{
  if(survey.action(k))return
  if(k==='workView')workView()
  if(k==='how'&&o)instructions(o)
- if(k==='buttonMode'){opt.buttons=true;delete s.pick;hide();render();$('action')?.focus({preventScroll:true})}
+ if((k==='buttonMode'||k==='handMode')&&!listen){
+  opt.buttons=k==='buttonMode'
+  hide();workView()
+  if(!opt.buttons)promptPad()
+  const target=$('action')||$('controls').querySelector('button:not(:disabled)')||$('job')
+  target.focus({preventScroll:true})
+  return
+ }
  if(/^trial[012]$/.test(k))tryTrial(+k.slice(-1))
  if(k==='assistTrial'&&trial()&&s.hint===3){hide();tryTrial(decisions[s.id].right)}
  if(k==='act'&&byButtons())auto(o)

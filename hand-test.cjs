@@ -44,10 +44,16 @@ async function exercise(browser){
  }
  async function buttons(use){
    if(!!(await read()).opt.buttons===use)return
-   await click('sound')
-   await p.locator('[data-pref=buttons]').evaluate(el=>el.click())
-   await click('dismiss')
+   const before=await read()
+   if(!use)await click('handMode')
+   else if(await p.locator('#controls [data-do=how]').isVisible())await click('how','buttonMode')
+   else{
+    await click('sound')
+    await p.locator('[data-pref=buttons]').evaluate(el=>el.click())
+    await click('dismiss')
+   }
    assert.equal((await read()).opt.buttons,use)
+   assert.deepEqual((await read()).state,before.state,'Switching modes changed the repair')
  }
  const path=async positions=>(await gesture(p,positions)).points
  async function trace(positions){

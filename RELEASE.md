@@ -1,5 +1,15 @@
 # Still Works · Animated workshop
 
+## Back to tap & swipe · version 23
+
+[Play v23](https://dennis-nmlee.github.io/still-works/?v=23) · [Handover](HANDOVER.md) · [Run the tests](README.md#edit-and-test)
+
+Large buttons removed the question mark players had used to change modes. **Back to tap & swipe** now appears under the large repair controls and in **More options**. The speaker menu still offers both modes. For a fitting, choose a position to reveal the gesture area. The switch retains progress and takes effect after any assisted stroke already in motion. The listening bench keeps its playback controls.
+
+- Chromium and WebKit at phone size switched during a press, recorded one impression and accepted the next manual stroke. Partial brushing survived both return paths. Replay left the campaign and album intact.
+- The Chromium touch campaign covered 80 correct fits and 82 wrong ones, the interrupted pen stroke and the final swipe.
+- Both sets of 11,214 layout checks passed, including left-handed play, 145% text and simulated screen insets. Chromium passed all 20 machines with alternate choices and recovery. Four restart cases passed. The offline upgrade retained 157 media files and the control preference survived reload.
+
 ## Start a new game · version 22
 
 [Play v22](https://dennis-nmlee.github.io/still-works/?v=22) · [Handover](HANDOVER.md) · [Run the tests](README.md#edit-and-test)

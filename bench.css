@@ -519,3 +519,13 @@ dialog.restart #keepSettings{flex:none}
 dialog.restart [data-do=confirmNew]{color:#853522;border-color:#ba8b75}
 dialog.restart #resetWarning{color:#853522}
 dialog.restart #resetWarning:empty{display:none}
+
+/* Keep the mode switch in easy reach without covering the machine or the pad. */
+#controls .handMode{
+ flex:1 0 100%;min-height:44px;gap:6px;padding:3px 8px;
+ font-size:clamp(14px,.92rem,17px);font-weight:500;line-height:1.22;
+ color:#f4d69f;text-decoration:underline;text-decoration-color:#e9c98e80;
+ text-underline-offset:4px
+}
+#controls .handMode svg{width:18px;height:18px}
+#controls .handMode:disabled{opacity:1;text-decoration:none}
