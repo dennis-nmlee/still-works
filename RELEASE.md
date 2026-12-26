@@ -1,5 +1,30 @@
 # Still Works · Animated workshop
 
+## A larger workbench · version 18
+
+[Play](https://dennis-nmlee.github.io/still-works/?v=18) · [Handover](HANDOVER.md) · [Precision stamp tools](stamp-precision.zip)
+
+The workshop fills the browser window. Follow the hand inside the translucent dotted area. Small circles work anywhere inside it. After a press, the cue tells you when the spring is returning. Watch the fork support the stamp catch as the pick seats it, or the tweezers take hold of the camera linkage and release it. These phases follow one gesture. The machines, sound mix, story, repair sequence and save format are unchanged.
+
+### Matched views against v17
+
+First action of all 20 jobs in Chromium with the same viewports and the software renderer. The machine figures compare the mean number of visible machine pixels on jobs 2–20, excluding shadows. The pre-rendered stamp uses projected image height instead.
+
+| Viewport | Thumb area | Visible machine area | Stamp height |
+| --- | ---: | ---: | ---: |
+| 390 × 844 | +56.9% | +14.9% | +4.7% |
+| 844 × 390 | +52.9% | +40.3% | +11.3% |
+| 320 × 568 | +38.5% | +29.0% | +4.8% |
+
+At 49% travel in 72 matched 320 × 227 close-ups, the tools occupied 42.4% fewer pixels combined. Every tool covered less of the image. Eleven actions use a second tool and fifteen have moving jaws. The stamp separately has 128 new poses for brushing, seating, selection and setting.
+
+### Checks before publication
+
+- The desktop and emulated touch campaigns each completed 20 machines in 287 steps and 365 drags, with 60 cleaning passes and 60 reloads. Both matched the v17 results. Each rejected 206 stray swipes and eight reversed gestures and recovered from 40 wrong trials and 41 wrong fits. The campaign runs started before the last tablet, label and stamp edge refinements.
+- Chromium and Playwright WebKit each passed 11,214 layout cases across 267 states with standard and enlarged text, both hands and simulated safe areas. WebKit also passed four off-centre turn and rejection tests using pointer drags. Another 3,249 checks covered 361 manual repair states at nine screen sizes. All eight hand cues animated. Fixed clipped diagnosis labels, misleading prompts during spring return and practice, and off-centre turns. The gesture tests include 12,996 paths and 216 new local circle, wrong direction and regrip cases.
+- The software renderer and WebGL via SwiftShader drew all 72 real-time tool actions. Of 10,368 sampled poses, all 4,320 mid-stroke projections put a tool in view. The mechanical tests covered 7,140 movements and 152 camera returns. The browser tests checked both hands, interrupted writing, normal speed stamp pans and 157 offline media files.
+- Campaign peaks were −8.78 dBFS on desktop and −9.38 dBFS on touch. Both profiles decoded all 137 sounds. The listening bench passed 395 combinations per profile with a peak of −1.5 dBFS and no detected clipping. All 720 timing cases passed. Both music tracks, interrupted playback, three rapid grips, the 7.44-second assisted setting, old saves, chapter access, endings, album and replay passed. No physical iPhone or headphone test was performed.
+
 ## Hands clear of the work · version 17
 
 [Play](https://dennis-nmlee.github.io/still-works/?v=17) · [Handover](HANDOVER.md) · [Existing sound mix](SOUND.md#v16-dry-brushes-and-effects)

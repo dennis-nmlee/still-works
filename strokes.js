@@ -59,32 +59,42 @@ export function layout(id,o,slot,w,h,pass){
 // A fresh grip can start anywhere. Project a single displacement instead of
 // accumulating tiny positive deltas. Jitter or repeated taps do no work.
 export function grip(track,x,y,base=0){
- return {track,x,y,base,angle:0,turn:0,lastX:x,lastY:y}
+ return {track,x,y,base,lastX:x,lastY:y,angle:0,length:0,area:0,bends:0,prevX:0,prevY:0}
+}
+function arc(g,x,y){
+ const ax=x-g.lastX,ay=y-g.lastY,step=hypot(ax,ay)
+ if(step<3)return null
+ // Require two changes of heading so a single corner is not a turn.
+ if(g.track.sign*(g.prevX*ay-g.prevY*ax)>.05)g.bends++
+ g.prevX=ax;g.prevY=ay
+ // Twice the signed area enclosed by the arc and its closing chord.
+ // Starting at the first touch makes this independent of the pad centre.
+ const dx=x-g.x,dy=y-g.y
+ g.area+=g.track.sign*((g.lastX-g.x)*dy-(g.lastY-g.y)*dx)
+ g.length+=step;g.lastX=x;g.lastY=y
+ // Reject opposite turns, jitter and nearly straight strokes before
+ // advancing. The length term also rejects repeated backtracking.
+ if(g.bends<2||g.area<max(150,g.length*g.length*.12))return null
+ // A circular segment of angle a has area r²(a-sin a)/2 and chord²
+ // 2r²(1-cos a). Their ratio cancels the radius and grows with a.
+ const chord2=dx*dx+dy*dy
+ let lo=0,hi=2*PI
+ for(let i=0;i<12;i++){
+   const a=(lo+hi)*.5
+   if((a-Math.sin(a))*chord2<2*g.area*(1-Math.cos(a)))lo=a
+   else hi=a
+ }
+ // Allow sparse samples while requiring enough actual finger travel.
+ g.angle=max(g.angle,min(g.length/13,lo*1.12))
+ return g.angle
 }
 export function follow(g,x,y){
  const {track:t,base}=g
- const {task,sign,vertical,span,cx,cy}=t
+ const {task,sign,vertical,span}=t
  let distance
  if(t.round){
-   const a=g.lastX-cx,b=g.lastY-cy,c=x-cx,d=y-cy
-   g.lastX=x;g.lastY=y
-   const r=hypot(a,b),s=hypot(c,d)
-   const angle=Math.atan2(a*d-b*c,a*c+b*d)
-   // Discard jumps through the centre, and require a curved movement.
-   // A straight chord can subtend a large angle, but has no turning of its own.
-   if(min(r,s)<max(9,cy*.17)||Math.abs(angle)>1.65){
-     g.heading=null
-     return null
-   }
-   if(hypot(c-a,d-b)<.01)return null
-   const heading=Math.atan2(d-b,c-a)
-   if(g.heading!=null){
-    const change=heading-g.heading
-    g.turn+=sign*Math.atan2(Math.sin(change),Math.cos(change))
-   }
-   g.heading=heading
-   g.angle=max(0,g.angle+angle*sign)
-   distance=min(g.angle,max(0,g.turn)+span*.73)
+   distance=arc(g,x,y)
+   if(distance==null)return null
  }else{
    const dx=x-g.x,dy=y-g.y
    distance=sign*(vertical?dy:dx)

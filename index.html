@@ -7,15 +7,17 @@
 <meta name="description" content="Twenty pocket-sized repairs on a quiet workbench. A tactile, sound-led restoration game.">
 <title>Still Works · 20 Machines to Mend</title>
 <link rel="preload" href="sw-initial00.webp" as="image">
-<link rel="stylesheet" href="bench.css?v=17">
+<link rel="stylesheet" href="bench.css?v=18">
 <link rel="stylesheet" href="story.css?v=14">
 <link rel="preload" as="image" href="title.webp">
 </head>
 <body>
 <section id="story" hidden aria-label="Still Works"></section>
 <div id="work">
+<div class="backdrop" aria-hidden="true"></div>
 <header>
-<button class="brand" data-do="toBook" aria-label="Workshop story and title page"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="currentColor" fill="none"><circle cx="20" cy="20" r="17" stroke-width="3" stroke-dasharray="2.8 2.54"/><circle cx="20" cy="20" r="14.5"/><path d="M10 21h5l4-11 3 19 4-11 2 3h3" stroke-width="1.6"/></g></svg> STILL WORKS</button>
+<button class="brand" data-do="toBook" aria-label="Workshop story and title page"><svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="currentColor" fill="none"><circle cx="20" cy="20" r="17" stroke-width="3" stroke-dasharray="2.8 2.54"/><circle cx="20" cy="20" r="14.5"/><path d="M10 21h5l4-11 3 19 4-11 2 3h3" stroke-width="1.6"/></g></svg></button>
+<div id="heading"><div id="meta"></div><h1 id="job" tabindex="-1"></h1></div>
 <nav aria-label="Workshop"><button data-do="sound" title="Sound settings"></button><button data-do="extras" aria-label="More options" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></svg></button></nav>
 </header>
 <main>
@@ -26,10 +28,8 @@
 <div id="print"></div><div id="tell"></div>
 <div id="track"></div>
 </div>
-<div id="tools"><button data-do="gallery" title="Machine history and illustrated views"></button><button data-do="zoom" title="Magnify mechanism"></button><button data-do="orbit" title="Rotate the machine" aria-pressed="false"></button></div>
 </section>
 <section id="card">
-<div id="heading"><div id="meta"></div><h1 id="job" tabindex="-1"></h1></div>
 <div id="notes" aria-live="polite"><p id="note"></p></div>
 <div id="controls"></div>
 <div id="guide" role="group" hidden>
@@ -41,12 +41,15 @@
   </g></svg>
  </div>
 </div>
-<div id="sub"><button data-do="undo"></button><button data-do="tray"></button><button data-do="hint"></button></div>
 </section>
+<footer>
+<div id="sub"><button data-do="undo"></button><button data-do="tray"></button><button data-do="hint"></button></div>
+<div id="tools"><button data-do="gallery" title="Machine history and illustrated views"></button><button data-do="zoom" title="Magnify mechanism"></button><button data-do="orbit" title="Rotate the machine" aria-pressed="false"></button></div>
+</footer>
 </main>
 <div id="status" aria-live="polite"></div>
 </div>
 <dialog id="panel" aria-labelledby="title"></dialog>
 <noscript>Please enable JavaScript to use the workbench.</noscript>
-<script type="module" src="game.js?v=17"></script>
+<script type="module" src="game.js?v=18"></script>
 </body></html>

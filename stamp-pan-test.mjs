@@ -10,7 +10,7 @@ globalThis.Image=class{
  set src(url){this.url=url}
 }
 function canvas(){
- return {getContext(){return {drawImage(im){if(im.url){assert(im.decoded);draws++}},clearRect(){},canvas:this}}}
+ return {getContext(){return {drawImage(im){if(im.url){assert(im.decoded);draws++}},clearRect(){},fillRect(){},createLinearGradient(){return {addColorStop(){}}},canvas:this}}}
 }
 globalThis.document={createElement:canvas}
 const state=create(1)

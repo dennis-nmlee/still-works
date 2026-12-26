@@ -1,4 +1,4 @@
-import {layout,prompt,sweeping,strokes} from './strokes.js?v=17'
+import {layout,prompt,sweeping,strokes} from './strokes.js?v=18'
 export const lap=(o,p)=>sweeping(o)?Math.min(strokes-1,Math.floor((p+1e-7)*strokes)):0
 export function makeGuide(pad){
  const label=pad.querySelector('.motionName'),status=pad.querySelector('.motionStatus')
@@ -6,7 +6,7 @@ export function makeGuide(pad){
  const start=matchMedia('(pointer: coarse)').matches?'Use your thumb':'Click and drag'
  let current,cache,preview,settings
  function show(p){
-  const {id,o,slot}=settings,pass=lap(o,p),count=sweeping(o)?strokes:1
+  const {id,o,slot,settling}=settings,pass=lap(o,p),count=sweeping(o)?strokes:1
   const key=[id,o.key,slot,pass,pad.clientWidth,pad.clientHeight].join('/')
   if(cache!==key){
    cache=key
@@ -15,20 +15,21 @@ export function makeGuide(pad){
    Object.assign(pad.dataset,{task,pass,count,span})
    pad.classList.toggle('orbit',round)
    pad.classList.toggle('vertical',vertical)
-   pad.style.setProperty('--travel',round?Math.round(pad.clientHeight*.27)+'px':sign*span/2+'px')
+   pad.style.setProperty('--travel',round?Math.round(Math.min(48,pad.clientHeight*.22,pad.clientWidth*.27))+'px':sign*span/2+'px')
    pad.style.setProperty('--spin',sign+'turn')
    label.textContent=prompt(task,count)
-   pad.setAttribute('aria-label',o.label+'. '+label.textContent+' in the shaded area.'+(count===3?' Pass '+(pass+1)+' of 3.':''))
+   pad.setAttribute('aria-label',o.label+'. '+label.textContent+' in the dotted area.'+(count===3?' Pass '+(pass+1)+' of 3.':''))
    thumb.getAnimations().forEach(a=>a.currentTime=0)
   }
   const progress=Math.max(0,Math.min(1,p*count-pass))
   pad.dataset.progress=progress
   pad.style.setProperty('--pressure',p)
-  const text=p>=1?'Release':count===3?'Pass '+(pass+1)+' of 3':p>0?Math.round(100*p)+'%':start
+  pad.classList.toggle('settling',!!settling)
+  const text=settling?settling:p>=1?'Release':count===3?'Pass '+(pass+1)+' of 3':p>0?Math.round(100*p)+'%':start
   if(status.textContent!==text)status.textContent=text
  }
- function display(id,o,slot,p){
-  settings={id,o,slot}
+ function display(id,o,slot,p,settling){
+  settings={id,o,slot,settling}
   pad.hidden=false
   show(preview??p)
  }
@@ -43,7 +44,7 @@ export function makeGuide(pad){
  function hide(){
   current=cache=preview=settings=null
   pad.hidden=true
-  pad.classList.remove('engaged')
+  pad.classList.remove('engaged','settling')
  }
  return {display,hide,drag,get track(){return current}}
 }

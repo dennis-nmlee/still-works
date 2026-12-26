@@ -8,7 +8,7 @@ import {record} from './record.js?v=5'
 import {createStory,after} from './story.js?v=16'
 import {panBench,snapshot} from './travel.js?v=8'
 import {turns as rotate,phaseAt,regrip,fitting,lineTo,flourish} from './hands.js?v=14'
-import {offlineCard,inspectCache,saveAll} from './offline.js?v=17'
+import {offlineCard,inspectCache,saveAll} from './offline.js?v=18'
 import {Score} from './score.js?v=9'
 import {listeningLayers,listeningParts,runKey,listeningState} from './listening.js?v=14'
 import {inspection,notes} from './inspect.js?v=14'
@@ -31,8 +31,8 @@ db.opt.intimate??=true
 let s=db.state,opt=db.opt,listen=null,practice=false,past=db.past,historyPoint=db.last,saving=true
 let audio=new BenchAudio(), panel=$('panel'),cv=$('mechanism'),ctx=cv.getContext('2d'),field=$('object')
 import {decisions,needsDecision,chooseRepair} from './decisions.js?v=14'
-import {direction,prompt,cleanTime,sweeping,strokes,grip,follow} from './strokes.js?v=17'
-import {makeGuide,lap} from './guide.js?v=17'
+import {direction,prompt,cleanTime,sweeping,strokes,grip,follow} from './strokes.js?v=18'
+import {makeGuide,lap} from './guide.js?v=18'
 const padArea=$('guide'),guide=makeGuide(padArea)
 const trial=()=>!listen&&!ending()&&needsDecision(s)
 const slot=()=>s.pick?.key===current()?.key?s.pick?.slot:undefined
@@ -42,7 +42,7 @@ const cue=(o,p=s.travel)=>s.id===16?['Sweep up · 1 of 3','Sweep down · 2 of 3'
  ['Sweep right · 1 of 3','Sweep left · 2 of 3','Sweep right · 3 of 3'][lap(o,p)]
 function showPad(o,p){
  if(!canTrace(o)||motion?.repeat||motion?.auto||returning()){guide.hide();return}
- guide.display(s.id,o,slot(),p)
+ guide.display(s.id,o,slot(),p,motion?.settling)
 }
 function experiment(j){
  const d=decisions[j.id],pick=s.decision
@@ -69,10 +69,10 @@ function manual(o){
 }
 function instructions(o){
  const sweep=sweeping(o),task=direction(s.id,o,slot(),lap(o,s.travel))
- const words=sweep?'Rub across the shaded area '+(s.id===16?'up, down, then up again.':'right, left, then right again.')+' Reverse with the brush or lift between passes.':
-   byHand(o)?'Choose where to fit the part. Follow the hand in the shaded area to seat it. Undo lets you try another position.':
-   task==='cw'||task==='ccw'?'Move your thumb around the centre of the shaded area '+(task==='cw'?'clockwise.':'anticlockwise.')+' Follow the moving hand.':
-   'Touch the shaded area and move with the hand. '+prompt(task,1)+', then lift.'+(guidedLine(o)?' Move up or down as you draw to shape the ink.':'')
+ const words=sweep?'Rub across the dotted area '+(s.id===16?'up, down, then up again.':'right, left, then right again.')+' Reverse with the brush or lift between passes.':
+   byHand(o)?'Choose where to fit the part. Follow the hand in the dotted area to seat it. Undo lets you try another position.':
+   task==='cw'||task==='ccw'?'Draw a small circle anywhere in the dotted area. Turn '+(task==='cw'?'clockwise.':'anticlockwise.')+' Follow the moving hand.':
+   'Touch the dotted area and move with the hand. '+prompt(task,1)+', then lift.'+(guidedLine(o)?' Move up or down as you draw to shape the ink.':'')
  modal(o.label,'<p id="helper">'+words+'</p><p>For precise movements you can switch to large buttons. You still choose which parts to test and fit. Change back in Sound & comfort.</p>'+btn('dismiss','Work by hand','primary')+btn('buttonMode','Use large buttons','secondary'))
 }
 
@@ -125,14 +125,14 @@ function visibleState(op=current()){
  if(op?.key==='stamp')return {...db.album[1]?pilot(1):create(1),value:'0020',n:20,strip:[],parts:{preset:true,clean:true,close:true},settings:{fixed:1,aligned:0},phase:0}
  return s
 }
-function setButton(k,name,disabled=false,i=k){let b=find(k);b.innerHTML=icon(i)+name;b.disabled=disabled}
+function setButton(k,name,disabled=false,i=k){let b=find(k);b.innerHTML=icon(i)+'<span>'+esc(name)+'</span>';b.setAttribute('aria-label',name);b.title=name;b.disabled=disabled}
 function progress(){
  let n=Object.keys(s.parts).length, j=jobs[s.id]
  return (listen?'Listening':practice?'Replay':sandbox?'Practice':s.done?'Restored':'Job')+' '+pad(s.id)+' / 20 <b aria-label="'+n+' of '+j.steps.length+'">'+j.steps.map((o,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</b>'
 }
-import {Stamp} from './stamp.js?v=17'
-import {Bench} from './workshop.js?v=17'
-import {Software} from './software.js?v=17'
+import {Stamp} from './stamp.js?v=18'
+import {Bench} from './workshop.js?v=18'
+import {Software} from './software.js?v=18'
 let stage,soft,turning=false,orbitTouch=null,rendererId=0,queuedAction
 const strip=$('print'),live=$('live'),fallback=$('soft'),press=$('press')
 function refresh(){const m=motion;if(!m)paint();else if(finger)paint(m.p,m.phase,m.o,m.v)}
@@ -295,6 +295,14 @@ function render(){
  clearTimeout(delay)
  const j=jobs[s.id],o=current(),v=visibleState(o),first=!listen&&!s.done&&o?.index===0
  const end=ending(),done=s.done&&!end&&!listen
+ // Determine layout before sampling the camera. Keep the working area
+ // in place while the lens returns and the cue is temporarily hidden.
+ const work=$('work')
+ work.classList.toggle('manual',!!o&&!byButtons()&&!trial()&&!survey.on()&&(!o.options||byHand(o)&&slot()!=null))
+ work.classList.toggle('fitting',!!o?.options&&byHand(o)&&slot()!=null&&!trial()&&!survey.on())
+ work.classList.toggle('finished',done)
+ work.classList.toggle('upright',[16,17,18].includes(v.id))
+ work.classList.toggle('replay',!!practice&&!done&&!listen)
  $('meta').innerHTML=progress()
  $('job').textContent=listen?j.name:end&&db.end===1?'The last impression':j.name
  $('notes').className=first||done?'personal':s.error&&slot()==null?'problem':''
@@ -332,11 +340,15 @@ function render(){
  delete s.orbit;delete s.tilt
  if(rotateButton.hidden||turning&&turning.state!==s)turning=false
  if(!turning)orbitTouch=null
+ work.classList.toggle('inspecting',!!turning||s.angle!=null)
  rotateButton.setAttribute('aria-pressed',String(!!turning))
  rotateButton.title=turning?'Return to work view':'Rotate the machine'
  rotateButton.setAttribute('aria-label',rotateButton.title)
  field.classList.toggle('turning',!!turning)
- find('zoom').setAttribute('aria-label',s.peek||s.angle!=null?'Return to work view':'Magnify mechanism')
+ const zoom=find('zoom')
+ zoom.title=s.angle!=null?'Close reference':s.peek?'Zoom out':'Magnify mechanism'
+ zoom.setAttribute('aria-label',zoom.title)
+ zoom.setAttribute('aria-pressed',String(!!s.peek||s.angle!=null))
  if(practice&&!s.done&&!listen)$('controls').insertAdjacentHTML('beforeend',btn('home','Leave replay','minor'))
  let ix=s.angle??(done?10:o?.photo||0)
  if(end)ix=o.photo
@@ -348,12 +360,12 @@ function render(){
  field.tabIndex=still?-1:0
  field.setAttribute('aria-label',o?.label||j.name+' · Restored')
  const printed=done&&!opt.captions&&(s.id===1||s.id===20)&&s.strip.length
- $('tell').textContent=turning?'Drag to turn · Tap the curved arrow to work':s.angle!=null?'Reference view · Tap the back arrow to work':printed?'':done&&s.id!==1?s.proof:tell(o)
+ $('tell').textContent=turning?'Drag to turn · Tap rotate to return':s.angle!=null?'Reference view · Tap the picture to return':printed?'':done&&s.id!==1?s.proof:tell(o)
  $('cut').classList.toggle('show',!!(s.peek||listen||s.travel))
  
  if(!turning&&s.angle==null&&!done&&!listen&&!survey.on()){
-   if(trial())$('tell').textContent='Test your idea · Choose below'
-   else if(!byButtons()&&byHand(o)&&slot()==null)$('tell').textContent=s.error?'Choose a different position':'Choose a position below, then fit it'
+   if(trial())$('tell').textContent='Test your idea'
+   else if(!byButtons()&&byHand(o)&&slot()==null)$('tell').textContent=s.error?'Choose a different position':'Choose a position, then fit it'
    else if(canTrace(o))$('tell').textContent=''
    else if(byButtons()&&o?.options&&!s.error)$('tell').textContent=o.label
  }
@@ -458,7 +470,7 @@ function stop(cancel=false){
    }
    render();return
  }
- if(m.repeat){render();$('tell').textContent='Practice complete · '+cue(o);return}
+ if(m.repeat){render();$('tell').textContent='Practice complete · '+o.label;return}
  if(listen){
   s.travel=0
   s.phase=m.phase
@@ -548,7 +560,9 @@ function durationOf(m){
  // A hand sets its own pace. These are only minimum times for the part
  // under load, so even a quick gesture plays its teeth, contacts and return.
  if(sweeping(o))return strokes*760*(opt.pace==='extra'?1.36:1)
- const time= o.kind==='press'?380:o.key==='open'||o.key==='close'?720:
+ // Leave time to see the tool take hold and seat a small part. The
+ // thumb still tracks immediately and the same single gesture completes it.
+ const time= o.key==='fixed'?930:o.key==='aligned'?790:o.kind==='press'?380:o.key==='open'||o.key==='close'?720:
    v.id===6&&o.key==='finish'?2100:v.id===10&&o.key==='sharpen'?1850:
    v.id===2&&['sample','sew'].includes(o.key)?1900:v.id===5&&rotate(o.kind)?1650:
    o.kind==='pluck'?1830:o.kind==='turn'||o.kind==='wind'?960:o.kind==='write'?810:
@@ -577,6 +591,8 @@ function followFinger(f,t){
  if(!f.up)return
  guide.drag(null)
  if(['press','snap'].includes(o.kind)&&m.p>0){
+  m.settling='Returning…'
+  showPad(o,m.p)
   const from=m.p,t0=performance.now(),duration=fast?1:Math.max(275,(m.latched?(m.e.wheels>1?1110:825):610)*from)
   function springBack(t){
     if(m!==motion)return
@@ -621,7 +637,7 @@ field.addEventListener('pointerdown',ev=>{
  const o=current();if(!o||survey.on())return
  ev.preventDefault()
  if(listen){auto(o);return}
- if(byButtons()){notice('Use the controls below the machine.');return}
+ if(byButtons()){notice('Use the repair controls.');return}
 
 })
 field.addEventListener('pointermove',ev=>{
@@ -660,6 +676,8 @@ function unhold(){
 }
 function withdrawPart(m){
  guide.drag(null)
+ m.settling='Returning…'
+ showPad(m.o,m.p)
  const from=m.p,t0=performance.now(),duration=fast||opt.reduced?1:m.o.options?460:420+from*620
  function withdraw(now){
    if(motion!==m)return
@@ -679,6 +697,10 @@ padArea.addEventListener('pointerup',ev=>{
  // Some touchscreens deliver the final part of a stroke only at lift.
  dragTrace(ev)
  finger=null;f.up=true
+ if(f.started&&motion&&f.goal===1){
+   motion.settling='Finishing…'
+   showPad(f.m.o,1)
+ }
  if(motion&&!f.started){
    stop(true);return
  }
@@ -802,9 +824,9 @@ function preferences(){
  const label=(n,t,html)=>'<label class="line">'+t+html+'</label>'
  const check=(n,t)=>label(n,t,'<input data-pref="'+n+'" type="checkbox" '+((n==='closeup'?opt[n]!==false:opt[n])?'checked':'')+'>')
  const range=(n,t,min=0,max=100)=>label(n,t,'<input type="range" data-pref="'+n+'" min="'+min+'" max="'+max+'" value="'+(n==='size'?opt.size:(opt[n]??.55)*100)+'">')
- modal('Sound & comfort',check('mute','Mute all sounds')+check('intimate','ASMR detail')+'<p class="soft">Hear the brush lift and the catch settle. For quiet between movements, turn off music and set room tone to zero. Switch off ASMR detail for the previous mix. <a href="listen.html?v=15" target="_blank" rel="noopener" style="color:inherit">Compare sounds</a></p>'+check('music','Background music')+range('volume','Music volume')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','More detail'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
+ modal('Sound & comfort',check('mute','Mute all sounds')+check('intimate','ASMR detail')+'<p class="soft">Hear the brush lift and the catch settle. For quiet between movements, turn off music and set room tone to zero. Switch off ASMR detail for the previous mix. <a href="listen.html?v=18" target="_blank" rel="noopener" style="color:inherit">Compare sounds</a></p>'+check('music','Background music')+range('volume','Music volume')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','More detail'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
  (!navigator.vibrate?'<p class="soft">Vibration is unavailable in this browser.</p>':'')+check('smooth','Soften scratches')+check('captions','Sound captions')+check('left','Left-handed tools')+check('buttons','Use large buttons for gestures')+check('guided','Skip fault finding')+check('closeup','Follow the wheels on stamp return')+label('pace','Movement','<select data-pref="pace">'+[['slow','Slow'],['extra','Extra slow'],['brisk','Moderate']].map(([k,t])=>'<option value="'+k+'" '+((opt.pace||'slow')===k?'selected':'')+'>'+t+'</option>').join('')+'</select>')+check('reduced','Reduce motion')+range('size','Text size',100,145)+
- '<p class="soft">Move your thumb in the shaded area. Follow the hand and lift when the movement is complete. For fittings, choose a position first, then guide the part into place. With large buttons enabled, hold the machine to pause a stroke. Progress stays in this browser.</p>'+(sandbox||hosted?'':offlineCard())+btn('dismiss','Done','primary'))
+ '<p class="soft">Move your thumb in the dotted area. Follow the hand and lift when the movement is complete. For fittings, choose a position first, then guide the part into place. With large buttons enabled, hold the machine to pause a stroke. Progress stays in this browser.</p>'+(sandbox||hosted?'':offlineCard())+btn('dismiss','Done','primary'))
  if(!sandbox&&!hosted)inspectCache()
 }
 panel.addEventListener('input',ev=>{
@@ -822,7 +844,12 @@ panel.addEventListener('input',ev=>{
  if(n==='intimate')audio.prepare?.(visibleState().id)
  save()
 })
-panel.addEventListener('click',ev=>{if(ev.target===panel&&ev.clientX<panel.getBoundingClientRect().left)panel.close()})
+panel.addEventListener('cancel',ev=>{ev.preventDefault();hide();render()})
+panel.addEventListener('click',ev=>{
+ if(ev.target!==panel)return
+ const r=panel.getBoundingClientRect()
+ if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom){hide();render()}
+})
 function hint(level){
  if(survey.on())return survey.hint(level)
  if(trial()){
@@ -856,7 +883,7 @@ function tray(){
  '<div class="line">Surface <b>'+(s.parts.clean?'Clean':'Untreated')+'</b></div>'+
  [fit,position].map(d=>'<div class="line">'+d.label+' <b>'+esc(d.options[s.settings[d.key]]||'Unchecked')+'</b></div>').join('')+
  (o?'<p>'+esc(o.note)+'</p>':'')+
- '<p class="soft">Move with the hand in the shaded area. You can use large buttons instead in Sound &amp; comfort.</p>'+
+ '<p class="soft">Move with the hand in the dotted area. You can use large buttons instead in Sound &amp; comfort.</p>'+
  (s.tray.length?btn('inspectPart','Inspect '+j.part,'secondary'):'')+
  (historyPoint&&!s.done?btn('restore','Return to last good test','secondary'):'')+
  (practice?btn('home','Exit replay','primary'):btn('dismiss','Back to work','primary')))

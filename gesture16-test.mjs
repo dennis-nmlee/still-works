@@ -61,3 +61,36 @@ for(const {id,steps} of jobs.slice(1)){
 }
 assert.equal(count.machines,20)
 console.log('PASS pad travel, directions, turns and gentle strokes',count)
+// A large pad must accept a small arc anywhere, including across the
+// centre and far from the hand cue. Verify regrips on the opposite side.
+let circles=0
+for(const [id,key,slot] of [[1,'probe'],[1,'aligned',0],[2,'sample'],[3,'slow'],[3,'probe'],[4,'retract']]){
+ const op=jobs[id].steps.find(o=>o.key===key)
+ const g=layout(id,op,slot,380,300,0)
+ assert(g.round)
+ const test=(point,n,base=0)=>{
+   const f=grip(g,...point(0),base)
+   let p=base
+   for(let i=1;i<=n;i++)p=follow(f,...point(i/n))??p
+   return p
+ }
+ for(const [cx,cy] of [[45,50],[335,237],[190,150],[208,150]]){
+   for(const radius of [18,24,36])for(const n of [6,22,60]){
+     const path=factor=>u=>{
+       const angle=.6+g.sign*g.span*u*factor,r=radius+Math.sin(u*16)
+       return [Math.round(cx+r*Math.sin(angle)),Math.round(cy-r*Math.cos(angle))]
+     }
+     assert.equal(test(path(1),n),1,key+' off-centre turn')
+     assert.equal(test(path(-1),n),0,key+' opposite turn')
+     assert.equal(test(path(-1),n,.25),.25,key+' reverse regrip')
+     circles++
+   }
+   const partial=test(u=>[cx+32*Math.sin(g.sign*g.span*u*.6),cy-32*Math.cos(g.sign*g.span*u*.6)],16)
+   assert(partial>0&&partial<1,key+' partial')
+   assert.equal(test(u=>[380-cx+32*Math.sin(g.sign*g.span*u*.6),cy-32*Math.cos(g.sign*g.span*u*.6)],16,partial),1,key+' regrip')
+   assert.equal(test(u=>[cx+30*Math.min(1,u*2),cy+30*g.sign*Math.max(0,u*2-1)],16),0,key+' corner')
+   assert.equal(test(u=>[cx+34*Math.sin(9*u),cy+2*Math.sin(17*u)],64),0,key+' backtrack')
+   assert.equal(test(u=>[cx+3*Math.sin(48*u),cy+3*Math.cos(48*u)],64),0,key+' jitter')
+ }
+}
+console.log('PASS local circles, opposite turns, regrips and jitter',circles)

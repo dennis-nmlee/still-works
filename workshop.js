@@ -5,7 +5,7 @@ import {modelsA} from './modelsA.js?v=14'
 import {modelsB} from './modelsB.js?v=14'
 import {modelsC} from './modelsC.js?v=14'
 import {anchors} from './anchors.js?v=14'
-import {handTool} from './tools17.js'
+import {handTool} from './tools17.js?v=18'
 
 function program(gl,v,f){
  const p=gl.createProgram()
@@ -93,28 +93,37 @@ export function repairTool(R,s,target){
  const yaw=(dirs[s.id]?.[0]||0)+(s.orbit||0)
  if(!['cloth','brush'].includes(s.kind))return handTool(R,s,yaw)
  const [x,y,z,r]=target,left=s.left?-1:1
- // Three sweeps over the same surface. Dust displacement uses total
- // work, bristle position follows direction and flexes on each return.
- const travel=-.5*cos(s.p*3*pi),touch=sin(s.p*3*pi),h=Math.abs(touch)
- // A tool approaches from the player's side, then lifts clear on return.
- // Carry it outside the frame before retiring the mesh, even at macro scale.
- const edge=Math.min(s.p,1-s.p),u=Math.max(0,1-edge/.056),out=u*u*(3-2*u)
- const side=left*out*10
- const vertical=s.id===16
- const span=({3:.29,4:.55,5:.32,6:.4,7:.45,9:.40,11:.51,14:.62,16:.62,19:.56,20:.67})[s.id]||.68
- const tip=[x+(vertical?.095*sin(s.p*pi*9):travel*r*span)+cos(yaw)*side,
-  y+.023+.043*(1-h)+3.2*out+(vertical?travel*r*.85:0),z+.03+.03*touch-sin(yaw)*side]
- const v=unit([1.3*left,.87,1.1]),at=n=>add(add(tip,v,n+.035*(1-h)),[1,0,0],touch*.085*Math.min(1,n*2))
+ // Each pass works another strip. The handle rolls as pressure changes,
+ // with the bristles trailing and the folded cloth changing its contact edge.
+ const phase=s.p*3*pi,travel=-.5*cos(phase),touch=sin(phase),h=Math.abs(touch)
+ const edge=Math.min(s.p,1-s.p),u=Math.max(0,1-edge/.068),out=u*u*(3-2*u)
+ const side=left*out*10,vertical=s.id===16
+ const span=({3:.29,4:.38,5:.32,6:.4,7:.45,9:.4,11:.51,14:.42,16:.62,19:.9,20:.67})[s.id]||.68
+ const pass=sin(pi*(s.p-.5)),rock=sin(phase*2)
+ const tip=[x+(vertical?.093*sin(phase*3):travel*r*span)+cos(yaw)*side,
+  y+.017+.034*(1-h)+3.2*out+(vertical?travel*r*.85:.051*pass),z+.027+.042*pass-sin(yaw)*side]
  if(s.kind==='cloth'){
-   for(let j=0;j<4;j++)R.ball(...add(at(.09),[0,j*.055,j*.046]),.38-j*.034,.136,.21,'fabric')
-   return
+  // Fold a chamfered pad and roll the stitched edge away from the part.
+  R.group(...tip,-.27+.15*pass,.18*touch,.11*rock,()=>{
+   const w=vertical?.344:.5
+   for(let j=0;j<3;j++){
+    R.box(0,.033+j*.048-h*.015,.041+j*.023,w-.024*j,.071,.244,'fabric',.034)
+    R.rod([-.5*w+.035,.034+j*.048,.159+j*.023],[.5*w-.035,.034+j*.048,.159+j*.023],.024,'fabric')
+   }
+   for(let j=-3;j<=3;j++)R.box(j*.109*w,.172-h*.015,.048,.073*w,.012,.011,'bronze',.004)
+  })
+  return
  }
- R.rod(at(.84),at(5),.117,'darkwood')
- R.rod(at(.43),at(1.28),.128,'brass')
- for(let k of [.46,.51,1.21,1.25])R.rod(at(k),at(k+.025),.14,'bronze')
- for(let k=0;k<42;k++){
-   const a=k*2.4,d=.015*Math.sqrt(k),off=[-.52*sin(a),cos(a),left*.68*sin(a)]
-   R.rod(add(at(.48),off,d),add(at(k%4*.01),off,d*1.52),.016,k%4===0?'wood':k%4===1?'cream':'bronze')
+ // Enter the falling-card clock from below its raised crystal.
+ const v=unit([left*(1.38+.16*pass)+.18*touch,s.id===14?-.59:.96+.26*pass+.16*rock,1+.15*touch])
+ const at=n=>add(add(tip,v,n+.012*(1-h)),[1,0,0],touch*.062*Math.min(1,n*3))
+ R.rod(at(.74),at(3.25),.082,'darkwood')
+ R.ball(...at(3.25),.082,.082,.082,'darkwood')
+ R.rod(at(.34),at(.962),.092,'brass')
+ for(const k of [.362,.41,.85,.903])R.rod(at(k),at(k+.022),.1,'bronze')
+ for(let k=0;k<36;k++){
+   const a=k*2.4+pass*.43,d=.012*Math.sqrt(k),off=[-.52*sin(a),cos(a),left*.68*sin(a)]
+   R.rod(add(at(.372),off,d),add(at(k%4*.009),off,d*(1.2+.46*h)),.013,k%4===0?'wood':k%4===1?'cream':'bronze')
  }
 }
 export function build(R,s){
@@ -213,7 +222,11 @@ export class WorkshopCamera{
   const testing=peek&&survey&&!survey.solved&&!survey.bypass&&s.open&&!s.done
   const layout=testing?fitSites(s.id,look(az+(s.orbit||0),Math.max(.075,Math.min(1.35,el+(s.tilt||0)))),ratio):null
   const origin=layout?.origin??(peek?target.slice(0,3):center)
-  const distance=layout?.distance??(peek?Math.max(2.4,(target[3]||1.32)/(Math.min(ratio,1)*lens)):fit(size,base,ratio))
+  // Leave room for travel on the long cranks. Shorter assemblies with
+  // empty corners can come closer without cropping their controls.
+  const framing=({2:.962,3:.945,4:.945,5:.88,6:.981,7:.978,8:.965,9:.973,
+    10:.969,11:.959,12:.932,13:.969,14:.952,15:.946,16:.983,17:.966,18:.963,19:.955,20:.981})[s.id]||1
+  const distance=layout?.distance??(peek?Math.max(2.4,(target[3]||1.32)/(Math.min(ratio,1)*lens)):fit(size,base,ratio)*framing)
   const lift=s.id===3&&peek&&['target','aligned','focus'].includes(s.key)?1.16-el:0
   const goal={size,center,origin,distance,aspect:ratio,macro:+peek,lift}
   if(instant){
@@ -273,7 +286,7 @@ export class WorkshopCamera{
   // the narrow side turns toward the viewer, especially on tall phones.
   let dist=q.distance
   if(q.macro<1&&(this.yaw||this.pitch))
-   dist+=(1-q.macro)*Math.max(0,fit(q.size,dir,q.aspect)-fit(q.size,base,q.aspect))
+   dist+=(1-q.macro)*Math.max(0,fit(q.size,dir,q.aspect)-fit(q.size,base,q.aspect)*framing)
   // If a new row of choices changes canvas height, hold the top of the
   // projected image still, then pan to its new centre over the same curve.
   // Carry the out-of-focus cabinet along with a dolly. Angles use sine
@@ -298,6 +311,7 @@ export function followLens(canvas,camera){
  const style='translate3d('+x.toFixed(3)+'%,'+y.toFixed(3)+'%,0) scale('+zoom.toFixed(4)+')'
  if(style!==camera.lastRail){
   node.style.setProperty('--bench-pan',style)
+  node.closest('#work')?.style.setProperty('--bench-pan',style)
   camera.lastRail=style
  }
 }

@@ -25,12 +25,24 @@ function front(n,t=0,latched=false,fixed=false,detail=false){
 
 // Camera travel was sampled in Cycles with changing parallax, focus and
 // lens distance. The corrected return replaces the dog and dies only.
-for(const [k,n,frames,cols,w,h] of [['in',47,12,4,480,600],['out',47,24,6,266,348],['side',19,20,5,156,348],['setting',23,24,6,320,156]]){
+for(const [k,n,frames,cols,w,h] of [['in',47,12,4,480,600],['out',47,24,6,266,348],['side',19,20,5,156,348]]){
  for(let i=0;i<n;i++){
   const j=i%frames
   sprite[key(k,i+1)]=['track-'+k+Math.floor(i/frames),j%cols*w,Math.floor(j/cols)*h,w,h]
  }
 }
+// Slim tools in contact with the original machine. Index zero is reserved
+// for a tool-free endpoint except on the fork, which follows dial00–14.
+for(const [id,file,start,n,per,cols,w,h] of [
+ ['seat','seat',1,30,15,5,234,460],['dust','dust',1,48,16,4,480,262],
+ ['fork','dial',0,27,27,5,426,215],['set','set',1,23,24,6,320,156]
+]){
+ for(let i=0;i<n;i++){
+  const j=i%per
+  sprite[key(id,i+start)]=['fine-'+file+Math.floor(i/per),j%cols*w,Math.floor(j/cols)*h,w,h]
+ }
+}
+for(let i=0;i<30;i++)sprite[key('heel',i+1)]=['fine-seat'+Math.floor(i/15),i%15*70,1380,70,30]
 const sat=t=>Math.max(0,Math.min(1,t))
 function ease(t){t=sat(t);return t*t*(3-2*t)}
 const rollKey=s=>s.key==='failure'||s.listening&&s.kind==='press'?99:s.key==='stamp'?20:s.key==='retry'?0:s.state.n
@@ -60,8 +72,11 @@ function pose(s){
   return sample(48*sat((1-t)/.91),i=>camera(i,true))
  }
  if(k==='clean'){
-  const travel=.5-.5*Math.cos(3*Math.PI*t)
-  return sample(5.3+15.6*travel,i=>[['E00',0,0],...(t>0&&t<1?[[key('brush',i),0,0,ease(t*17)*ease((1-t)*17)]]:[])])
+  if(!t||t===1)return {a:[['E00',0,0]]}
+  // The wrist rolls over at each return. The ferrule follows three arcs
+  // while the fibres bend in opposite directions across the dies.
+  const alpha=ease(t*20)*ease((1-t)*20)
+  return sample(Math.max(1,48*t),i=>[['E00',0,0],[key('dust',i),0,118,alpha]])
  }
  if(k==='probe'||k==='verify'){
   const checking=k==='verify',push=t<.32
@@ -78,15 +93,36 @@ function pose(s){
   return result
  }
  if(k==='fixed'){
-  const from=st.settings.fixed===0?.41:0
-  const a=s.wrong?.41:1
-  return sample(30*(from+(a-from)*t),i=>i===30?[['E30',0,0]]:[['E00',0,0],...(i?[[key('E',i),0,110]]:[])])
+  // Stabilise the pivot, guide the shoulder, let the dog drop, withdraw.
+  // A missed notch leaves the brass where it stopped, without a floating
+  // tool at rest. On a retry, re-engage from that exact position.
+  const missed=st.settings.fixed===0
+  const from=missed?.41:0,to=s.wrong?.41:1
+  const u=missed?Math.max(0,(t-.12)/.88):t
+  const v=s.wrong?Math.min(1,u/.86):u
+  const alpha=(missed?ease(t/.12):1)*(s.wrong?ease((1-u)/.14):1)
+  return sample(30*(from+(to-from)*v),i=>{
+   if(i===30)return [['E30',0,0]]
+   const layers=[['E00',0,0]]
+   if(alpha<1)layers.push(['seat30',0,110],['heel30',0,570])
+   if(i&&alpha)layers.push([key('seat',i),0,110,alpha],[key('heel',i),0,570,alpha])
+   return layers
+  })
  }
  if(k==='aligned'){
-  const prev=st.settings.aligned===1?1:.5
-  return sample(14*(s.moving?prev+(Number(s.wrong)-prev)*t:prev),i=>[['F00',0,0],[key('dial',i),0,8]])
+  // Lower the fork over the selector, slide to the chosen stop, lift.
+  const start=st.settings.aligned===1?14:7,end=s.wrong?14:0
+  const still=i=>[['F00',0,0],[key('dial',i),0,8]]
+  if(!s.moving||!t)return {a:still(start)}
+  if(t===1)return {a:still(end)}
+  const fork=i=>[['F00',0,0],[key('fork',i),0,0]]
+  if(t<.2||t>.8){
+   const pos=t<.2?start:end,lift=t<.2?1-t/.2:(t-.8)/.2
+   return sample(5*sat(lift),i=>i===5?still(pos):fork(i?14+4*(pos/7)+i:pos))
+  }
+  return sample(start+(end-start)*ease((t-.2)/.6),fork)
  }
- if(k==='preset')return sample(24*t,i=>i===0?front(100):i===24?front(98):[['A00',0,0],[key('setting',i),160,372]])
+ if(k==='preset')return sample(24*t,i=>i===0?front(100):i===24?front(98):[['A00',0,0],[key('set',i),160,372]])
  return {a:front(n,0,false,s.fixed)}
 }
 export function stampPose(s){
@@ -141,6 +177,7 @@ export class Stamp{
    const f=pose({...s,p:i/60,moving:true,latched,wrong:false})
    plan(f.a);if(f.b)plan(f.b)
   }
+  if(s.key==='fixed')plan([['seat30']])
   if(s.key==='aligned')for(let i=0;i<=14;i++)plan([[key('dial',i)]])
   if(s.key==='failure'){plan(front(0));plan(front(0,1))}
   if(s.key==='again')plan(front(1))
@@ -150,7 +187,7 @@ export class Stamp{
   if(['again','aligned','close','open'].includes(s.key)||this.flight)for(let i=0;i<=48;i++)plan(camera(i,s.key==='aligned'||s.key==='close'||!!this.flight?.back))
   // The brush is a set of small layered renders. Decode these while the
   // lens approaches the digit wheels so a first stroke also moves freely.
-  if(s.key==='open')for(let i=0;i<=24;i++)plan([[key('brush',i)]])
+  if(s.key==='open')for(let i=1;i<=48;i++)plan([[key('dust',i)]])
   for(const name of this.pages.keys())if(!used.has(name))this.pages.delete(name)
   for(const name of used)this.request(name)
  }
@@ -241,26 +278,38 @@ export class Stamp{
   const show=slot=>{
    const bg=slot.g.canvas
    if(x>.01||x+W<w-.01){
-    // A soft echo of the lighting at each side of the lens. Never stretch
-    // the end of the pick or brush out to a landscape screen's edge.
+    // Carry the cabinet lighting into the margins of the portrait plate.
+    // Feather only its outer rim. Cache both layers for the duration of
+    // the pose, so a camera pan does not rebuild the alpha mask per frame.
     if(!slot.shade){
-     const b=document.createElement('canvas')
-     b.width=6;b.height=16
+     const b=document.createElement('canvas'),rim=document.createElement('canvas')
+     b.width=12;b.height=48;rim.width=480;rim.height=600
      slot.shade=b.getContext('2d',{alpha:false})
      slot.shade.imageSmoothingQuality='high'
-     slot.shade.globalAlpha=.7
+     slot.rim=rim.getContext('2d')
+     const mask=slot.mask=slot.rim.createLinearGradient(0,0,480,0)
+     for(const [u,a] of [[0,0],[.09,1],[.91,1],[1,0]])mask.addColorStop(u,'rgba(0,0,0,'+a+')')
+     const fade=slot.shade.createLinearGradient(0,0,12,0)
+     for(const [u,a] of [[0,.62],[.39,.06],[.61,.06],[1,.62]])fade.addColorStop(u,'rgba(16,23,20,'+a+')')
+     slot.shade.fillStyle=fade
     }
-    const shade=slot.shade
+    const {shade,rim}=slot
     if(slot.shaded!==slot.id){
-     shade.clearRect(0,0,6,16)
-     shade.drawImage(bg,0,0,120,600,0,0,3,16)
-     shade.drawImage(bg,360,0,120,600,3,0,3,16)
+     shade.drawImage(bg,0,0,86,600,0,0,6,48)
+     shade.drawImage(bg,394,0,86,600,6,0,6,48)
+     shade.fillRect(0,0,12,48)
+     rim.globalCompositeOperation='copy'
+     rim.drawImage(bg,0,0)
+     rim.globalCompositeOperation='destination-in'
+     rim.fillStyle=slot.mask
+     rim.fillRect(0,0,480,600)
      slot.shaded=slot.id
     }
-    if(x>.01)g.drawImage(shade.canvas,0,0,3,16,0,y,x+1,H)
-    if(x+W<w-.01)g.drawImage(shade.canvas,3,0,3,16,x+W-1,y,w-W-x+1,H)
-   }
-   g.drawImage(bg,x,y,W,H)
+    const inset=.093*W
+    if(x+inset>0)g.drawImage(shade.canvas,0,0,5,48,0,y,x+inset,H)
+    if(x+W-inset<w)g.drawImage(shade.canvas,7,0,5,48,x+W-inset,y,w-W-x+inset,H)
+    g.drawImage(rim.canvas,x,y,W,H)
+   }else g.drawImage(bg,x,y,W,H)
    if(y>.01)g.drawImage(bg,0,0,480,1,0,0,w,y+1)
    if(H+y<h)g.drawImage(bg,0,599,480,1,0,y+H-1,w,h-H-y+1)
   }
