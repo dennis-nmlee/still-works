@@ -1,5 +1,11 @@
 # Still Works · Animated workshop
 
+## Louder workshop · version 15
+
+[Play](https://dennis-nmlee.github.io/still-works/?v=15) · [Listen](https://dennis-nmlee.github.io/still-works/listen.html?v=15) · [Measurements](SOUND.md#v15-master-level) · [Handover](HANDOVER.md)
+
+The whole mix is 3.52 dB louder at normal levels. The full-volume story score has peak protection. The 20 repairs, source sounds, visuals and save format are unchanged. Open the new version online once to update an existing offline copy. Keep your site data.
+
 ## Brush, seat and release · version 14
 
 [Play](https://dennis-nmlee.github.io/still-works/?v=14) · [Compare 20 machines](https://dennis-nmlee.github.io/still-works/listen.html?v=14) · [Sound tests](audio14-notes.md) · [New prompts](audio14-prompts.json)

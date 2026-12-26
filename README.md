@@ -1,12 +1,14 @@
 # Still Works
 
-## 20 Machines to Mend · version 14
+## 20 Machines to Mend · version 15
 
-[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=14) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Listen to 20 mechanisms](https://dennis-nmlee.github.io/still-works/listen.html?v=14) · [Sound comparisons](audio14-notes.md) · [Credits](CREDITS.txt)
+[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=15) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Listen to 20 mechanisms](https://dennis-nmlee.github.io/still-works/listen.html?v=15) · [Sound measurements](SOUND.md#v15-master-level) · [Handover](HANDOVER.md) · [Credits](CREDITS.txt)
+
+**Volume in v15.** Start with a low speaker setting. Both sound packs, the room and the scores now play at 1.5× the previous amplitude (+3.52 dB). Only the loudest peaks need protection, especially the story music near maximum volume. The bench labels refer to the original sound packs. Your settings and repairs carry over.
 
 **ASMR detail.** Each machine has its own stereo effects. Try the 6 mm sable brush on the numbering stamp. Then compare it with the folded batiste on the pen seal. Switch off **ASMR detail** in the speaker menu for the previous v13 mix. The condenser microphone perspective is simulated. [Read the 44 new prompts](audio14-prompts.json).
 
-[Listen without starting a repair](https://dennis-nmlee.github.io/still-works/listen.html?v=14). Choose a sound and switch between ASMR v14 and Close v13. Listen for the gap in the faulty stamp, the rush of air around a loose pen seal and the catch in the shaver. The comparison runs separately from the campaign.
+[Listen without starting a repair](https://dennis-nmlee.github.io/still-works/listen.html?v=15). Choose a sound and switch between ASMR v14 and Close v13. Listen for the gap in the faulty stamp, the rush of air around a loose pen seal and the catch in the shaver. The comparison runs separately from the campaign.
 
 Pull the ring down the wooden handle. Listen to the two wheels and look for the missing carry. On opening the machine, test at least two parts. Compare their motion, sound and traces. Choose where to work, test an idea, then fit the part. Each machine has its own experiment. A poor fit stays visible until you change it.
 
@@ -30,7 +32,7 @@ Music starts off. Tap **Music off** on the cover to hear the story score. If you
 
 Open a finished repair from the cabinet and choose **Listening bench**. **Run** operates the machine. **Sample** is available when the last action uses the result separately, such as shading with a sharpened pencil. Use **Mix** for individual sounds. The choices match the movement. A cloth has only its touch sound. **Compare** switches between the fault and the repair. Your original work stays in the album.
 
-[Run the audio checks](https://dennis-nmlee.github.io/still-works/audio.html?full) to render both scores and test all 395 Listening combinations in the browser. Keep this tab in front while it runs. It measures digital audio with the speakers silent.
+[Run the audio checks](https://dennis-nmlee.github.io/still-works/audio.html?full) to render both scores at maximum volume and test all 395 Listening combinations in the browser. Keep this tab in front while it runs. It measures digital audio with the speakers silent.
 
 ## Workshop light · version 8
 

@@ -1,4 +1,4 @@
-const name='still-works-14', files='./ index.html listen.html audio13-prompts.json audio14-prompts.json listen.js?v=14 guide.js?v=14 decisions.js?v=14 strokes.js?v=14 inspect.js?v=14 probes.js?v=14 anchors.js?v=14 field-a.js field-b.js Lora-OFL.txt OFL.txt title.webp chapters.webp game.js?v=14 offline.js?v=14 hands.js?v=14 album.js?v=14 story.js?v=14 score.js?v=9 listening.js?v=14 travel.js?v=8 story.css?v=14 bench.css?v=14 ui.js?v=5 engine.js?v=14 jobs.js?v=14 output.js?v=14 record.js?v=5 mechanism.js?v=14 audio.js?v=14 cover.webp stamp.js?v=14 frames.js workshop.js?v=14 lathe.js?v=8 lighting.js?v=8 modelsA.js?v=14 modelsB.js?v=14 modelsC.js?v=14 software.js?v=14 radiance.js?v=14 volumes.js?v=14 sw-bench.webp sw-light.webp sw-initial00.webp type.woff2 note.woff2 paper.webp'.split(' ')
+const name='still-works-15', files='./ index.html listen.html audio13-prompts.json audio14-prompts.json listen.js?v=15 guide.js?v=14 decisions.js?v=14 strokes.js?v=14 inspect.js?v=14 probes.js?v=14 anchors.js?v=14 field-a.js field-b.js Lora-OFL.txt OFL.txt title.webp chapters.webp game.js?v=15 offline.js?v=15 hands.js?v=14 album.js?v=14 story.js?v=14 score.js?v=9 listening.js?v=14 travel.js?v=8 story.css?v=14 bench.css?v=14 ui.js?v=5 engine.js?v=14 jobs.js?v=14 output.js?v=14 record.js?v=5 mechanism.js?v=14 audio.js?v=15 cover.webp stamp.js?v=14 frames.js workshop.js?v=14 lathe.js?v=8 lighting.js?v=8 modelsA.js?v=14 modelsB.js?v=14 modelsC.js?v=14 software.js?v=14 radiance.js?v=14 volumes.js?v=14 sw-bench.webp sw-light.webp sw-initial00.webp type.woff2 note.woff2 paper.webp'.split(' ')
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(name)
  await c.addAll(files.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))
@@ -12,7 +12,9 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const c=await caches.open(old)
   try{
    for(const req of await c.keys()){
-    if(/\/(m(2|5|6|7|8|9|11|12|18|19)|lamp19)[.]webp$/.test(req.url))continue
+    // The ten replacement photo sheets already shipped in v10. All v14
+    // media are byte-identical in v15, including these offline copies.
+    if(old!=='still-works-14'&&/\/(m(2|5|6|7|8|9|11|12|18|19)|lamp19)[.]webp$/.test(req.url))continue
     if(/\/(?:workshop|near)[0-9]+[.]mp3$/.test(req.url))continue
     if(!req.url.startsWith(self.registration.scope)||!/[.](webp|mp3)$/.test(req.url)||await dest.match(req))continue
     const r=await c.match(req)
@@ -25,7 +27,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 })()))
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url)
- if(e.request.method!=='GET'||!u.href.startsWith(self.registration.scope)||u.search&&!/^\?v=(?:[56789]|10|11|12|13|14)$/.test(u.search))return
+ if(e.request.method!=='GET'||!u.href.startsWith(self.registration.scope)||u.search&&!/^\?v=(?:[56789]|10|11|12|13|14|15)$/.test(u.search))return
  e.respondWith((async()=>{
    const c=await caches.open(name)
    const nav=e.request.mode==='navigate'

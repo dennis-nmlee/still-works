@@ -1,7 +1,7 @@
 // Render every channel offered by the cabinet for both mechanical states.
 // The test rejects any inactive channel and any audible channel missing from the menu.
 export async function checkListening(progress=console.log){
- const {BenchAudio}=await import('./audio.js?v=14')
+ const {BenchAudio}=await import('./audio.js?v=15')
  const {view,dial}=await import('./engine.js?v=14')
  const {listeningLayers,runKey,listeningParts,listeningState}=await import('./listening.js?v=14')
  const check=(value,label)=>{if(!value)throw Error(label)}

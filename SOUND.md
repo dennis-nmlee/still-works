@@ -1,5 +1,44 @@
 # Bench sound
 
+## v15 master level
+
+The request was a 50% increase in waveform amplitude. A common 1.5× gain adds 3.5218 dB. Perceived loudness varies with the listener and playback equipment. The two sound packs, both scores and room tone keep the same balance outside peak protection. No files were normalized or re-encoded. The original tone filters, motion cues, score ducking to 19%, mute and volume settings are unchanged.
+
+The first five seconds of a score missed the highest peak. At full volume the 62-second story track reached −1.51 dBFS at about 6.08 seconds in v14. A straight boost reached +2.01 dBFS, with 1,082 stereo frames at or above full scale at 44.1 kHz. The v15 master follows the original mix with a stereo-linked Web Audio peak guard (−2.6 dBFS threshold, zero knee, 20:1 ratio, zero attack, 40 ms release). The downstream gain offsets its automatic makeup. It adds about 6 ms of lookahead in the tested Chromium version. No waveshaping or sample clipping is used.
+
+| Matched signal | v14 sample peak | v15 sample peak | Change in RMS level |
+|---|---:|---:|---:|
+| 200 faulty and restored runs | −16.07 dBFS | −12.55 dBFS | +3.52 dB |
+| Story score, 55% | −6.52 dBFS | −3.00 dBFS | +3.52 dB |
+| Story score, 100% | −1.51 dBFS | −1.47 dBFS | +3.18 dB |
+| Workshop score, 55% | −11.88 dBFS | −8.35 dBFS | +3.52 dB |
+| Workshop score, 100% | −6.68 dBFS | −3.16 dBFS | +3.52 dB |
+
+The table uses 32 kHz for matching the v14 machine test and 44.1 kHz for full-length music. Both tracks also passed at 48 kHz. At the loudest passage, five fast turns with full room tone and deliberately unducked music peaked at −1.3 dBTP in the oversampled check. No tested output clipped. A full-volume score now has to leave at least 1 dB of sample headroom to pass the [full browser test](https://dennis-nmlee.github.io/still-works/audio.html?full). The old −7.6 dBFS test maximum covered only five seconds of each score at 55%.
+
+On desktop and emulated touch, all 395 listening cases passed. With contact and mechanism sliders at maximum in the close profile, the loudest sample was −9.52 dBFS for ASMR and −9.21 dBFS for Close. A separate comparison of cleaning, fitting, restored operation and room tone across both banks and 20 machines gave +3.52 dB in all 160 windows. All 720 event counts matched. The [v14 screening rule](audio14-notes.md) flagged 0 of 600 contrasts in both builds. These are automated measurements. Physical iPhone and headphone listening remain outstanding.
+
+### Reproduce the matched comparison
+
+Run in a full checkout with Node, Playwright Chromium, Python, NumPy and SciPy. Set CHROMIUM to the browser executable if needed. Run the following from the repository root. The temporary export avoids touching campaign saves or changing the working branch.
+
+```sh
+scratch=$(mktemp -d)
+mkdir "$scratch/v14"
+git archive 0d9c4253fca7ac36b568fc7b41895189c38ada88 | tar -x -C "$scratch/v14"
+node audio14-render.cjs "$scratch/v14" "$scratch/before"
+node audio14-render.cjs . "$scratch/after"
+python3 audio14-stats.py "$scratch/before"
+python3 audio14-stats.py "$scratch/after"
+python3 audio15-compare.py "$scratch/before" "$scratch/after"
+node audio14-travel.mjs .
+node audio11-check.cjs
+```
+
+The comparison aligns the extra 6 ms, checks event times and measures each stereo take independently. It rejects more than 0.01 dB of level error or a residual above 0.5% RMS after allowing for 16-bit rounding. The full browser test covers the 44.1 kHz score and listening checks. The additional 48 kHz, forced overlaps and touch measurements above were separate release checks.
+
+## Version 14
+
 [Version 14 tests and listening notes](audio14-notes.md) · [44 new prompts](audio14-prompts.json) · [Listening bench](https://dennis-nmlee.github.io/still-works/listen.html?v=14)
 
 The default mix plays close1.mp3 through close20.mp3. The previous mix uses detail1.mp3 through detail20.mp3. Both use the corrected travel timing. The original score remains optional.

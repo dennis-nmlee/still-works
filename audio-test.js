@@ -1,4 +1,4 @@
-import {BenchAudio} from './audio.js?v=14';
+import {BenchAudio} from './audio.js?v=15';
 import {Score} from './score.js?v=9';
 const el=document.querySelector('#log');el.textContent='';
 const rate=44100,write=s=>el.textContent+=s+'\n';
@@ -48,25 +48,29 @@ async function fixture(seconds,seq,settings={},asset=0){
   assert(out.peak<.99,'Peak clipped');
   return {...out,logs};
 }
-async function music(mode,seconds){
+async function music(mode,seconds,volume=.55){
   if(document.hidden){
     write('Return to this tab to check the music.')
     await new Promise(resolve=>document.addEventListener('visibilitychange',resolve,{once:true}))
   }
-  const ctx=new OfflineAudioContext(2,at(5),rate)
+  // The loudest story passage is just after 6 s, outside the quick check.
+  // Cover a complete loop at maximum volume, including the mixer latency.
+  const duration=volume===1?seconds+.025:5
+  const ctx=new OfflineAudioContext(2,at(duration),rate)
   const bench=new BenchAudio({context:ctx,clock:()=>0})
-  const opt={...testSettings,music:true,volume:.55}
+  const opt={...testSettings,music:true,volume}
   bench.setup(opt)
   const score=new Score(bench,msg=>{throw Error(msg)})
   score.allow()
   await score.sync(mode,opt)
   const src=score.voice?.player
   assert(src?.loop&&Math.abs(src.buffer.duration-seconds)<.15,mode+' duration or loop flag')
-  const out=stereo(await ctx.startRendering())
-  const main=stats(out.mono,0,5)
-  assert(out.peak<.99&&main.rms>.0001,mode+' missing or clipped')
-  write(mode+' · '+seconds+' s · decoded and mixed · first 5 s peak '+db(out.peak).toFixed(1)+' dBFS')
-  return out.peak
+  const pcm=await ctx.startRendering()
+  const channels=[0,1].map(i=>stats(pcm.getChannelData(i)))
+  const peak=Math.max(...channels.map(x=>x.peak))
+  assert(peak<10**(-1/20)&&channels.every(x=>x.rms>.0001),mode+' missing or less than 1 dB headroom')
+  write(mode+' · '+Math.round(volume*100)+'% · '+(volume===1?'full '+seconds+' s':'first 5 s')+' peak '+db(peak).toFixed(1)+' dBFS')
+  return peak
 }
 async function run(){
   let peakAll=0;
@@ -136,11 +140,13 @@ async function run(){
   },{profile:'close',contact:1,mechanism:1});
   peakAll=Math.max(peakAll,fast.peak);
   write('Mute is digital zero. Rapid drive peak '+db(fast.peak).toFixed(1)+' dBFS.');
+  const full=new URLSearchParams(location.search).has('full')
   for(const [name,duration] of [['sunday',62],['bench',132]]){
     peakAll=Math.max(peakAll,await music(name,duration))
+    if(full)peakAll=Math.max(peakAll,await music(name,duration,1))
   }
-  if(new URLSearchParams(location.search).has('full')){
-    const {checkListening}=await import('./listening-check.js?v=14')
+  if(full){
+    const {checkListening}=await import('./listening-check.js?v=15')
     const r=await checkListening(write)
     assert(r.cases===395&&r.comparisons===20,'Missing listening checks')
     write(r.cases+' audible combinations · '+r.comparisons+' distinct fault comparisons')

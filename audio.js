@@ -561,10 +561,19 @@ export class BenchAudio {
     const filter=c.createBiquadFilter();filter.type='highpass';filter.frequency.value=75;filter.Q.value=-2;
     const comp=this.soundtrack=c.createDynamicsCompressor();
     comp.threshold.value=-9;comp.knee.value=4;comp.ratio.value=5.6;comp.attack.value=.003;comp.release.value=.16;
-    // Linear gain for quiet transients, with a safety compressor upstream.
-    const limiter=c.createGain();limiter.gain.value=1.36;
+    // v14 master × 1.5 (+3.52 dB). Keep every bus and the existing compressor
+    // at the same operating level, including score ducking and the room return.
+    const master=c.createGain();master.gain.value=1.36*1.5;
+    // At full volume the story score would peak at +2 dBFS. Catch only peaks
+    // above -2.6 dBFS with linked lookahead. With a hard knee, Web Audio's
+    // automatic makeup is 60% of the full-scale reduction in dB. Cancel it so
+    // ordinary signals retain the linear gain outside peak recovery.
+    const guard=c.createDynamicsCompressor(),trim=c.createGain();
+    guard.threshold.value=-2.6;guard.knee.value=0;guard.ratio.value=20;
+    guard.attack.value=0;guard.release.value=.04;
+    trim.gain.value=10**(.6*guard.threshold.value*(1-1/guard.ratio.value)/20);
     const output=c.createGain();output.gain.value=0;
-    this.tone.connect(filter).connect(comp).connect(limiter).connect(output).connect(c.destination);
+    this.tone.connect(filter).connect(comp).connect(master).connect(guard).connect(trim).connect(output).connect(c.destination);
     this.output=output;
     this.bus={};
     for (const name of ['contact','drive','result']) {
