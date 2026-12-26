@@ -94,3 +94,21 @@ for(const [id,key,slot] of [[1,'probe'],[1,'aligned',0],[2,'sample'],[3,'slow'],
  }
 }
 console.log('PASS local circles, opposite turns, regrips and jitter',circles)
+
+// A missed latch used to return a finished brush to 98.2%. Model the
+// real 3.6 second sweep across different clocks and check exact landings.
+import {advanceTravel} from './guide.js'
+for(const ms of [1000/120,1000/90,1000/60,1000/30,16,20,40,50,60,72]){
+ const positions=[]
+ let p=0
+ for(let frame=0;frame<500&&p!==1;frame++){
+  p=advanceTravel(p,1,ms/3600,true)
+  positions.push(p)
+ }
+ assert.equal(p,1,'failed to latch at '+ms+' ms')
+ for(const end of [1/3,2/3,1])assert.equal(positions.filter(x=>x===end).length,1)
+}
+assert.equal(advanceTravel(.98,1,.02-1e-14,true),1)
+assert.equal(advanceTravel(.98,.99,.02,true),.99)
+assert.equal(advanceTravel(.01,0,.01-1e-14,false),0)
+console.log('PASS exact brush reversals and completion on 10 frame intervals')

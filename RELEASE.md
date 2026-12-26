@@ -1,5 +1,33 @@
 # Still Works · Animated workshop
 
+## Workshop navigation and gesture recovery · version 21
+
+[Play v21](https://dennis-nmlee.github.io/still-works/?v=21) · [Listening bench](https://dennis-nmlee.github.io/still-works/listen.html?v=21) · [Handover](HANDOVER.md) · [Run the tests](README.md#edit-and-test)
+
+The cover names the saved machine and puts the most recent play mode first. In manual mode, the main gesture stays in view. **More options → Do first** offers another order when available. The toolbar names its controls. **Views** and **Rotate** give a clear way back. The final paper sequence hides the parts tray and Undo. The album remains under **More options**. Only completed machines appear in **Replay or listen**.
+
+The speaker menu puts music, gesture assistance and fault finding first. **Sound detail** and **Movement & display** expand separately. The comparison page opens on the current machine. In browsers that suppress the referring page, use the original tab to resume the workshop.
+
+### Reproduced and repaired
+
+- On all 20 jobs, skipping diagnosis, seating the part and re-enabling diagnosis could block the next step. A fitted part now keeps its comparison complete for that repair. Undo can reopen the comparison. Checked an older blocked save as well.
+- A fast sweep could show completion and then fall back to 98.2%. The part now lands exactly at the accepted endpoint. Ten repeated fast sweeps passed. The timing test covers ten frame intervals and both intermediate reversals. An incomplete drag stays incomplete.
+- Two quick probe taps could drop the first reading. The next test now waits for it. The parts tray describes the current control mode, marks rejected fits for retry and keeps personal choices up to the player.
+- The small landscape toolbar could cut off Rotate. The updated spacing passed at 568 × 320. Portrait stamp margins now fade into the bench. The original artwork, models, recordings, gain settings and save format are unchanged.
+
+### Automated checks
+
+| Area | Result |
+| --- | --- |
+| Chromium desktop and emulated touch campaigns | Each completed 20 machines, 287 operations, 365 drags, 60 reloads and all three closing gestures. Each rejected 20 healthy parts, 40 wrong trials and 41 wrong fits. No reported layout, network or script errors. |
+| Alternate and recovery paths in Chromium and WebKit | Each completed 19 alternate orders, 20 restored diagnosis paths, 40 assisted fits, 21 returns to a good test and 19 personal choices. The engine test covered 40 routes and 360 invalid requests. |
+| Story and saved progress | Both opening routes, 5 chapters, all 20 rejoin points, both album placements, all 20 featured pieces, both endings, credits, older saves, replay and listening isolation passed. |
+| Controls and references | 11,214 checks across 267 states, two text sizes and both hands. Camera return passed on desktop and touch. Each browser engine passed 240 reference views and exits, plus expanded settings at five sizes at 100% and 145% text. |
+| Listening and sound | Each engine exercised 395 listening selections, 120 probe selections, 160 preview starts and 80 sound notes. Desktop and mobile Chromium audio renders each passed 395 combinations, 20 fault comparisons and both scores. Maximum observed peak was −1.5 dBFS, about 84% amplitude. No clipping detected. |
+| Installation and recovery | v20 cache migration, all 157 offline media files, offline music, a second stamp after reload and three embedded layouts passed. The offline installer stays hidden when embedded. |
+
+The campaigns use accelerated timing. Separate normal-speed tests checked first-tap music, interruptions, brushing, quiet holds, rapid reversals and assisted strokes. The reference sweep used a fresh page per machine after a single-tab stress run crashed under concurrent testing. These tests cover the defined branches and selected screen sizes. Very large text and short screens can require vertical scrolling. Mobile testing used emulated devices. Physical speakers and headphones were not evaluated.
+
 ## Opening music · version 20
 
 [Play](https://dennis-nmlee.github.io/still-works/?v=20) · [Handover](HANDOVER.md) · [Audio checks](SOUND.md#v20-opening-music)

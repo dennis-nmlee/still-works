@@ -7,7 +7,6 @@
 <title>Listening bench · Still Works</title>
 <link rel="modulepreload" href="audio.js?v=19">
 <link rel="modulepreload" href="jobs.js?v=14">
-<link rel="preload" href="m1.webp" as="image">
 <style>
 @font-face{font-family:Book;src:url(type.woff2);font-display:swap}
 :root{color-scheme:light;--ink:#182c25;--gold:#f4d39c;--ivory:#fff7e6;--wood:url('paper.webp');--edge:clamp(12px,4vw,22px)}
@@ -22,12 +21,14 @@ button:disabled{cursor:default}
 button:active:not(:disabled){transform:translateY(1px)}
 svg{flex:none;display:block;width:1.25rem;height:1.25rem;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 h1,p{margin:0}
-nav,nav a,.brand,#machine,.transport,#comfort,#meters,.strip{display:flex;align-items:center}
+nav,#game,.brand,#machine,.transport,#comfort,#meters,.strip{display:flex;align-items:center}
 nav{gap:0 15px;flex-wrap:wrap;justify-content:space-between;margin:0 6px 4px;text-shadow:0 1px 4px #120a04}
-.brand{font:1rem Book,Georgia,serif;letter-spacing:.13em;gap:8px}
+.brand{font:min(1rem,16px) Book,Georgia,serif;letter-spacing:.13em;gap:8px}
 .brand svg{color:var(--gold);width:27px;height:27px}
-nav a{min-height:48px;gap:6px;color:#ffe8c1;font-size:.915rem;text-decoration:none}
-nav a:hover{text-decoration:underline}
+#game{min-height:48px;gap:6px;color:#ffe8c1;font-size:.915rem;text-decoration:none}
+#game:hover{text-decoration:underline}
+#returnHint{margin:0 6px 12px;color:#ffe8c1;font-size:.94rem}
+#game.back svg{order:-1;transform:rotate(180deg)}
 #player{container-type:inline-size;position:relative;isolation:isolate;border-radius:17px;padding:15px var(--edge) 6px;background:radial-gradient(ellipse at 25% -16%,#43605694,transparent 78%),linear-gradient(135deg,#233e33,#142921 68%,#172f28);box-shadow:0 1px 0 #452916 inset,0 0 0 1px #1a130d,0 5px 0 #0b1915,0 20px 28px #090704ac,0 0 0 3px #2a3f36 inset,0 2px 2px 2px #657668 inset,0 -3px 2px 2px #101f1a inset}
 #player::before{content:"";position:absolute;inset:7px;border-radius:12px;background:var(--wood) 100% 100%/218% 202%;mix-blend-mode:overlay;opacity:.13;pointer-events:none;z-index:-1}
 h1{position:relative;padding-inline:17px;font:normal 1.55rem/1.25 Book,Georgia,serif;text-align:center;color:var(--gold);text-shadow:0 1px #080e0d}
@@ -42,6 +43,7 @@ h1::before{left:1px}h1::after{right:1px;transform:rotate(55deg)}
 #jobs{position:absolute;inset:0;appearance:none;opacity:0;width:100%;z-index:2;font-size:1rem;color:#142820}
 .picker:focus-within{outline:2px solid var(--gold);outline-offset:1px;border-radius:3px}
 #label{display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;min-height:48px;padding-inline:0 1.18em;font-size:1.065rem;line-height:1.1;font-weight:550}
+#number{flex:none;white-space:nowrap}
 #number,.time{font:normal .94rem/1.1 ui-monospace,'Courier New',monospace;letter-spacing:.035em;color:var(--gold);font-variant-numeric:tabular-nums}
 #picture{position:relative;aspect-ratio:1.225;border:2px solid #090f0b;border-radius:8px;overflow:hidden;box-shadow:0 1px #809284,0 -1px 1px #14221c;background:#2b281d}
 #picture::after{content:"";position:absolute;inset:0;box-shadow:inset 0 2px 10px 2px #120a06a0;pointer-events:none}
@@ -66,9 +68,9 @@ progress::-webkit-progress-bar{background:transparent}progress::-webkit-progress
 #rack button svg{width:16px;color:#655033;stroke:none;fill:currentColor}
 #rack button:active,#rack [aria-pressed=true]{background:linear-gradient(#ffdb90,#ebc483);box-shadow:inset 0 1px 3px #735226,0 1px #94652c,0 2px 1px 1px #07130f;transform:translateY(2px)}
 #rack button[aria-pressed=true] svg{color:#24362d}
+#rack button[aria-current=true][aria-pressed=false]{box-shadow:inset 0 0 0 3px #d29b52,0 3px #baa781,0 4px 1px 1px #07130f}
 .strip{position:relative;background:#0e211a;border-radius:8px;margin-top:17px;box-shadow:inset 0 1px 3px #050b09,0 1px #556e5d;gap:3px;padding:3px}
-.strip button{border-radius:5px;display:flex;align-items:center;gap:7px;justify-content:center;font-size:.96rem;color:#eee6d6;font-weight:500}
-.strip small{font:normal .75rem 'Courier New',monospace}
+.strip button{padding-inline:7px;border-radius:5px;display:flex;align-items:center;gap:7px;justify-content:center;font-size:.96rem;color:#eee6d6;font-weight:500}
 .strip [aria-pressed=true]{color:var(--ink);background:linear-gradient(120deg,#c69656,#f2d8a4 32%,#ddb273);box-shadow:inset 0 1px 2px #ffe0a8,0 2px 3px #050b09;font-weight:700}
 .strip [aria-pressed=true]::before{content:"";display:block;width:7px;height:7px;border-radius:50%;background:#123e30;box-shadow:inset 1px 1px #081a15,0 0 2px #fff}
 #compare{font-size:.866rem;text-wrap:balance;color:#f0e8db;margin:9px 0 3px;text-align:center;line-height:1.3}
@@ -95,9 +97,11 @@ body:has(#notes[open]){overflow:hidden}
 #notes p{font-size:.9rem;line-height:1.42;border-top:1px solid #b9a583;padding-top:12px}
 #notes a{display:flex;align-items:center;gap:6px;min-height:48px;color:#224c36;font-size:.94rem;font-weight:600;text-underline-offset:3px}
 #notes a:focus-visible{outline-offset:0}
+#notes summary{cursor:pointer;padding-block:14px;font-size:.91rem;font-weight:600;color:#224c36}
 footer{display:flex;align-items:flex-start;justify-content:center;gap:10px;font-size:.87rem;line-height:1.5;color:#f8e7cc;margin:20px auto 0;max-width:32em;padding:0 9px;text-shadow:0 1px 3px #120802}
 footer svg{margin-top:2px}
-@media(max-width:363px){.brand{font-size:.875rem;letter-spacing:.093em}#label{font-size:1rem}#rack button{padding-inline:9px;gap:5px;font-size:.9rem}.transport{gap:8px}.strip button{font-size:.91rem}.time{font-size:.75rem}#machine button{width:48px}#compare{font-size:.81rem}.options{font-size:.84rem}#comfort,#materials{gap:5px}}
+footer p{text-wrap:balance}
+@media(max-width:363px){.brand{font-size:min(.875rem,14px);letter-spacing:.093em}#label{font-size:1rem}#rack button{padding-inline:9px;gap:5px;font-size:.9rem}.transport{gap:8px}.strip button{font-size:.91rem}.time{font-size:.75rem}#machine button{width:48px}#compare{font-size:.81rem}.options{font-size:.84rem}#comfort,#materials{gap:5px}}
 @media(max-width:600px) and (max-height:740px){h1{font-size:1.35rem}#player{padding-top:10px}#machine{margin:4px 0 6px}#read{min-height:3.35em}nav{margin-bottom:0}.strip{margin-top:13px}.transport{margin:0}}
 @media(max-width:759px) and (min-height:651px),(max-width:559px){
  .columns{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);column-gap:10px;align-items:center}
@@ -113,9 +117,10 @@ footer svg{margin-top:2px}
  main{max-width:800px}
  #player{padding:10px 13px 14px}
  h1{font-size:1.35rem}
- .columns{gap:14px;margin-top:4px;align-items:start}
+ .columns{gap:14px;margin-top:4px;align-items:stretch}
+ .columns>div:first-child{display:flex;flex-direction:column;container-type:inline-size}
  #machine{margin-bottom:6px}
- #picture{aspect-ratio:1.9;width:100%;max-height:157px}
+ #picture{flex:1;aspect-ratio:auto;width:100%;min-height:140px;max-height:min(100cqi,330px)}
  #read{font-size:.95rem}
  #rack button{min-height:48px;padding-inline:9px;gap:5px;font-size:.9rem}
  .transport{margin:0}
@@ -131,7 +136,7 @@ footer svg{margin-top:2px}
 }
 @media(min-width:560px) and (max-height:650px){
  body{padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
- #rack,.strip{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(7.25rem,40%)),1fr))}
+ #rack,.strip{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(5.2rem,40%)),1fr))}
  .options{font-size:.82rem}
  #comfort,#materials{gap:4px}
 }
@@ -142,10 +147,13 @@ footer svg{margin-top:2px}
  h1::before,h1::after{display:none}
  .columns{margin-top:0}
  .gauge svg{max-height:34px}
- #picture{aspect-ratio:2.1;max-height:142px;width:100%}
  #rack button{padding-block:6px}
  .strip{margin-top:10px}
  @container (width<32em){h1{position:static;transform:none;width:auto}}
+}
+@container (12em <= width < 17.2em){
+ #rack,.strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #rack button{padding-inline:6px;gap:4px}
 }
 @container (width<17.2em){
  #label{display:grid;justify-items:center;padding-block:4px;gap:2px;overflow-wrap:anywhere}
@@ -163,8 +171,9 @@ footer svg{margin-top:2px}
 <main>
 <nav aria-label="Still Works">
 <span class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" stroke-width="3"/><path stroke-width="2.5" d="M6 20H12L16 11L22 29L26 20H34"/></svg>STILL WORKS</span>
-<a href="./?v=20">Play the game <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
+<a id="game" href="./?v=21"><span>Play the game</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
 </nav>
+<p id="returnHint" role="status" hidden>Close this tab to return to your repair in the other tab.</p>
 <section id="player" aria-labelledby="title">
 <h1 id="title">Listening bench</h1>
 <div class="columns">
@@ -190,10 +199,10 @@ footer svg{margin-top:2px}
 </div>
 <div id="rack" role="group" aria-label="Play a sound"></div>
 <div class="strip" role="group" aria-label="Compare mixes" aria-describedby="compare">
-<button id="new" aria-pressed="true">ASMR <small>v19</small></button>
-<button id="old" aria-pressed="false">Close <small>v13</small></button>
+<button id="new" aria-pressed="true">ASMR detail</button>
+<button id="old" aria-pressed="false">Classic</button>
 </div>
-<p id="compare">Switch mixes to replay the same gesture.</p>
+<p id="compare">Classic uses earlier recordings.</p>
 <div class="options">
 <label id="comfort"><input type="checkbox" id="soft">Soften sharp sounds</label>
 <button id="materials" aria-haspopup="dialog" aria-controls="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM8 8h8M8 12h8M8 16h4"/></svg>Sound notes</button>
@@ -202,19 +211,21 @@ footer svg{margin-top:2px}
 </div>
 </section>
 <dialog id="notes" aria-labelledby="heading instrument">
-<form method="dialog"><h2 id="heading">ASMR v19 · Sound notes</h2><button autofocus aria-label="Close sound notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19L19 5"/></svg></button></form>
+<form method="dialog"><h2 id="heading">Sound notes</h2><button autofocus aria-label="Close sound notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19L19 5"/></svg></button></form>
 <h3 id="instrument"></h3>
 <dl>
 <div><dt id="tool"></dt><dd id="clean"></dd></div>
 <div><dt id="repair"></dt><dd id="fit"></dd></div>
 <div><dt>In motion</dt><dd id="run"></dd><dd id="example" hidden></dd></div>
 </dl>
-<p><strong>ASMR v19</strong> simulates a close condenser microphone. Listen for the grip closing, the tip sliding and the part settling into place. <strong>Close v13</strong> uses the earlier recordings with the same tool movement. Your microphone stays off.</p>
-<a href="./audio16-prompts.json" target="_blank" rel="noopener">Dry brush prompts (JSON)</a>
+<p><strong>ASMR detail</strong> brings out the grip closing, the tip sliding and the part settling into place. <strong>Classic</strong> uses the earlier recordings for the same movement.</p>
+<details><summary>Recording prompts</summary>
+<a href="./audio16-prompts.json" target="_blank" rel="noopener" aria-label="Dry brush prompts, JSON, opens in a new tab">Dry brush prompts (JSON) <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M6 6H18V18"/></svg></a>
 <a href="./audio14-prompts.json" target="_blank" rel="noopener" aria-label="Mechanism and cloth prompts, JSON, opens in a new tab">Mechanism and cloth prompts (JSON) <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M6 6H18V18"/></svg></a>
+</details>
 </dialog>
-<footer><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V12A8 8 0 0 1 20 12V18M4 13H8V20H4ZM16 13H20V20H16Z"/></svg><p>The peak limit is 90%. Music is off here. Your repairs stay where you left them.</p></footer>
+<footer><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V12A8 8 0 0 1 20 12V18M4 13H8V20H4ZM16 13H20V20H16Z"/></svg><p>No music here. Your repair stays where you left it.</p></footer>
 </main>
-<script type="module" src="./listen.js?v=19"></script>
+<script type="module" src="./listen.js?v=21"></script>
 </body>
 </html>

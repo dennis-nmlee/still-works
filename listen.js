@@ -4,7 +4,7 @@ import {runKey,listeningState} from './listening.js?v=14'
 import {view,dial} from './engine.js?v=14'
 import {toolMotion} from './tool-motion.js?v=19'
 import {cleanTime,strokes} from './strokes.js?v=18'
-import {$,tile} from './ui.js?v=5'
+import {$,tile} from './ui.js?v=21'
 
 // Each pair uses the identical input path on a disposable machine. No
 // campaign state, service worker or game preferences are touched here.
@@ -121,6 +121,27 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let intimate=true,generation=0,frame,last,selected=null,id,items,photo,take
 for(const job of jobs.slice(1))selector.add(new Option(String(job.id).padStart(2,'0')+'   '+job.name,job.id))
 
+// The workshop opens its comparison in a separate tab. Keep the original
+// save and camera intact by returning to that tab, not starting another game.
+const source=new URLSearchParams(location.hash.slice(1))
+const machine=Number(source.get('machine'))
+if(Number.isInteger(machine)&&jobs[machine])selector.value=String(machine)
+if(source.get('from')==='workshop'&&document.referrer&&
+   ['./','./index.html'].some(path=>new URL(path,location.href).href===document.referrer.split(/[?#]/)[0])){
+ const link=$('game'),back=document.createElement('button')
+ back.id='game'
+ back.className='back'
+ back.append('Back to game',link.querySelector('svg'))
+ link.replaceWith(back)
+ back.onclick=()=>{
+  stop(true)
+  // Some in-app browsers keep all links in a single tab.
+  if(history.length>1)history.back()
+  else window.close()
+  $('returnHint').hidden=false
+ }
+}
+
 // The indicators use the two actual audio channels, without a second
 // connection to the playback destination. They go to rest after each tail.
 const meters=['L','R'].map(side=>{
@@ -214,19 +235,21 @@ function selectButton(button,on){
  button.setAttribute('aria-pressed',String(on))
  button.querySelector('path').setAttribute('d',on?paths.stop:paths.play)
 }
-const instructions='Start at low volume. Choose a sound to play.'
+const instructions='Choose a sound. Start at low volume.'
+const compareHint='Switch mixes to replay the same sound.'
 function showNotes(){
  const card=$('notes')
  $('instrument').textContent=$('number').textContent+' · '+jobs[id].name
  for(const key of ['tool','clean','fit','run'])$(key).textContent=notes[id][key]
  const current=selected===null?-1:Math.min(2,selected)
- $('repair').textContent=dial({id},'fixed').label
+ $('repair').textContent=items[1][1]
  $('example').hidden=current!==2
  if(current===2)$('example').textContent=items[selected][1]+' · '+studies[id][2+selected]
  card.querySelectorAll('dl div').forEach((row,i)=>{
   if(i===current)row.setAttribute('aria-current','true')
   else row.removeAttribute('aria-current')
  })
+ card.querySelector('details').open=false
  card.showModal()
  card.scrollTop=0
 }
@@ -256,6 +279,7 @@ function stop(clear=false){
  last=null
  tailUntil=0
  selected=null
+ $('compare').textContent='Classic uses earlier recordings.'
  $('stop').disabled=true
  $('now').textContent='0.0'
  if(clear){
@@ -264,7 +288,10 @@ function stop(clear=false){
   picture(studies[id][0])
  }
  bar.value=0
- for(const b of document.querySelectorAll('#rack button'))selectButton(b,false)
+ for(const b of document.querySelectorAll('#rack button')){
+  selectButton(b,false)
+  b.removeAttribute('aria-current')
+ }
 }
 // Switching the mix discards the old sources. Let the downstream fader
 // finish first even if the user picks another machine during the fade.
@@ -312,6 +339,8 @@ async function play(i,compare=false){
  $('duration').textContent=(ms/1000).toFixed(1)
  $('stop').disabled=false
  selectButton(b,true)
+ b.setAttribute('aria-current','true')
+ $('compare').textContent=compareHint
  $('read').textContent='Getting the sound ready…'
  picture(i<2?o.photo:studies[id][1])
  try{
@@ -366,8 +395,8 @@ async function play(i,compare=false){
   frame=requestAnimationFrame(tick)
  }catch{
   if(token!==generation)return
-  stop()
-  $('read').textContent='Could not load this sound. Check your connection and reload.'
+  stop(true)
+  $('read').textContent=sound.fail?'Sound unavailable. Reload to try again.':'Sound unavailable. Tap a sound to try again.'
  }
 }
 function switchMix(enabled){

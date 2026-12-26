@@ -310,8 +310,33 @@ export class Stamp{
     if(x+W-inset<w)g.drawImage(shade.canvas,7,0,5,48,x+W-inset,y,w-W-x+inset,H)
     g.drawImage(rim.canvas,x,y,W,H)
    }else g.drawImage(bg,x,y,W,H)
-   if(y>.01)g.drawImage(bg,0,0,480,1,0,0,w,y+1)
-   if(H+y<h)g.drawImage(bg,0,599,480,1,0,y+H-1,w,h-H-y+1)
+   // Feather the portrait margins into the bench instead of stretching a
+   // single row of pixels across the space above and below the plate.
+   if(y>.01||H+y<h){
+    if(!slot.ambient){
+     const canvas=document.createElement('canvas')
+     canvas.width=12;canvas.height=24
+     slot.ambient=canvas.getContext('2d',{alpha:false})
+    }
+    const ambient=slot.ambient
+    if(slot.faded!==slot.id){
+     ambient.imageSmoothingQuality='high'
+     ambient.drawImage(bg,0,0,12,24)
+     slot.faded=slot.id
+    }
+    const edge=(sy,origin,margin,sign)=>{
+     if(margin<=0)return
+     const depth=Math.min(22,H*.045),inside=origin+sign*depth
+     const fade=g.createLinearGradient(0,origin-sign*margin,0,inside)
+     fade.addColorStop(0,'rgba(13,22,18,.85)')
+     fade.addColorStop(.74*margin/(margin+depth),'rgba(20,25,19,.4)')
+     fade.addColorStop(1,'rgba(20,25,19,0)')
+     g.drawImage(ambient.canvas,0,sy,12,3,0,sign>0?0:origin-1,w,margin+1)
+     g.fillStyle=fade
+     g.fillRect(0,sign>0?0:inside,w,margin+depth)
+    }
+    edge(0,y,y,1);edge(21,y+H,h-H-y,-1)
+   }
   }
   show(c)
   if(e){g.globalAlpha=u;show(e);g.globalAlpha=1}

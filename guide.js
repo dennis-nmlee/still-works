@@ -1,5 +1,13 @@
 import {layout,prompt,sweeping,strokes} from './strokes.js?v=18'
 export const lap=(o,p)=>sweeping(o)?Math.min(strokes-1,Math.floor((p+1e-7)*strokes)):0
+// A frame can land a fraction short of its goal. Deliver the exact
+// endpoint so a completed gesture always latches. The brush must also
+// visit each reversal, even after the player has lifted their finger.
+export function advanceTravel(position,goal,limit,brush){
+ const delta=goal-position
+ const next=Math.abs(delta)<=limit+1e-9?goal:position+Math.sign(delta)*limit
+ return brush?Math.min(next,(Math.floor(position*strokes)+1)/strokes):next
+}
 export function makeGuide(pad){
  const label=pad.querySelector('.motionName'),status=pad.querySelector('.motionStatus')
  const thumb=pad.querySelector('.thumb')

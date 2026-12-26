@@ -2,16 +2,16 @@ import {jobs} from './jobs.js?v=14'
 import {create,pilot,pad,clone,operations,step,act,dial,view,commit,increment,calibrated,coupled,hints,colors} from './engine.js?v=14'
 import {BenchAudio} from './audio.js?v=19'
 import {draw} from './mechanism.js?v=14'
-import {$,btn,icon,esc,tile,modal,photograph,load} from './ui.js?v=5'
+import {$,btn,icon,esc,tile,modal,photograph,load} from './ui.js?v=21'
 import {record} from './record.js?v=5'
 
-import {createStory,after} from './story.js?v=20'
+import {createStory,after} from './story.js?v=21'
 import {panBench,snapshot} from './travel.js?v=8'
 import {turns as rotate,phaseAt,regrip,fitting,lineTo,flourish} from './hands.js?v=14'
-import {offlineCard,inspectCache,saveAll} from './offline.js?v=20'
+import {offlineCard,inspectCache,saveAll} from './offline.js?v=21'
 import {Score} from './score.js?v=20'
 import {listeningLayers,listeningParts,runKey,listeningState} from './listening.js?v=14'
-import {inspection,notes} from './inspect.js?v=19'
+import {inspection,notes} from './inspect.js?v=21'
 import {probes} from './probes.js?v=14'
 const hosted=window.self!==window.top||document.documentElement.hasAttribute('data-embedded')
 const params=new URLSearchParams(location.search)
@@ -39,7 +39,7 @@ import {decisions,needsDecision,chooseRepair} from './decisions.js?v=14'
 import {direction,prompt,cleanTime,sweeping,strokes,grip,follow} from './strokes.js?v=18'
 import {sweepPoint,toolMotion,toolTime} from './tool-motion.js?v=19'
 import {contact} from './tools17.js?v=19'
-import {makeGuide,lap} from './guide.js?v=18'
+import {makeGuide,lap,advanceTravel} from './guide.js?v=21'
 const padArea=$('guide'),guide=makeGuide(padArea)
 const trial=()=>!listen&&!ending()&&needsDecision(s)
 const slot=()=>s.pick?.key===current()?.key?s.pick?.slot:undefined
@@ -69,10 +69,7 @@ function tryTrial(i){
 }
 const helpMove=()=>btn('how','<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14M12 17h.01"/></svg>','helpMove','aria-label="How to move"')
 function manual(o){
- let line='<div class="opline"><strong id="action">'+esc(o.label)+'</strong>'+helpMove()+'</div>'
- const second=operations(s).find(x=>x.key!==o.key)
- if(second)line+=btn('alt','Instead, '+second.label[0].toLowerCase()+esc(second.label.slice(1)),'secondary compact',s.travel?'disabled':'')
- return line
+ return '<div class="opline"><strong id="action">'+esc(o.label)+'</strong>'+helpMove()+'</div>'
 }
 function instructions(o){
  const sweep=sweeping(o),task=direction(s.id,o,slot(),lap(o,s.travel))
@@ -80,7 +77,7 @@ function instructions(o){
    byHand(o)?'Choose where to fit the part. Follow the hand in the dotted area to seat it. Undo lets you try another position.':
    task==='cw'||task==='ccw'?'Draw a small circle anywhere in the dotted area. Turn '+(task==='cw'?'clockwise.':'anticlockwise.')+' Follow the moving hand.':
    'Touch the dotted area and move with the hand. '+prompt(task,1)+', then lift.'+(guidedLine(o)?' Move up or down as you draw to shape the ink.':'')
- modal(o.label,'<p id="helper">'+words+'</p><p>For precise movements you can switch to large buttons. You still choose which parts to test and fit. Change back in Sound & comfort.</p>'+btn('dismiss','Work by hand','primary')+btn('buttonMode','Use large buttons','secondary'))
+ modal(o.label,'<p id="helper">'+words+'</p><p>Prefer taps? Large buttons move the tool for you. You still choose each part and fit. Switch back with the speaker icon.</p>'+btn('dismiss','Work by hand','primary')+btn('buttonMode','Use large buttons','secondary'))
 }
 
 const score=new Score(audio,notice,()=>story?.refreshMusic())
@@ -102,10 +99,10 @@ const survey=inspection({field,audio,score,tool:()=>toolMotion(s.id,testOp()?.ke
 })
 function setScore(){
  const page=story?.page
- const silent=listen||page==='ending'||!page&&(s.id===13||ending()||s.id===20&&s.done)
+ const silent=page==='ending'||!page&&(listen||s.id===13||ending()||s.id===20&&s.done)
  score.sync(silent?'':page?'sunday':'bench',opt)
 }
-let held=null,motion=null,raf,delay,reportId,alt=0,shown=0,batch=false
+let held=null,motion=null,raf,delay,reportId,shown=0,batch=false
 let slowFrames=0,prior=0
 const find=k=>document.querySelector('[data-do="'+k+'"]')
 function save(){
@@ -114,13 +111,13 @@ function save(){
 }
 function notice(t){clearTimeout(reportId);$('status').textContent=t;reportId=setTimeout(()=>$('status').textContent='',2800)}
 function setup(){
-
  audio.setup(opt);setScore()
  document.body.className=[opt.reduced?'reduced':'',opt.left?'left':''].join(' ')
  document.documentElement.style.fontSize=opt.size+'%'
  find('sound').innerHTML=icon(opt.mute?'muted':'sound')
+ find('gallery').innerHTML=icon('gallery')+'<span>Views</span>'
 }
-for(let b of document.querySelectorAll('button[title]')){b.setAttribute('aria-label',b.title);b.innerHTML=icon(b.dataset.do)}
+for(let b of document.querySelectorAll('button[title]:not(.brand)')){b.setAttribute('aria-label',b.title);b.innerHTML=icon(b.dataset.do)}
 const endSteps=[
  {key:'pull',kind:'paper',label:'Draw out the strip',note:'Two arrivals, two legible times. Ease the strip past the roller.',photo:11},
  {key:'stamp',kind:'press',label:'Stamp 0020',note:'The first stamp is back. Give this last job its number.',photo:0},
@@ -132,12 +129,12 @@ function visibleState(op=current()){
  if(op?.key==='stamp')return {...db.album[1]?pilot(1):create(1),value:'0020',n:20,strip:[],parts:{preset:true,clean:true,close:true},settings:{fixed:1,aligned:0},phase:0}
  return s
 }
-function setButton(k,name,disabled=false,i=k){let b=find(k);b.innerHTML=icon(i)+'<span>'+esc(name)+'</span>';b.setAttribute('aria-label',name);b.title=name;b.disabled=disabled}
+function setButton(k,name,disabled=false,i=k){let b=find(k);b.innerHTML=icon(i)+'<span>'+esc(name.split(' · ')[0])+'</span>';b.setAttribute('aria-label',name);b.title=name;b.disabled=disabled}
 function progress(){
  let n=Object.keys(s.parts).length, j=jobs[s.id]
  return (listen?'Listening':practice?'Replay':sandbox?'Practice':s.done?'Restored':'Job')+' '+pad(s.id)+' / 20 <b aria-label="'+n+' of '+j.steps.length+'">'+j.steps.map((o,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</b>'
 }
-import {Stamp} from './stamp.js?v=18'
+import {Stamp} from './stamp.js?v=21'
 import {Bench} from './workshop.js?v=19'
 import {Software} from './software.js?v=19'
 let stage,soft,turning=false,orbitTouch=null,rendererId=0,queuedAction
@@ -171,7 +168,7 @@ async function showStudy(v,ix){
  const glide=!fast&&!opt.reduced&&field.dataset.surface&&studyKey!==key
  const card=glide&&field.dataset.surface==='photo'?snapshot(field):undefined
  const ok=await photograph(v.id,ix,v,true)
- if(s.angle!==ix||s.id!==v.id||ok===undefined)return
+ if(s.angle!==ix||visibleState()?.id!==v.id||ok===undefined)return
  if(!ok){s.angle=null;render();notice('That reference image is not cached yet.');return}
  if(glide)panBench(field,1,card)
  studyKey=key
@@ -213,7 +210,7 @@ function physical(state,op,p,phase){
  if(state.id===1&&k==='fixed'&&!motion&&wrong)d.p=1
  if(rendererId!==state.id){if(rendererId&&!fast&&!opt.reduced&&(!story?.page||story.page==='ending'))panBench(field,state.id===1?-1:1);if(rendererId===1)stampView.clear();rendererId=state.id}
  setSlip(state,op,p)
- if(state.angle!=null&&!motion&&!ending()&&!state.peek&&field.dataset.surface)return true
+ if(s.angle!=null&&!motion&&field.dataset.surface)return true
  let low=params.has('lite')||!!motion&&slowFrames>=5
  const cssW=field.clientWidth||360,cssH=field.clientHeight||440
  const ratio=Math.min(state.id===1?devicePixelRatio||1:Math.max(1.78,devicePixelRatio||1),(state.id===1?740:low?520:880)/Math.max(cssW,cssH))
@@ -297,7 +294,12 @@ function render(){
  if(s.travel>=1)s.travel=.982
  guide.hide();$('controls').classList.remove('busy')
  audio.prepare?.(visibleState()?.id||s.id)
- if(s.survey&&!s.survey.solved)s.survey.bypass=!!opt.guided
+ // After seating the part, an unfinished comparison cannot be reopened.
+ // Keep the bypass for that fit, even on old saves and restored snapshots.
+ if(s.survey&&!s.parts.fixed&&!s.decision?.solved){
+  if(opt.guided||s.survey.bypass!=null)s.survey.bypass=!!opt.guided
+ }
+ else if(s.survey&&!s.survey.solved)s.survey.bypass=true
  setScore()
  clearTimeout(delay)
  const j=jobs[s.id],o=current(),v=visibleState(o),first=!listen&&!s.done&&o?.index===0
@@ -313,7 +315,7 @@ function render(){
  $('meta').innerHTML=progress()
  $('job').textContent=listen?j.name:end&&db.end===1?'The last impression':j.name
  $('notes').className=first||done?'personal':s.error&&slot()==null?'problem':''
- $('note').textContent=listen?(listen.bad?j.clue:o.key===runKey(s.id)?j.sounds[2]:o.note):done?j.reply:(slot()==null&&s.error)||(first?j.owner:s.id===1&&o.key==='open'?'Watch the last wheel turn back to zero. Which brass catch sits at an angle?':o.note)
+ $('note').textContent=listen?(listen.bad&&o.key===runKey(s.id)?j.clue:o.note):done?j.reply:(slot()==null&&s.error)||(first?j.owner:s.id===1&&o.key==='open'?'Watch the last wheel turn back to zero. Which brass catch sits at an angle?':o.note)
  if(o?.key==='fixed'&&!listen&&!s.error&&s.decision?.solved&&slot()==null)
     $('note').textContent=s.decision.feedback+' '+o.note
  let controls=''
@@ -328,18 +330,25 @@ function render(){
  }else if(!byButtons()){
   controls=manual(o)
  }else{
-  controls=btn('act',icon(['wind','dial'].includes(o.kind)?'turn':o.kind)+esc(o.label),'primary','id="action"')
-  if(!listen&&operations(s).length>1)controls+=btn('alt',operations(s)[1-(s.alt||0)].label,'secondary')
-  if(!listen&&s.id===1&&o.key==='print2')controls+=btn('batch','Finish strip','secondary')
+  controls=btn('act',icon(listen?'play':['wind','dial'].includes(o.kind)?'turn':o.kind)+(listen?'Play · ':'')+esc(o.label),'primary','id="action"')
+  if(!listen&&!s.travel&&operations(s).length>1)controls+=btn('alt',esc(operations(s)[1-(s.alt||0)].label),'secondary')
  }
  if(survey.on())controls=survey.controls()
  $('controls').innerHTML=controls
  $('sub').hidden=done
- setButton('undo',listen?'Return':'Undo',!listen&&(done||end||!past.length&&!s.travel&&!s.pick),listen?'back':'undo')
+ setButton('undo',listen?'Back':'Undo',!listen&&(done||end||!past.length&&!s.travel&&!s.pick),listen?'back':'undo')
  setButton('tray',listen?'Mix':'Tray'+(s.tray.length?' · 1':''),done,listen?'sound':'tray')
+ // The three closing gestures use a finished strip, with no repair parts.
+ find('tray').hidden=find('undo').hidden=end
  setButton('hint',listen?'Compare':'Hint',done,listen?'turn':'hint')
+ if(listen){
+   find('hint').title=listen.bad?'Switch to restored':'Switch to original fault'
+   find('hint').setAttribute('aria-label',find('hint').title)
+   find('undo').setAttribute('aria-label','Return to the bench')
+ }
  find('hint').className=s.misses>=2?'nudge':''
- find('zoom').innerHTML=icon(s.peek||s.angle!=null?'back':'zoom')
+ const study=s.angle!=null
+ find('zoom').innerHTML=icon(study?'back':s.peek?'minus':'zoom')+'<span>'+(study?'Back':s.peek?'Less':'Zoom')+'</span>'
  const rotateButton=find('orbit')
  rotateButton.hidden=survey.on()||v.id===1||s.angle!=null
  // Orbit is an inspection preview. Older saves and undo snapshots stored
@@ -351,6 +360,11 @@ function render(){
  rotateButton.setAttribute('aria-pressed',String(!!turning))
  rotateButton.title=turning?'Return to work view':'Rotate the machine'
  rotateButton.setAttribute('aria-label',rotateButton.title)
+ rotateButton.innerHTML=icon(turning?'back':'orbit')+'<span>'+(turning?'Back':'Rotate')+'</span>'
+ if((turning||study)&&!byButtons()&&!done){
+   $('controls').innerHTML=btn('workView',icon('back')+'Back to repair','secondary')
+   $('notes').hidden=true
+ }else $('notes').hidden=false
  field.classList.toggle('turning',!!turning)
  const zoom=find('zoom')
  zoom.title=s.angle!=null?'Close reference':s.peek?'Zoom out':'Magnify mechanism'
@@ -358,23 +372,24 @@ function render(){
  zoom.setAttribute('aria-pressed',String(!!s.peek||s.angle!=null))
  if(practice&&!s.done&&!listen)$('controls').insertAdjacentHTML('beforeend',btn('home','Leave replay','minor'))
  let ix=s.angle??(done?10:o?.photo||0)
- if(end)ix=o.photo
+ if(end&&s.angle==null)ix=o.photo
  if(!listen&&!done&&s.id===1&&s.angle==null&&o.key==='open')ix=0
  shown=ix
  if(s.angle!=null)showStudy(v,ix)
- const still=!turning&&s.angle==null&&(done||!listen&&!byButtons())
+ const still=!study&&!turning&&!survey.on()&&!listen
  field.setAttribute('role',still?'img':'button')
  field.tabIndex=still?-1:0
- field.setAttribute('aria-label',o?.label||j.name+' · Restored')
+ field.setAttribute('aria-label',study?'Close reference':turning?'Return to work view':o?.label||j.name+' · Restored')
  const printed=done&&!opt.captions&&(s.id===1||s.id===20)&&s.strip.length
- $('tell').textContent=turning?'Drag to turn · Tap rotate to return':s.angle!=null?'Reference view · Tap the picture to return':printed?'':done&&s.id!==1?s.proof:tell(o)
+ $('tell').textContent=turning?'Drag the machine to turn it':s.angle!=null?'Reference view · Tap the picture to return':printed?'':done&&s.id!==1?s.proof:tell(o)
  $('cut').classList.toggle('show',!!(s.peek||listen||s.travel))
- 
- if(!turning&&s.angle==null&&!done&&!listen&&!survey.on()){
+
+ if(!turning&&!study&&!done&&!listen&&!survey.on()){
    if(trial())$('tell').textContent='Test your idea'
    else if(!byButtons()&&byHand(o)&&slot()==null)$('tell').textContent=s.error?'Choose a different position':'Choose a position, then fit it'
    else if(canTrace(o))$('tell').textContent=''
-   else if(byButtons()&&o?.options&&!s.error)$('tell').textContent=o.label
+   else if(o?.key==='style')$('tell').textContent='Choose any one'
+   else if(byButtons()&&o?.options&&!s.error)$('tell').textContent='Tap a position to test it'
  }
  survey.set()
  positionBar(s.travel)
@@ -510,8 +525,8 @@ function stop(cancel=false){
   render();return
  }else changed=act(s,o.key,choice,m.name)
  if(!changed){batch=false;notice('The test caught a problem. Check the last setting in the tray.');render();return}
- if(o.key==='open'&&changed===true&&!opt.guided){
-  s.survey={seen:[],excluded:[]}
+ if(o.key==='open'&&changed===true){
+  s.survey={seen:[],excluded:[],bypass:!!opt.guided}
   turning=false
  }
  delete s.pick;delete s.alt
@@ -525,7 +540,7 @@ function stop(cancel=false){
  if(changed===true&&s.tests.at(-1)===o.key)historyPoint={state:clone(s),depth:past.length}
  if(s.done&&!practice&&s.id!==20)db.album[s.id]=commit(s)
  if(!s.error&&o.wrong)s.peek=false
- alt=0;render()
+ render()
  if(batch&&s.id===1&&!s.done&&['print3','finish'].includes(step(s).key))auto(current())
  else batch=false
 }
@@ -601,14 +616,12 @@ function followFinger(f,t){
  const {o}=m,brush=sweeping(o)
  const dt=Math.max(0,Math.min(72,t-f.last));f.last=t
  if(o.kind==='press'&&m.latched)f.goal=Math.min(f.goal,m.p)
- const delta=f.goal-m.p,limit=f.duration?dt/f.duration:1
- let next=Math.abs(delta)<=limit?f.goal:m.p+Math.sign(delta)*limit
- if(brush)next=Math.min(next,(Math.floor(m.p*strokes)+1)/strokes)
+ const next=advanceTravel(m.p,f.goal,f.duration?dt/f.duration:1,brush)
  if(next!==m.p){
    const y=f.inkY??.5
    move(bound(next),f.pan,y)
  }
- if(Math.abs(f.goal-m.p)>1e-9){
+ if(m.p!==f.goal){
   raf=requestAnimationFrame(t=>followFinger(f,t));return
  }
  f.running=false
@@ -659,11 +672,13 @@ field.addEventListener('pointerdown',ev=>{
    return
  }
  if(turning){ev.preventDefault();field.setPointerCapture(ev.pointerId);orbitTouch={id:ev.pointerId,x:ev.clientX,y:ev.clientY,ori:turning.orbit,tilt:turning.tilt};return}
- if(s.angle!=null){s.angle=null;render();return}
+ if(s.angle!=null){workView();return}
  const o=current();if(!o||survey.on())return
  ev.preventDefault()
  if(listen){auto(o);return}
- if(byButtons()){notice('Use the repair controls.');return}
+ if(trial()||o.options&&slot()==null){notice('Choose an option to continue.');return}
+ if(byButtons()){notice('Tap “'+o.label+'” to begin.');return}
+ if(canTrace(o)&&!padArea.hidden)promptPad()
 
 })
 field.addEventListener('pointermove',ev=>{
@@ -730,7 +745,7 @@ padArea.addEventListener('pointerup',ev=>{
    showPad(f.m.o,1)
  }
  if(motion&&!f.started){
-   stop(true);return
+   stop(true);promptPad();return
  }
  if(f.running&&f.goal<1&&sweeping(f.m.o))f.m.queued=f
  if(!f.running)followFinger(f,performance.now())
@@ -749,7 +764,14 @@ padArea.addEventListener('pointercancel',interrupt)
 padArea.addEventListener('lostpointercapture',interrupt)
 field.addEventListener('pointercancel',interrupt)
 field.addEventListener('lostpointercapture',interrupt)
+function promptPad(){
+ if(padArea.hidden)return
+ padArea.classList.remove('prompted')
+ void padArea.offsetWidth
+ padArea.classList.add('prompted')
+}
 field.addEventListener('click',ev=>{
+ if(!ev.detail&&!ev.pointerType&&!motion&&!panel.open&&!story?.page&&(turning||s.angle!=null)){workView();return}
  if(turning||motion||story?.page||panel.open||(ev.pointerType||ev.detail>0)&&consumedPointer||survey.on()||trial())return
  const o=current()
  if(!o)return
@@ -771,37 +793,46 @@ window.addEventListener('pagehide',sleep)
 window.addEventListener('pageshow',wake)
 new ResizeObserver(()=>{if(!motion){if(s.angle!=null)showStudy(visibleState(),shown);paint()}}).observe(field)
 
-import {piece} from './album.js?v=14'
+import {piece} from './album.js?v=21'
+const returnLabel=()=>listen?'Back to listening':practice?'Back to replay':'Back to the bench'
 function extras(){
  const o=current()
  let actions=''
  if(!listen&&s.done&&!ending())actions=btn('sampleResult','View this result','secondary')
  else if(o&&!listen&&!ending()&&!survey.on()&&!trial()){
-  if(!byButtons()&&s.id===1&&o.key==='print2')actions=btn('batch','Finish the last three prints','secondary')
+  if(s.id===1&&o.key==='print2')actions=btn('batch','Finish the last three prints','secondary')
   if(s.id===1&&o.key==='open')actions=btn('retry','Replay second print','secondary')
   const practise=!o.options&&o.index>0&&(sweeping(o)||!o.parallel&&['turn','wind','pluck','write','thread'].includes(o.kind))&&!o.key.startsWith('print')&&o.key!=='finish'
-  if(byButtons()?practise:o.key==='clean')actions+=btn('againHere','Practise without advancing','secondary',s.travel?'disabled':'')
+  const other=operations(s).find(x=>x.key!==o.key)
+  if(other&&!byButtons()&&!s.travel)actions+=btn('alt','Do first · '+esc(other.label),'secondary')
+  if(!s.travel&&(byButtons()?practise:o.key==='clean'))actions+=btn('againHere','Practise without advancing','secondary')
  }
- const back=listen?'Back to listening':practice?'Back to replay':'Back to the bench'
- modal('More options',actions+btn('album',icon('album')+'Paper album','secondary')+btn('cabinet',icon('cabinet')+'Replay or listen','secondary')+btn('dismiss',back,'primary'))
+ const count=Object.keys(db.album).length
+ const collection=btn('album',icon('album')+'Paper album · '+count+' / 20','secondary')+
+  (count?btn('cabinet',icon('cabinet')+'Replay or listen','secondary'):'')
+ modal('More options',btn('dismiss',returnLabel(),'primary')+actions+
+  (story?btn('toBook',icon('book')+'Chapters & title page','secondary'):'')+
+  (practice||listen?btn('home','Leave '+(listen?'listening':'replay')+' · Job '+pad(db.state.id),'secondary'):'')+
+  collection)
 }
 function album(){
  const arr=Object.values(db.album),featured=db.story?.featured
  if(featured)arr.sort((a,b)=>Number(b.id===featured)-Number(a.id===featured))
- modal(arr.length===20?'Twenty small things':'The paper album','<p class="soft">'+arr.length+' of 20 pieces'+(arr.length===20?' · The last slip is safe between the pages.':'')+'</p>'+
- (story&&arr.length===20?btn('storyEnd','Read the ending','secondary'):'')+(story?btn('toBook','The workshop story','secondary'):'')+
- (arr.length?'<div class="grid">'+arr.map(r=>btn('piece'+r.id,piece(r,true)+'<small>'+pad(r.id)+(featured===r.id?' · First page':'')+'</small>'+jobs[r.id].sample,featured===r.id?'featured':'')).join('')+'</div>':'<p>The first space is for a strip of five consecutive numbers.</p>')+btn('cabinet','Open the cabinet','primary'),'wide')
+ modal('Paper album',btn('dismiss',returnLabel(),'primary')+'<p class="soft">'+arr.length+' of 20 pieces'+(arr.length===20?' · The last slip is safe between the pages.':'')+'</p>'+
+ (story&&arr.length===20?btn('storyEnd','Read the ending','secondary'):'')+(story?btn('toBook','Chapters','secondary'):'')+
+ (arr.length?'<div class="grid">'+arr.map(r=>btn('piece'+r.id,piece(r,true)+'<small>'+pad(r.id)+(featured===r.id?' · First page':'')+'</small>'+jobs[r.id].sample,featured===r.id?'featured':'')).join('')+'</div>':'<p>The first space is for a strip of five consecutive numbers.</p>')+(arr.length?btn('cabinet','Replay or listen','secondary'):''),'wide album')
 }
 function showPiece(id,temporary=false){
  const r=temporary?commit(s):db.album[id]||commit(s),j=jobs[id]
- modal(j.sample,(temporary?'<p class="soft">Replay sample · Your first piece stays in the album.</p>':'')+'<div class="paper">'+piece(r)+'<div class="piece">'+(id===1||id===20?'':esc(r.proof))+'</div>'+esc(id!==7?r.choice:'')+'</div><p class="hand">'+esc(j.reply)+'</p><p>'+j.relation+'</p>'+(story&&!temporary&&db.album[id]?'<p class="anecdote">'+after[id]+'</p>'+btn('feature'+id,db.story.featured===id?'Restore page order':'Put on the first page','secondary'):'')+'<div class="row">'+btn('album','Album','secondary')+btn('listen'+id,'Listen','primary')+'</div>')
+ modal(j.sample,(temporary?'<p class="soft">Replay sample · Your first piece stays in the album.</p>':'')+'<div class="paper">'+piece(r)+'<div class="piece">'+(id===1||id===20?'':esc(r.proof))+'</div>'+esc(id!==7?r.choice:'')+'</div><p class="hand">'+esc(j.reply)+'</p><p>'+j.relation+'</p>'+(story&&!temporary&&db.album[id]?'<p class="anecdote">'+after[id]+'</p>'+btn('feature'+id,db.story.featured===id?'Restore page order':'Put on the first page','secondary'):'')+'<div class="row">'+btn('album','Album','secondary')+btn('listen'+id,'Listen','secondary')+'</div>'+btn('dismiss',returnLabel(),'primary'))
 }
 function cabinet(){
  const name=esc(db.album[7]?.choice||'Workshop')
- modal('The cabinet','<div class="drawer inside"><p class="piece">'+name+'</p><div class="drawers">'+jobs.slice(1).map(j=>{
-   const played=db.album[j.id],here=j.id===db.state.id
-   return btn('box'+j.id,(played||here?tile(j.id,0):'')+pad(j.id)+'  '+j.name+(played?' ✓':here?' · On the bench':''),'',!played&&!here?'disabled':'')
- }).join('')+'</div></div>'+btn('home','Return to the bench','primary'),'wide')
+ modal('Replay or listen',btn('dismiss',returnLabel(),'primary')+
+  '<p class="soft">Choose a finished repair. Your original pieces and job '+pad(db.state.id)+' stay saved.</p>'+
+  '<div class="drawer inside"><p class="piece">'+name+'</p><div class="drawers">'+jobs.slice(1).filter(j=>db.album[j.id]).map(j=>
+   btn('box'+j.id,tile(j.id,0)+pad(j.id)+'  '+esc(j.name))
+  ).join('')+'</div></div>'+btn('album','Paper album','secondary'),'wide')
 }
 function home(){
  listen=null;practice=false;s=db.state;past=db.past;historyPoint=db.last
@@ -822,14 +853,15 @@ function mix(){
  const key=listen.op.key,labels={all:'All',contact:'Contact',drive:'Drive',result:'Result'}
  const layers=listeningLayers(s.id,key,listen.bad)
  const text=s.id===17&&listen.bad&&key==='finish'?'The jammed wheel turns without dropping a sweet.':layers.length===2?'This movement only makes contact sounds.':'Choose a sound, then tap the machine to hear it.'
- modal('Listening bench','<h3>'+jobs[s.id].name+'</h3><p>'+text+'</p>'+
+ modal('Listening bench','<h3>'+jobs[s.id].name+' · '+(listen.bad?'Original fault':'Restored')+'</h3>'+
+ btn('dismiss','Back to listening','primary')+'<p>'+text+'</p>'+
  '<div class="row">'+layers.map(k=>btn('layer'+k,labels[k],listen.mode===k?'selected':'','aria-pressed="'+(listen.mode===k)+'"')).join('')+'</div>'+
  listeningParts(s.id).map(([k,title])=>btn('part'+k,title+' · '+dial(s,k).label,key===k?'primary':'secondary','aria-pressed="'+(key===k)+'"')).join('')+
- btn('slow',listen.slow?'Half speed ✓':'Half speed','secondary')+
+ btn('slow',listen.slow?'Half speed ✓':'Half speed','secondary','aria-pressed="'+listen.slow+'"')+
  '<div class="ear"><small>Listen to one part</small><div class="sites">'+probes[s.id].sites.map((v,i)=>btn('hear'+i,esc(v.label),'site')).join('')+
  '<p id="earRead" aria-live="polite" class="soft">Tap a part to hear it. Compare the repaired part with its original fault.</p>'+
  btn('comparePart',listen.bad?'Hear it restored':'Hear the fault','secondary')+'</div>'+
- btn('dismiss','Back to listening','primary'))
+ btn('home','Return to the bench','secondary'))
 }
 function selectSound(id,key,first=false){
  const prev=s
@@ -849,26 +881,55 @@ function switchSound(){
  selectSound(s.id,listen.op.key)
 }
 function preferences(){
- const label=(n,t,html)=>'<label class="line">'+t+html+'</label>'
- const check=(n,t)=>label(n,t,'<input data-pref="'+n+'" type="checkbox" '+((n==='closeup'?opt[n]!==false:opt[n])?'checked':'')+'>')
- const range=(n,t,min=0,max=100)=>label(n,t,'<input type="range" data-pref="'+n+'" min="'+min+'" max="'+max+'" value="'+(n==='size'?opt.size:(opt[n]??.55)*100)+'">')
- modal('Sound & comfort',check('mute','Mute all sounds')+check('intimate','ASMR detail')+'<p class="soft">Hear the brush lift and the catch settle. For quiet between movements, turn off music and set room tone to zero. Switch off ASMR detail for the earlier recordings. <a href="listen.html?v=19" target="_blank" rel="noopener" style="color:inherit">Compare sounds</a></p>'+check('music','Background music')+range('volume','Music volume')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','More detail'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
- (!navigator.vibrate?'<p class="soft">Vibration is unavailable in this browser.</p>':'')+check('smooth','Soften scratches')+check('captions','Sound captions')+check('left','Left-handed tools')+check('buttons','Use large buttons for gestures')+check('guided','Skip fault finding')+check('closeup','Follow the wheels on stamp return')+label('pace','Movement','<select data-pref="pace">'+[['slow','Slow'],['extra','Extra slow'],['brisk','Moderate']].map(([k,t])=>'<option value="'+k+'" '+((opt.pace||'slow')===k?'selected':'')+'>'+t+'</option>').join('')+'</select>')+check('reduced','Reduce motion')+range('size','Text size',100,145)+
- '<p class="soft">Move your thumb in the dotted area. Follow the hand and lift when the movement is complete. For fittings, choose a position first, then guide the part into place. With large buttons enabled, hold the machine to pause a stroke. Progress stays in this browser.</p>'+(sandbox||hosted?'':offlineCard())+btn('dismiss','Done','primary'))
+ const label=(t,html)=>'<label class="line">'+t+html+'</label>'
+ const check=(n,t)=>label(t,'<input data-pref="'+n+'" type="checkbox" '+((n==='closeup'?opt[n]!==false:opt[n])?'checked':'')+'>')
+ const range=(n,t,min=0,max=100)=>{
+  const v=n==='size'?opt.size:Math.round((opt[n]??.55)*100)
+  return label('<span>'+t+' <small aria-hidden="true">'+v+'%</small></span>','<input aria-label="'+t+'" type="range" data-pref="'+n+'" min="'+min+'" max="'+max+'" value="'+v+'">')
+ }
+ const select=(n,t,values,defaultValue)=>label(t,'<select data-pref="'+n+'">'+values.map(([value,name])=>'<option value="'+value+'" '+((opt[n]||defaultValue)===value?'selected':'')+'>'+name+'</option>').join('')+'</select>')
+ const group=(title,content)=>'<details><summary>'+title+'</summary>'+content+'</details>'
+ const compare='<a href="listen.html?v=21#from=workshop&machine='+visibleState().id+'" target="_blank" rel="noopener">Compare sounds in a new tab ↗</a>'
+ const quiet=listen?'Music pauses while you listen.':s.id===13?'Music pauses for the music box.':ending()||s.id===20&&s.done?'Music pauses for the final strip.':''
+ modal('Sound & comfort',
+  check('mute','Mute all sounds')+check('music','Background music')+range('volume','Music volume')+
+  '<p id="soundNote" class="soft" role="status" data-quiet="'+quiet+'"></p>'+
+  group('Sound detail',check('intimate','ASMR detail')+
+   '<p class="soft">Turn off ASMR detail for the classic recordings. '+compare+'</p>'+
+   select('profile','Listening',[['balanced','Balanced'],['soft','Softer impacts'],['close','More detail']],'balanced')+
+   range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+
+   check('smooth','Soften scratches')+check('captions','Sound captions')+
+   (navigator.vibrate?range('haptics','Vibration'):'<p class="soft">Vibration is unavailable in this browser.</p>'))+
+  '<h3>Repair controls</h3>'+check('buttons','Use large buttons for gestures')+
+  check('guided','Skip fault finding')+
+  group('Movement & display',select('pace','Tool speed',[['slow','Slow'],['extra','Extra slow'],['brisk','Moderate']],'slow')+
+   check('left','Left-handed tools')+check('closeup','Follow the wheels on stamp return')+check('reduced','Reduce motion')+range('size','Text size',100,145))+
+  btn('dismiss','Done','primary')+(sandbox||hosted?'':offlineCard()),'preferences')
+ soundNote()
  if(!sandbox&&!hosted)inspectCache()
+}
+function soundNote(){
+ const note=$('soundNote')
+ if(!note)return
+ note.textContent=opt.mute?'Unmute to hear music and tools.':opt.music?note.dataset.quiet:''
 }
 panel.addEventListener('input',ev=>{
  const b=ev.target,n=b.dataset.pref;if(!n)return
  if(n==='music'||n==='volume')opt.musicChosen=true
  const wasZero=opt.volume===0
  opt[n]=b.type==='checkbox'?b.checked:b.type==='range'?Number(b.value)/(n==='size'?1:100):b.value
- if(n==='guided'&&s.survey&&!s.survey.solved){s.survey.bypass=opt.guided;render()}
+ if(n==='guided'&&s.survey){s.hint=0;render()}
  if(n==='buttons'){delete s.pick;render()}
  if(n==='volume'&&(wasZero||opt.volume===0)){
    opt.music=opt.volume>0
    panel.querySelector('[data-pref=music]').checked=opt.music
  }
  if(n==='music'&&opt.music&&!opt.volume){opt.volume=.55;panel.querySelector('[data-pref=volume]').value=55}
+ if(n==='music'||n==='volume'||n==='mute')soundNote()
+ if(n==='music'||b.type==='range'){
+  const input=n==='music'?panel.querySelector('[data-pref=volume]'):b
+  input.closest('label').querySelector('small').textContent=input.value+'%'
+ }
  score.allow();setup();if(!opt.mute)audio.unlock()
  if(n==='intimate')audio.prepare?.(visibleState().id)
  save()
@@ -887,10 +948,11 @@ function hint(level){
   return
  }
  const o=current(),j=jobs[s.id]
- if(ending()){modal('One last step','<p>'+o.note+'</p>'+btn('dismiss',o.label,'primary'));return}
+ if(ending()){modal('One last step','<p>'+o.note+'</p>'+btn('dismiss','Back to the strip','primary'));return}
+ if(o.key==='style'){modal(o.label,'<p>All of these work. '+esc(o.note)+'</p>'+btn('dismiss','Choose for myself','primary'));return}
  s.hint=level;save()
  let text=hints(s,o)[level-1]
- if(s.id===1&&level===3&&!s.parts.fixed)text='Brush the digits, then lift the little catch and seat its tip in the deep notch. '+(o.key==='fixed'?'Choose “In the notch”.':'First, '+o.label.toLowerCase()+'.')
+ if(s.id===1&&level===3&&o.key==='fixed')text='Choose “In the notch”. The tip of the catch needs to drop into the deep notch at nine.'
  modal('Hint '+level+' of 3','<p>'+esc(text)+'</p>'+(level>=2?'<canvas id="slowview" width="600" height="400"></canvas>':'')+
  (level<3?btn('more',level===1?'Show the mechanism':'Guide my hand','primary'):!o.options&&['finish','failure'].includes(o.key)?'':btn('assist','Do this operation','primary'))+btn('dismiss','Try it myself','secondary'))
  if(level>=2){
@@ -908,16 +970,31 @@ function hint(level){
 
 function tray(){
  const j=jobs[s.id],o=current(),fit=dial(s,'fixed'),position=dial(s,'aligned')
- modal('Parts tray','<p class="hand">'+j.owner+'</p><div class="row"><div>'+tile(s.id,4)+'</div><div><small>'+esc(s.tray.length?'In the lined tray':'On the machine')+'</small><h3>'+j.part+'</h3></div></div>'+
+ const next=survey.on()?'Compare two parts, then choose the one that needs work.':
+  trial()?decisions[s.id].question:o?.key==='style'?'Choose any option you like.':
+  s.error&&slot()==null?s.error:byButtons()?o?.options?'Tap a position to test the fit.':o?.note:
+  byHand(o)&&slot()==null?'Choose a position first. Then move in the dotted area.':
+  o?prompt(direction(s.id,o,slot(),lap(o,s.travel)),sweeping(o)?3:1)+' in the dotted area.':''
+ function setting(d){
+  const placed=s.parts[d.key],v=s.settings[d.key]
+  const text=placed?d.options[v]:v!=null?d.options[v]+' · Try again':'Unchecked'
+  return '<div class="line">'+esc(d.label)+' <b>'+esc(text)+'</b></div>'
+ }
+ modal('Parts tray','<div class="row"><div>'+tile(s.id,4)+'</div><div><small>'+esc(s.tray.length?'In the tray':'On the machine')+'</small><h3>'+esc(j.part)+'</h3></div></div>'+
  '<div class="line">Surface <b>'+(s.parts.clean?'Clean':'Untreated')+'</b></div>'+
- [fit,position].map(d=>'<div class="line">'+d.label+' <b>'+esc(d.options[s.settings[d.key]]||'Unchecked')+'</b></div>').join('')+
- (o?'<p>'+esc(o.note)+'</p>':'')+
- '<p class="soft">Move with the hand in the dotted area. You can use large buttons instead in Sound &amp; comfort.</p>'+
- (s.tray.length?btn('inspectPart','Inspect '+j.part,'secondary'):'')+
- (historyPoint&&!s.done?btn('restore','Return to last good test','secondary'):'')+
- (practice?btn('home','Exit replay','primary'):btn('dismiss','Back to work','primary')))
+ setting(fit)+setting(position)+(next?'<p>'+esc(next)+'</p>':'')+
+ btn('dismiss',returnLabel(),'primary')+
+ (s.tray.length?btn('inspectPart','Inspect '+esc(j.part),'secondary'):'')+
+ (historyPoint&&!s.done&&past.length>historyPoint.depth?btn('restore','Return to last good test','secondary'):''))
 }
 function hide(){if(panel.open)panel.close()}
+function workView(){
+ s.angle=null;turning=false;orbitTouch=null;render()
+}
+document.addEventListener('keydown',ev=>{
+ if(ev.key!=='Escape'||motion||story?.page||panel.open||survey.busy())return
+ if(turning||s.angle!=null){ev.preventDefault();workView()}
+})
 // Some touch browsers drop the synthetic click just after a fast drag.
 // Resolve a stationary one-finger tap on the same choice at touchend.
 // Cancelling that event suppresses the delayed compatibility mouse click.
@@ -948,7 +1025,10 @@ function choose(i,name){
     s.angle=null;turning=false;render();return
  }
  if(o?.options?.[i]==='Custom'&&!name){
-  modal('Drawer label','<p>Up to nine letters or numbers.</p><input type="text" id="labelText" maxlength="9" value="BENCH">'+btn('custom','Use this name','primary'))
+  modal('Drawer label','<label for="labelText">Use 1–9 letters A–Z, numbers, spaces or hyphens.</label><input type="text" id="labelText" maxlength="9" autocomplete="off" value="BENCH">'+btn('custom','Use this name','primary'))
+  $('labelText').oninput=ev=>ev.target.setCustomValidity('')
+  $('labelText').onkeydown=ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();find('custom').click()}}
+  $('labelText').select()
   return
  }
  hide();auto(o,i,name)
@@ -965,10 +1045,14 @@ document.addEventListener('click',ev=>{
    finger=null;batch=false;stop(true)
    if(el.dataset.do==='undo'){notice('Movement stopped');return}
  }
- if(survey.busy()){survey.stop(true);render()}
- let k=el.dataset.do,j=jobs[s.id],o=current()
+ const k=el.dataset.do
+ if(survey.busy()){
+   if(/^testSite[0-2]$/.test(k)&&survey.queueSite(+k.at(-1)))return
+   survey.stop(true);render()
+ }
+ const j=jobs[s.id],o=current()
  cancelAnimationFrame(queuedAction)
- if(turning&&k!=='orbit'&&(k!=='zoom'||s.peek)){turning=false;render()}
+ if(turning&&k!=='orbit'&&k!=='workView'&&(k!=='zoom'||s.peek)){turning=false;render()}
  score.allow()
  if(story?.handle(k)){
    if(k==='score')setup()
@@ -979,12 +1063,14 @@ document.addEventListener('click',ev=>{
  }
  audio.unlock()
  if(survey.action(k))return
+ if(k==='workView')workView()
  if(k==='how'&&o)instructions(o)
- if(k==='buttonMode'){opt.buttons=true;delete s.pick;hide();render()}
+ if(k==='buttonMode'){opt.buttons=true;delete s.pick;hide();render();$('action')?.focus({preventScroll:true})}
  if(/^trial[012]$/.test(k))tryTrial(+k.slice(-1))
  if(k==='assistTrial'&&trial()&&s.hint===3){hide();tryTrial(decisions[s.id].right)}
  if(k==='act'&&byButtons())auto(o)
  if(k==='alt'&&!s.travel&&operations(s).length>1){
+  hide()
   if(byButtons())auto(operations(s)[1-(s.alt||0)])
   else{s.alt=1-(s.alt||0);s.angle=null;turning=false;render()}
  }
@@ -992,7 +1078,11 @@ document.addEventListener('click',ev=>{
  if(k==='batch'&&o.key==='print2'){hide();batch=true;auto(o)}
  if(k==='retry'){hide();auto({...j.steps[1],key:'retry'})}
  if(k.startsWith('opt'))choose(+k.slice(3))
- if(k==='custom')choose(2,$('labelText').value.replace(/[^a-z0-9 -]/gi,'').trim()||'BENCH')
+ if(k==='custom'){
+  const label=$('labelText'),text=label.value.trim()
+  if(!/^[a-z0-9 -]{1,9}$/i.test(text)){label.setCustomValidity('Use 1–9 letters A–Z, numbers, spaces or hyphens.');label.reportValidity();return}
+  choose(2,text)
+ }
  if(k==='sound')preferences()
  if(k==='cacheGame')saveAll()
  if(k==='extras')extras()
@@ -1007,7 +1097,7 @@ document.addEventListener('click',ev=>{
   turning=turning?false:{state:s,orbit:cam?.yaw||0,tilt:cam?.pitch||0}
   render()
  }
- if(k==='gallery')modal('Study the machine',notes(s.id)+'<p class="soft">Workshop illustrations · Choose a view. Details can vary from the working model.</p><div class="gallery">'+Array.from({length:12},(_,i)=>btn('photo'+i,tile(s.id,i),'','aria-label="View '+(i+1)+'"')).join('')+'</div>'+btn('resetAngle','Return to work view','primary'),'wide')
+ if(k==='gallery')modal('Machine views',notes(visibleState().id)+'<p class="soft">Workshop illustrations · Choose a view. Details can vary from the working model.</p><div class="gallery">'+Array.from({length:12},(_,i)=>btn('photo'+i,tile(visibleState().id,i),'','aria-label="View '+(i+1)+'"')).join('')+'</div>'+btn('resetAngle','Return to work view','primary'),'wide')
  if(k.startsWith('photo')||k==='resetAngle'||k==='inspectPart'){
   s.angle=k==='inspectPart'?4:k==='resetAngle'?null:+k.slice(5);s.peek=false;hide();render()
  }
@@ -1016,9 +1106,12 @@ document.addEventListener('click',ev=>{
   else hint(s.hint||1)
  }
  if(k==='more')hint(Math.min(s.hint+1,3))
- if(k==='assist'&&s.hint===3&&!trial()){hide();auto(o,o.right)}
+ if(k==='assist'&&s.hint===3&&!trial()&&o.key!=='style'){hide();auto(o,o.right)}
  if(k==='tray')listen?mix():tray()
- if(k==='restore'&&historyPoint){s=clone(historyPoint.state);past=past.slice(0,historyPoint.depth);hide();render()}
+ if(k==='restore'&&historyPoint){
+  s=clone(historyPoint.state);past=past.slice(0,historyPoint.depth);hide();render()
+  notice('Back at the last good test')
+ }
  if(k==='undo'){
    if(listen||practice&&s.done)home()
    else{
@@ -1035,7 +1128,7 @@ document.addEventListener('click',ev=>{
  }
  if(k.startsWith('box')){
    const id=+k.slice(3)
-   if(db.album[id])modal(jobs[id].name,tile(id,0)+btn('listen'+id,'Listening bench','primary')+btn('replay'+id,'Replay repair','secondary')+btn('piece'+id,'Album piece','secondary'))
+   if(db.album[id])modal(jobs[id].name,'<div class="previewTile">'+tile(id,0)+'</div>'+btn('replay'+id,'Replay repair','secondary')+btn('listen'+id,'Listening bench','secondary')+btn('piece'+id,'Album piece','secondary')+btn('cabinet','Back to repairs list','secondary')+btn('dismiss',returnLabel(),'primary'))
    else home()
  }
  if(k.startsWith('listen'))audition(+k.slice(6))
@@ -1050,14 +1143,14 @@ document.addEventListener('click',ev=>{
    $('earRead').textContent=faulty?j.sites[i].reading:j.sites[i].label+' · '+(i===j.fault?'Restored':'Working normally')
    if(k==='comparePart'){find('comparePart').focus()}
  }
- if(k==='slow'){listen.slow=!listen.slow;mix()}
- if(k.startsWith('layer')){listen.mode=k.slice(5);mix()}
+ if(k==='slow'){listen.slow=!listen.slow;mix();find('slow').focus()}
+ if(k.startsWith('layer')){listen.mode=k.slice(5);mix();find(k).focus()}
  if(k.startsWith('part'))selectSound(s.id,k.slice(4))
  if(k==='record')el.textContent=record(audio,$('work'),cv)?'Stop capture':'Record'
 })
 if(params.has('record'))document.body.insertAdjacentHTML('beforeend',btn('record','Record','','style="position:fixed;bottom:0;left:0;background:#112820;color:white"'))
 if(withStory){
- story=createStory({db,fast,home,save,render,setScore,scoreState:()=>score.status()})
+ story=createStory({db,fast,home,save,render,setScore,returnLabel,openAlbum:album,scoreState:()=>score.status()})
  if(opt.music&&!opt.mute&&opt.volume>0){
   score.prime('sunday')
   score.prime('bench')
@@ -1068,7 +1161,7 @@ if(story)story.cover()
 document.documentElement.classList.remove('starting')
 if(!hosted&&'serviceWorker'in navigator&&window.isSecureContext&&!sandbox)navigator.serviceWorker.register('sw.js').catch(()=>{})
 
-if(['rapid','run'].includes(params.get('qa')))import('./qa.js?v=16').then(({campaign})=>campaign({snapshot:()=>JSON.parse(localStorage.getItem(store)),jobs,busy:()=>!!motion}))
+if(['rapid','run'].includes(params.get('qa')))import('./qa.js?v=21').then(({campaign})=>campaign({snapshot:()=>JSON.parse(localStorage.getItem(store)),jobs,busy:()=>!!motion}))
 // Run an ordinary first repair and capture the game's own frames and master bus.
 if(params.has('record')&&params.has('fresh')&&s.id===1){
  let d=document.createElement('button');d.textContent='Capture stamp trial';d.style='position:fixed;bottom:0;right:0;background:#102924;color:#fff';document.body.append(d)

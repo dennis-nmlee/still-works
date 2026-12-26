@@ -1,6 +1,6 @@
 import {probes,response,testPart,isolate,compared} from './probes.js?v=14'
 import {anchors} from './anchors.js?v=14'
-import {btn,esc,modal} from './ui.js?v=5'
+import {btn,esc,modal} from './ui.js?v=21'
 import {fieldA} from './field-a.js'
 import {fieldB} from './field-b.js'
 export const fieldNotes={...fieldA,...fieldB}
@@ -114,6 +114,16 @@ export function inspection({field,audio,score,tool,state,options,save,render,pai
   }
   return k
  }
+ // A quick second tap should not discard the first comparison while the
+ // mechanism is returning. Keep only the latest requested follow-up.
+ function queueSite(i){
+  if(!gesture||gesture.id!=null||!probes[state().id].sites[i])return false
+  if(i!==gesture.i){
+   gesture.next=i
+   document.getElementById('tell').textContent=label(gesture.i)+' · Testing, then '+label(i)
+  }
+  return true
+ }
  function begin(i,ev){
   if(gesture||!active)return
   if(!Number.isInteger(i)||!probes[state().id].sites[i]){
@@ -160,6 +170,11 @@ export function inspection({field,audio,score,tool,state,options,save,render,pai
   plate.style.setProperty('--push','0px')
   if(!abort){
    render()
+   if(g.next!=null&&active){
+    begin(g.next)
+    run()
+    return
+   }
    if(!completed)document.getElementById('tell').textContent='Tap the letter or drag it a little farther'
    if(g.keyboard)document.querySelector('[data-do=testSite'+g.i+']')?.focus({preventScroll:true})
   }
@@ -205,7 +220,10 @@ export function inspection({field,audio,score,tool,state,options,save,render,pai
   ev.stopImmediatePropagation();ev.preventDefault()
   const r=field.getBoundingClientRect()
   if(plate.style.opacity==='0')return
-  if(!gesture&&ev.isPrimary)begin(pick(ev.clientX-r.x,ev.clientY-r.y),ev)
+  if(!ev.isPrimary)return
+  const i=pick(ev.clientX-r.x,ev.clientY-r.y)
+  if(gesture)queueSite(i)
+  else begin(i,ev)
  },true)
  field.addEventListener('pointermove',ev=>{
   if(gesture?.id!==ev.pointerId)return
@@ -223,5 +241,5 @@ export function inspection({field,audio,score,tool,state,options,save,render,pai
    document.querySelector('[data-do=testSite'+target+']')?.focus({preventScroll:true})
   }
  },true)
- return {on,controls,set,position,hint,action,stop,busy:()=>!!gesture}
+ return {on,controls,set,position,hint,action,stop,queueSite,busy:()=>!!gesture}
 }

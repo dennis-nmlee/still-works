@@ -53,14 +53,17 @@ const listen=s=>new Promise(r=>s.listen(0,'127.0.0.1',r))
  }
  await assertBox('testSite0')
  await tap('testSite2')
- await btn('locate').waitFor()
- assert(await btn('locate').isDisabled())
+ // In portrait, tap the second part during the first reading.
+ if(width!==390){
+  await btn('locate').waitFor()
+  assert(await btn('locate').isDisabled())
+ }
  await tap('testSite1')
  await body.getByText('Work on tens catch',{exact:true}).waitFor()
  await tap('locate')
  await body.getByText('Try another part',{exact:true}).waitFor()
  await p.reload()
- await tap('begin')
+ await tap('direct')
  await body.getByText('Try another part',{exact:true}).waitFor()
  await tap('fieldNotes')
  await body.getByText('Bates automatic numbering machine',{exact:true}).waitFor()

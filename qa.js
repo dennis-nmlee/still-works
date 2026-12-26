@@ -13,8 +13,10 @@ export async function campaign({snapshot,jobs,busy}){
  try{
   click('sound')
   const field=k=>document.querySelector('[data-pref="'+k+'"]')
-  field('buttons').click();field('mute').click();field('haptics').value=0;field('haptics').dispatchEvent(new Event('input',{bubbles:true}));click('dismiss')
-  check(snapshot().opt.mute&&snapshot().opt.haptics===0,'Silent mode')
+  field('buttons').click();field('mute').click();const vibration=field('haptics')
+  if(vibration){vibration.value=0;vibration.dispatchEvent(new Event('input',{bubbles:true}))}
+  click('dismiss')
+  check(snapshot().opt.mute&&(!vibration||snapshot().opt.haptics===0),'Silent mode')
   for(let j of jobs.slice(1)){
    tag.textContent='Running job '+j.id
    check(j.id===snapshot().state.id,'Progression')

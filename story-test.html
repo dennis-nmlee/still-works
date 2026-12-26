@@ -29,7 +29,7 @@ async function go(reset){
 }
 async function test(){
  await go(true)
- check(!save().opt.music,'Initial music setting')
+ check(save().opt.music&&save().opt.volume===.55,'Initial music setting')
  tap('begin');check(story()==='intro','Intro');tap('enter','sound')
  doc().querySelector('[data-pref=mute]').click()
  doc().querySelector('[data-pref=buttons]').click()

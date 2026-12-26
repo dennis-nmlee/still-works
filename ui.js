@@ -1,6 +1,7 @@
 export const $=id=>document.getElementById(id)
 export const esc=t=>String(t??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))
-const signs={orbit:'M17 8l4 2-2 4 M19 10c-2-5-17-4-17 2 0 5 11 7 16 4 M12 2v5 M12 17v5',
+const signs={book:'M3 4H10Q12 4 12 6Q12 4 14 4H21V19H14Q12 19 12 21Q12 19 10 19H3Z M12 6V20',minus:'M20 20L15 15 M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10 M7 10H13',
+orbit:'M17 8l4 2-2 4 M19 10c-2-5-17-4-17 2 0 5 11 7 16 4 M12 2v5 M12 17v5',
 sound:'M3 9H7L12 5V19L7 15H3Z M16 8 Q20 12 16 16 M19 5 Q26 12 19 19',
 muted:'M3 9H7L12 5V19L7 15H3Z M16 9L22 15 M22 9L16 15',
 album:'M12 6Q8 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q16 3 12 6V20',
@@ -31,13 +32,14 @@ export function modal(title,body,cls=''){
  const p=$('panel');p.className=cls
  p.innerHTML='<div class="top"><h2 id="title">'+esc(title)+'</h2>'+btn('dismiss',icon('close'),'','aria-label="Close"')+'</div><div class="inside">'+body+'</div>'
  if(!p.open)p.showModal()
+ else p.querySelector('.top button').focus({preventScroll:true})
  p.scrollTop=0
 }
 const photos=new Map()
 export function load(url){
  if(photos.has(url))return photos.get(url)
  let im=new Image();im.src=url
- const reply=im.decode().then(()=>im)
+ const reply=im.decode().then(()=>im).catch(error=>{if(photos.get(url)===reply)photos.delete(url);throw error})
  photos.set(url,reply)
  if(photos.size>3)photos.delete(photos.keys().next().value)
  return reply

@@ -1,28 +1,30 @@
 # Still Works
 
-## 20 Machines to Mend · version 20
+## 20 Machines to Mend · version 21
 
-[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=20) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Listen to 20 mechanisms](https://dennis-nmlee.github.io/still-works/listen.html?v=20) · [Sound measurements](SOUND.md#v19-tool-contact-and-peak-levels) · [Handover](HANDOVER.md) · [Credits](CREDITS.txt)
+[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=21) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Listen to 20 mechanisms](https://dennis-nmlee.github.io/still-works/listen.html?v=21) · [Sound measurements](SOUND.md#v19-tool-contact-and-peak-levels) · [Handover](HANDOVER.md) · [Credits](CREDITS.txt)
 
 **Music starts with your first tap.** Choose **Begin story** for *The Spare Key* or **Just the repairs** for *On the Bench*. To listen on the title screen, tap **Play music** or the cover illustration. The music control shows when playback begins. Tap **Music on** to turn it off.
 
-**Follow the hand in the dotted area.** Slide, rub or turn with your thumb while you watch the tool work on the machine. With a mouse, click and drag in the same area. After a repair, **Next repair** names the next machine. Find **Paper album** and **Replay or listen** in **More options (•••)**.
+**Follow the hand in the dotted area.** Slide, rub or turn with your thumb while you watch the tool work on the machine. With a mouse, click and drag in the same area. After a repair, **Next repair** names the next machine. For a different order, open **More options (•••) → Do first** when two tasks are available. **Paper album** lives in the same menu. **Replay or listen** appears there after your first completed repair.
 
-**Tool movement in v19.** Try seating the catch on the numbering stamp. Listen for the fork touching down, the pick moving across steel and the catch settling. The guide follows your finger immediately. Even a quick swipe gives the tool time to do the work. Once it comes to rest, the rubbing fades. The full mix has a 90% peak ceiling.
+**Picking up where you left off.** The cover names the saved machine. **Continue repairs** resumes without story scenes. **Continue with story** opens the current chapter. Use **More options → Chapters & title page** to review earlier chapters or change modes. From a reference view, tap the picture or **Back** to return. Press Escape on a keyboard.
+
+**Tool movement.** Try seating the catch on the numbering stamp. Listen for the fork touching down, the pick moving across steel and the catch settling. The guide follows your finger immediately. Even a quick swipe gives the tool time to do the work. Once it comes to rest, the rubbing fades. The full mix has a 90% peak ceiling.
 
 **At the workbench.** The machine fills the space above or beside a translucent thumb area. A fine fork braces the stamp pivot while the pick seats the catch. Pliers close around a part before lifting it, and brushes flex as you change direction. One gesture still performs the whole movement. [Release checks](RELEASE.md).
 
 **Recordings.** Effects retain 15% more amplitude than v15 (+1.21 dB). Room tone is optional. Fourteen tools use [dry bristle sounds](audio16-prompts.json). The six cloth tools keep their original textures. Compare the stamp’s four grooves with the camera pivot. [Listening references](BRUSH-REFERENCES.md).
 
-**ASMR detail.** Each machine has its own stereo effects. Try the 6 mm sable brush on the numbering stamp. Then compare it with the folded batiste on the pen seal. Switch off **ASMR detail** in the speaker menu to hear the earlier v13 recordings. The condenser microphone perspective is simulated. [Read the original 44 prompts](audio14-prompts.json).
+**ASMR detail.** Each machine has its own stereo effects. Try the 6 mm sable brush on the numbering stamp. Then compare it with the folded batiste on the pen seal. Switch off **ASMR detail** under **Sound detail** in the speaker menu to hear the earlier v13 recordings. The condenser microphone perspective is simulated. [Read the original 44 prompts](audio14-prompts.json).
 
-[Listen without starting a repair](https://dennis-nmlee.github.io/still-works/listen.html?v=20). Choose a sound and switch between ASMR v19 and Close v13. Listen for the gap in the faulty stamp, the rush of air around a loose pen seal and the catch in the shaver. The comparison runs separately from the campaign.
+[Listen without starting a repair](https://dennis-nmlee.github.io/still-works/listen.html?v=21). Choose a sound and switch between **ASMR detail** and **Classic**. Listen for the gap in the faulty stamp, the rush of air around a loose pen seal and the catch in the shaver. The comparison runs separately from the campaign.
 
 Slide down in the dotted area to press the wooden handle. Listen to the two wheels and look for the missing carry. On opening the machine, test at least two parts. Compare their motion, sound and traces. Choose where to work, test an idea, then fit the part. Each machine has its own experiment. A poor fit stays visible until you change it.
 
-For a different grip, choose **Sound & comfort → Use large buttons for gestures**. You still make the decisions. **Skip fault finding** under Sound & comfort is separate. It applies on opening an assembly. Older saves already inside a repair can continue from their existing step.
+For a different grip, choose **Sound & comfort → Use large buttons for gestures**. You still make the decisions. **Skip fault finding** under Sound & comfort is separate. You can turn fault finding back on after seating a part. The next repair will include the comparison.
 
-Open the picture button for a historical reference and an explanation of what changed for play. **How it works** opens that information during an inspection. Every machine has three local probes. The restored cabinet lets you compare an individual sound with the original fault under **Listening bench → Mix**.
+Open **Views** for a historical reference and an explanation of what changed for play. **How it works** opens that information during an inspection. Every machine has three local probes. **Replay or listen** lets you compare an individual sound with the original fault under **Listening bench → Mix**.
 
 The source notes distinguish documented behaviour from the fictional faults. The workshop uses an unbranded model of each device. Travel, sound, finishes, elapsed time and reach into sealed mechanisms are interpretations. The bench stands and cutaways provide safe access in the game.
 
@@ -46,17 +48,17 @@ Choose **More options → Replay or listen**, select a finished repair and choos
 
 All nineteen machines after the stamp now share the light and materials of the workshop. Turn the [twin-lens camera](https://dennis-nmlee.github.io/still-works/?job=3&fresh) to catch the window in the finder, wind the [music box](https://dennis-nmlee.github.io/still-works/?job=13&fresh) or follow a ribbon of peel around the [apple](https://dennis-nmlee.github.io/still-works/?job=6&fresh). These links start separate practice sessions. Your campaign stays where you left it.
 
-Tap the magnifier to ease into a detail. Tap again during the move to return from that point. Stop moving your finger to let the part catch up and study the fit. The camera stays on the assembly as its cover opens. **Extra slow** gives more time to watch the parts move. With **Reduced motion**, camera travel is disabled.
+Tap **Zoom** to ease into a detail. Tap again during the move to return from that point. Stop moving your finger to let the part catch up and study the fit. The camera stays on the assembly as its cover opens. **Extra slow** gives more time to watch the parts move. With **Reduced motion**, camera travel is disabled.
 
 ## The spare key
 
 Nell needs someone to mind the workshop while she organises Sunday’s raffle. Choose the story on the cover to take the key. Five short chapters follow twenty repairs. Decide where visitors will see the album and choose a favourite sample with **Put on the first page**. Sunday’s visitors respond to your choices. You can see the other ending from the epilogue.
 
-Choose **Just the repairs** to go straight to the first job. Both routes share one local save and support earlier saves. The workshop emblem opens the chapters, story switch and title page. Use **Music off** on the cover to turn on the optional score. The speaker button opens the volume and movement settings. **Slow** is the default. **Extra slow** and **Moderate** change assisted strokes. The tool follows the part through each contact. Reduced motion disables camera travel.
+Choose **Just the repairs** to go straight to the first job. Both routes share one local save and support earlier saves. Tap **Repairs only** during a chapter to skip story scenes. The workshop emblem opens Chapters, where you can turn the story back on. Open the speaker menu for volume and **Movement & display** for tool speed. **Slow** is the default. **Extra slow** and **Moderate** change assisted strokes. The tool follows the part through each contact. Reduced motion disables camera travel.
 
 ## At the bench
 
-Slide down to press the wooden handle. Watch the two nines roll over and listen for the missing third click. The magnifier moves in close. On jobs 2–20 tap the rotate icon and drag to turn or tilt the machine, then return to work. The camera glides back to the working angle before the dotted area reappears. The picture icon opens twelve reference views per machine.
+Slide down to press the wooden handle. Watch the two nines roll over and listen for the missing third click. **Zoom** moves in close. On jobs 2–20 tap **Rotate** and drag to turn or tilt the machine, then return to work. The camera glides back to the working angle before the dotted area reappears. **Views** opens twelve reference illustrations per machine.
 
 ## Working by hand
 
@@ -72,7 +74,7 @@ Slide down to press the wooden handle. Watch the two nines roll over and listen 
 - Slide down in the dotted area. A partial stroke returns without printing. Guide the handle up slowly to separate the wheel clicks. Turn off the close-up on return in Sound & comfort if you prefer the wide view.
 - Each machine has two fit decisions. Try a position and inspect the result. You can choose another on the spot. Undo and the last successful test are local to the repair.
 - The speaker opens volume, impact profile, captions, haptics, reduced motion, handedness and text options. Sound begins on interaction. Vibration depends on browser support. The web version has no native iPhone haptics.
-- Once a test is complete, **More options → Replay or listen** lets you listen to the machine, compare its fault, revisit cleaning or replay the repair without losing your original piece. A local browser save holds the campaign. Clearing site data removes it. Private browsing can discard it.
+- Once a repair is complete, **More options → Replay or listen** lets you listen to the machine, compare its fault, revisit cleaning or replay the repair without losing your original piece. A local browser save holds the campaign. Clearing site data removes it. Private browsing can discard it.
 - The final strip goes into the album after the second simulated arrival and a last visit to the first stamp.
 
 ## Run from source
@@ -80,6 +82,8 @@ Slide down to press the wooden handle. Watch the two nines roll over and listen 
 Use a current browser. From the directory containing index.html run `python3 -m http.server 8080` and open [localhost](http://localhost:8080/). There is no build step, remote library, account, key, advertising, analytics or paid dependency. HTTPS Pages installs a service worker for the game shell and keeps visited image sheets and requested music when storage permits. Without the optional download, allow an online visit for unvisited jobs. Browser eviction, disabled storage and private mode limit offline use.
 
 ## Edit and test
+
+Use Playwright on a loopback server for the two v21 suites. With the server above running, run `ROUTE_URL=http://127.0.0.1:8080/ node branches21-test.cjs` and `ROUTE_URL=http://127.0.0.1:8080/ node listening21-test.cjs`. Prefix either command with `ENGINE=webkit` to repeat in WebKit. Both use isolated saves. They cover alternate orders, mistakes, hints, recovery and the listening menus. Run `SCORE_URL=http://127.0.0.1:8080/ node score-test.cjs` in Chromium for normal-speed music and brushing. Run `node journey11.cjs` and `JOURNEY_DESKTOP=1 node journey11.cjs` for the full manual routes.
 
 - **tool-motion.js** shares the 87 tool timings between the workshop, listening bench and sound engine. Check the mapping against both the scene geometry and the repair steps with `node tempo19-test.mjs`.
 - With Playwright installed, serve this directory on loopback with `python3 -m http.server 8789 --bind 127.0.0.1`. In a second shell run `node tool-audio19-test.cjs` and `node peak19-test.cjs`. Repeat with `WEBKIT=1`. The peak check requires FFmpeg. See [sound checks](SOUND.md#v19-tool-contact-and-peak-levels) for test modes.

@@ -436,3 +436,78 @@ footer button:is([aria-pressed=true],.nudge){background:#ffdfa335;color:#ffdc9c}
  #guide{--size:30px}
  #work.fitting #controls:has(.choice){margin-bottom:3px}
 }
+
+/* Keep the labels beside their controls, including on the smallest benches. */
+#work #notes[hidden]{display:none}
+#work footer :is(#sub,#tools) button{
+ display:flex;flex-direction:column;gap:2px;justify-content:center;padding:0 3px;
+ border-radius:10px;min-width:44px;min-height:44px;font-size:11px;line-height:1.08;font-weight:500
+}
+#work footer :is(#sub,#tools) button span{display:inline}
+#work footer svg{width:19px;height:19px}
+#work footer :is(#sub,#tools){gap:1px}
+#work footer [data-do=hint].nudge{box-shadow:inset 0 0 0 1px #eac48483}
+#work #sub button[data-do=tray][aria-label*="·"]::after{top:4px}
+#work #controls:has(.optTitle),#work #controls:has(.trialQuestion){flex-direction:row}
+#work #controls .trial:disabled{background:#20332e99;color:#e4ded0;border-style:dashed;text-decoration:line-through}
+#work #controls .choice.selected:not([aria-pressed=true]){outline:none;background:#472d21;color:#ffe0c2;border:1px dashed #ebbb80}
+#work #controls .choice:not([aria-pressed=true]):hover{background:#344b41}
+#work #controls .site:focus-visible{outline-color:#c5873c}
+@media(min-width:1024px),(min-width:600px) and (orientation:portrait){
+ #work:not(.upright) footer :is(#sub,#tools) button{min-width:50px;font-size:12px}
+}
+@media(min-width:1280px) and (min-height:640px){
+ #work footer :is(#sub,#tools) button{min-width:59px;font-size:13px;gap:4px}
+}
+#work #guide.prompted{animation:showArea .95s ease-out}
+@keyframes showArea{25%{background:#dfbf8127;border-color:#ffdf9f}}
+#work #guide:active{border-color:#f5d896}
+#work #controls [data-do=workView]{flex-basis:58%}
+#work.manual.inspecting #card::after{display:none}
+#work #controls .opline:only-child{margin-block:0}
+#work .brand:focus-visible{outline-color:var(--brass)}
+#labelText{display:block;width:100%;margin:12px auto}
+.previewTile{max-width:159px;margin:0 auto 10px}
+dialog :is(button,summary,a,input,select):focus-visible{outline:2px solid #966325;outline-offset:2px}
+dialog h2{overflow-wrap:anywhere}
+dialog .row>*{min-width:0;overflow-wrap:anywhere}
+dialog .row button{min-width:min(100%,5.4em)}
+dialog .drawer{padding:12px;border-radius:8px;text-align:center}
+dialog .drawer .piece{font-family:Book,serif;padding:0 0 12px}
+dialog .drawers button{overflow-wrap:anywhere}
+dialog .grid button{min-width:0}
+dialog .inside .line{overflow-wrap:anywhere}
+dialog .inside .line b{min-width:0}
+dialog.preferences h3{margin:1.15em 0 .5em;color:#57432c}
+.preferences .inside{padding-top:4px}
+.preferences .line:first-child{border-top:0}
+.preferences .line{min-height:49px;line-height:1.2;cursor:pointer;font-size:.96rem}
+.preferences .line input{margin:0;flex:none}
+.preferences .line input[type=range]{height:30px;width:43%;min-width:64px}
+.preferences .line small{font-size:.78em;letter-spacing:0;color:#81571e;font-variant-numeric:tabular-nums}
+.preferences .line select{min-width:0;max-width:55%;padding:8px 4px}
+.preferences details{padding-inline:12px;background:#eae2d1;border-radius:10px;margin:4px 0 12px}
+.preferences summary{font-size:.97rem;padding:13px 0;color:#284638;cursor:pointer;font-weight:600}
+.preferences details[open]{padding-bottom:6px}
+.preferences details p{padding:0 0 7px}
+.preferences details a{color:#274b3e;display:inline-flex;align-items:center;min-height:42px}
+.preferences #soundNote:empty{display:none}
+.preferences #soundNote:not(:empty){padding:9px 10px;color:#654920;background:#f3e3c5;border-radius:6px;margin:0 0 10px}
+.preferences #offline{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.preferences #offline button{width:100%;margin-bottom:8px}
+@media(max-width:380px){
+ .top{padding:5px 6px 5px 14px;gap:4px}
+ .top h2{font-size:min(1.38rem,6.5vw)}
+ dialog>.inside{padding:12px 14px 16px}
+ dialog.preferences .line{font-size:min(1rem,18px)}
+}
+#work footer :is(#tools,#sub) button[hidden],#work footer #sub[hidden]{display:none}
+/* Six 44px touch targets must fit even in a landscape phone's side panel. */
+@media(orientation:landscape) and (max-width:810px){
+ #work{--grip:max(290px,40vw)}
+ #work footer :is(#sub,#tools) button{padding:0;width:44px;font-size:10px}
+}
+@media(orientation:portrait) and (max-width:354px),(orientation:portrait) and (min-width:700px){
+ #work footer :is(#sub,#tools) button{padding-inline:0}
+ #work:is(.upright) footer :is(#sub,#tools) button{width:44px;font-size:10px}
+}
