@@ -7,7 +7,7 @@
 <meta name="description" content="Twenty pocket-sized repairs on a quiet workbench. A tactile, sound-led restoration game.">
 <title>Still Works · 20 Machines to Mend</title>
 <link rel="preload" href="sw-initial00.webp" as="image">
-<link rel="stylesheet" href="bench.css?v=16">
+<link rel="stylesheet" href="bench.css?v=17">
 <link rel="stylesheet" href="story.css?v=14">
 <link rel="preload" as="image" href="title.webp">
 </head>
@@ -32,6 +32,15 @@
 <div id="heading"><div id="meta"></div><h1 id="job" tabindex="-1"></h1></div>
 <div id="notes" aria-live="polite"><p id="note"></p></div>
 <div id="controls"></div>
+<div id="guide" role="group" hidden>
+ <div class="motionCopy"><span class="motionName"></span><span class="motionStatus"></span></div>
+ <div class="thumb" aria-hidden="true">
+  <svg viewBox="0 0 42 48"><g transform="rotate(-19 20 23)">
+   <path d="M13 39C11 33 3 26 4 22Q5 18 9 20L15 26V9C15 3 22 3 22 9V21L25 20Q28 20 29 23Q33 22 34 26Q38 26 38 30C38 36 34 39 33 43H16Z" fill="#f6f0e2"/>
+   <path d="M22 21V25M29 23V27M34 26V30M16 14H21"/>
+  </g></svg>
+ </div>
+</div>
 <div id="sub"><button data-do="undo"></button><button data-do="tray"></button><button data-do="hint"></button></div>
 </section>
 </main>
@@ -39,5 +48,5 @@
 </div>
 <dialog id="panel" aria-labelledby="title"></dialog>
 <noscript>Please enable JavaScript to use the workbench.</noscript>
-<script type="module" src="game.js?v=16"></script>
+<script type="module" src="game.js?v=17"></script>
 </body></html>

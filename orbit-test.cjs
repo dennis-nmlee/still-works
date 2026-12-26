@@ -12,7 +12,7 @@ async function check(browser,touch){
  const button=k=>page.locator('[data-do="'+k+'"]').first()
  const tap=k=>touch?button(k).tap():button(k).click()
  const pose=()=>page.locator('#object').evaluate(el=>({
-   rail:el.style.getPropertyValue('--bench-pan'),path:document.querySelector('#rail').getAttribute('d')
+   rail:el.style.getPropertyValue('--bench-pan'),pad:{...document.querySelector('#guide').dataset}
  }))
  const guide='#guide:not([hidden])'
  const load=async (id,fresh=true)=>{
@@ -21,7 +21,8 @@ async function check(browser,touch){
  }
  async function inspect(){
   await tap('orbit')
-  await page.waitForSelector('#object.turning #guide[hidden]',{state:'attached'})
+  await page.waitForSelector('#object.turning')
+  await page.waitForSelector(guide,{state:'hidden'})
   const a=await page.locator('#object').boundingBox()
   const x=a.x+a.width*.34,y=a.y+a.height*.38
   if(touch){

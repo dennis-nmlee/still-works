@@ -1,7 +1,6 @@
-// Each tool follows its own path in the plane of the work surface. Points
-// are in CSS pixels. Both renderers project the part into this plane.
-const {min,max,hypot,sin,cos,PI}=Math
-const clamp=(x,a=0,b=1)=>max(a,min(b,x))
+// One input vocabulary for both renderers. Travel is in CSS pixels or radians.
+const {min,max,hypot,PI}=Math
+const clamp=x=>max(0,min(1,x))
 export const sweeping=o=>o?.kind==='cloth'||o?.kind==='brush'
 export const strokes=3,cleanTime=7440
 const moves=[null,
@@ -30,82 +29,74 @@ export function shape(id,o){
  if(o.options&&o.wrong)return o.kind==='dial'?'index':o.kind==='thread'?'route':'seat'
  return moves[id]?.[o.key]||({press:'press',look:'check',thread:'thread',lift:'lift',fit:'lower',snap:'push',test:'arc',turn:'round',wind:'round',dial:'arc'})[o.kind]||o.kind
 }
-const instructions={lift:'Lift the ring along the arrow',lower:'Lower the ring into place',press:'Press from the ring down to the stop',short:'Pull down to the first stop',round:'Turn the ring clockwise',arc:'Turn the ring along the arc',back:'Turn the ring anticlockwise',slide:'Slide the ring to the right',pull:'Draw the ring to the left',check:'Trace the mark with the ring',swing:'Swing the ring along the arc',hook:'Hook under and lift along the curve',rock:'Rock the ring through the arc',loop:'Follow the rim with the ring',thread:'Feed the ring through the bend',paper:'Slide the ring diagonally',cut:'Draw the ring along the cut',write:'Draw from the ring across the page',flip:'Lift the corner and turn it over',push:'Push the ring down',index:'Turn to the selected stop',seat:'Slide to the selected seat',route:'Guide the ring along the chosen path',shade:'Shade the leaf along the curve'}
-export function prompt(kind,pass=0){
- if(kind==='sweep')return ['Sweep right slowly','Sweep back to the left','Finish with a soft sweep right'][pass]+' · '+(pass+1)+' of 3'
- return instructions[kind]||'Trace the path from the ring'
+export function direction(id,o,slot,pass=0){
+ const k=shape(id,o)
+ if(k==='sweep')return id===16?(pass===1?'down':'up'):(pass===1?'left':'right')
+ if(['index','seat','route'].includes(k)){
+   if(slot===1&&o.options.length===3)return 'down'
+   return k==='index'?(slot===0?'ccw':'cw'):(slot===0?'left':'right')
+ }
+ if(['arc','rock','round','loop'].includes(k))return 'cw'
+ if(['swing','back'].includes(k))return 'ccw'
+ if(['lower','short','press','push'].includes(k))return 'down'
+ if(['lift','hook'].includes(k))return 'up'
+ if(['flip','pull','paper'].includes(k))return 'left'
+ return k==='write'||k==='shade'?k:'right'
 }
-export function layout(id,o,slot,w,h,target,pass=0,left=false,bottom=64){
- const task=shape(id,o),u=min(w,h*1.17,535),x=clamp(target[0],.15,.85)*w,y=clamp(target[1],.13,.81)*h
- const s=clamp(u*.35,86,175),d=slot===0?-1:slot===2?1:o.options?.length===3?0:1
- let raw
- const arcs={round:[-PI*.5,1.82],arc:[-PI,.94],back:[.08,-1.24],rock:[PI*1.18,.66],swing:[.47,-.84],index:[-PI*.5,d*.68],loop:[-PI*.5,1.9]}
- if(arcs[task]&&!(task==='index'&&!d)){
-   const [a,b]=arcs[task]
-   const R=min(u*.20,h*.27,99)
-   raw=t=>[R*cos(a+b*PI*t),R*sin(a+b*PI*t)*(task==='loop'?.55:1)]
+export function prompt(task,count){
+ if(count===3)return 'Rub '+task
+ return {up:'Slide up',down:'Slide down',left:'Slide left',right:'Slide right',
+  cw:'Circle clockwise',ccw:'Circle anticlockwise',write:'Draw to the right',shade:'Shade to the right'}[task]
+}
+export function layout(id,o,slot,w,h,pass){
+ const task=direction(id,o,slot,pass),k=shape(id,o)
+ const round=task==='cw'||task==='ccw',vertical=task==='up'||task==='down'
+ const sign=['left','up','ccw'].includes(task)?-1:1
+ const span=round?PI*({round:1.45,loop:1.45,back:1,arc:.85,swing:.8,rock:.64,index:.68}[k]):
+   vertical?min(60,h*.48):min(140,w*(task==='write'?.44:.32))
+ return {task,pass,round,vertical,sign,span,cx:w/2,cy:h/2}
+}
+// A fresh grip can start anywhere. Project a single displacement instead of
+// accumulating tiny positive deltas. Jitter or repeated taps do no work.
+export function grip(track,x,y,base=0){
+ return {track,x,y,base,angle:0,turn:0,lastX:x,lastY:y}
+}
+export function follow(g,x,y){
+ const {track:t,base}=g
+ const {task,sign,vertical,span,cx,cy}=t
+ let distance
+ if(t.round){
+   const a=g.lastX-cx,b=g.lastY-cy,c=x-cx,d=y-cy
+   g.lastX=x;g.lastY=y
+   const r=hypot(a,b),s=hypot(c,d)
+   const angle=Math.atan2(a*d-b*c,a*c+b*d)
+   // Discard jumps through the centre, and require a curved movement.
+   // A straight chord can subtend a large angle, but has no turning of its own.
+   if(min(r,s)<max(9,cy*.17)||Math.abs(angle)>1.65){
+     g.heading=null
+     return null
+   }
+   if(hypot(c-a,d-b)<.01)return null
+   const heading=Math.atan2(d-b,c-a)
+   if(g.heading!=null){
+    const change=heading-g.heading
+    g.turn+=sign*Math.atan2(Math.sin(change),Math.cos(change))
+   }
+   g.heading=heading
+   g.angle=max(0,g.angle+angle*sign)
+   distance=min(g.angle,max(0,g.turn)+span*.73)
  }else{
-   const f=t=>Math.sin(t*PI)
-   const func={
-    press:t=>[0,t*.92],short:t=>[0,t*.62],push:t=>[0,t*.69],lift:t=>[-.14*f(t),-t*.84],
-    lower:t=>[.08*f(t),.81*t],paper:t=>[-.75*t,.55*t],flip:t=>[-.99*t,-.53*f(t)],
-    slide:t=>[.95*t,0],pull:t=>[-.93*t,0],check:t=>[.86*t,-.26*f(t)],
-    sweep:t=>id===16?[.035*f(t),(pass===1?t:1-t)*.94]:[(pass===1?1-t:t)*1.14,-.053*f(t)],
-    write:t=>[1.38*t,0],shade:t=>[1.12*t,.11*sin(t*4*PI)],
-    hook:t=>[.33*cos(PI*t),-.84*t+.39*f(t)],thread:t=>[t,.21*sin(t*2*PI)],
-    route:t=>[d*.83*t,.46*t+.155*sin(t*2*PI)],seat:t=>[d*.62*t,.58*t-.1*f(t)],
-    cut:t=>[t,-t*.22],index:t=>[0,t*.77]}
-   raw=t=>(func[task]||func.slide)(t).map(v=>v*s)
+   const dx=x-g.x,dy=y-g.y
+   distance=sign*(vertical?dy:dx)
+   const cross=Math.abs(vertical?dx:dy)
+   if(task!=='write'&&task!=='shade'&&cross>Math.abs(distance)*1.22+14)return null
+   // Ignore overshoot as a brush switches direction. The return stroke
+   // begins where the thumb actually reverses.
+   if(distance<0&&base===0){
+     g.x=x;g.y=y
+     return 0
+   }
  }
- const samples=Array.from({length:61},(_,i)=>raw(i/60))
- const [X,Y]=[0,1].map(i=>samples.map(p=>p[i]))
- const cx=(min(...X)+max(...X))/2,cy=(min(...Y)+max(...Y))/2
- const rx=(max(...X)-min(...X))/2,ry=(max(...Y)-min(...Y))/2
- // Keep a thumb-width of space past the stop, above the live hint and
- // clear of the side tools. Shrink tall paths only on very short screens.
- const H=h-min(bottom,max(34,h*.44)),anchor=['lift','press','short','push','lower','hook','seat','route'].includes(task)
- const scale=min(1,max(32,H-32)/max(1,ry*2),max(40,w-120)/max(1,rx*2))
- const dy=ry*scale,dx=rx*scale
- const b=clamp(y+(anchor?(task==='lift'||task==='hook'?-dy:dy):0),dy+32,H-dy)
- const side=b-dy<184?80:40
- const a=clamp(x,dx+(left?side:40),w-dx-(left?40:side))
- const pts=samples.map(([xx,yy])=>[a+(xx-cx)*scale,b+(yy-cy)*scale])
- function point(t){
-   const n=clamp(t)*60,i=min(59,Math.floor(n)),f=n-i
-   return pts[i].map((v,k)=>v+(pts[i+1][k]-v)*f)
- }
- return {task,pts,pass,point}
-}
-// Project onto nearby segments, including between samples. Subdivide long
-// events so a straight shortcut cannot jump to the far side of a crank.
-export function follow(track,from,xx,yy,x,y,allowance=34){
- const {pts,task}=track,steps=min(80,max(1,Math.ceil(hypot(x-xx,y-yy)/7)))
- let n=from*60
- for(let j=1;j<=steps;j++){
-  const u=xx+(x-xx)*j/steps,v=yy+(y-yy)*j/steps
-  let dist=Infinity,best=n
-  for(let i=max(0,Math.floor(n)-8);i<=min(59,Math.floor(n)+8);i++){
-    const [a,b]=pts[i],dx=pts[i+1][0]-a,dy=pts[i+1][1]-b
-    const t=clamp(((u-a)*dx+(v-b)*dy)/(dx*dx+dy*dy||1))
-    const e=hypot(a+t*dx-u,b+t*dy-v)
-    if(e<dist){best=i+t;dist=e}
-  }
-  if(dist>(task==='write'?76:allowance)){
-    // A sparse last event can land beyond a valid stop. Keep that stroke
-    // only if earlier input established the path and this ran past its tip.
-    const [a,b]=pts[60],[c,d]=pts[59]
-    const over=from>.2&&n>59&&hypot(x-a,y-b)<=54&&(x-a)*(a-c)+(y-b)*(b-d)>0
-    return over?{p:1,lost:false}:{p:n/60,lost:true}
-  }
-  n=best
- }
- return {p:n/60,lost:false}
-}
-// Help with the final thumb-width. Keep the whole bend of a crank, and
-// leave the last few samples available for the player's handwriting.
-export function atStop(track,p){
- const long=track.task==='round'||track.task==='loop'||track.task==='back'
- if(p<(track.task==='write'?.94:long?.87:.81))return false
- const [x,y]=track.point(p),[a,b]=track.pts[60]
- return hypot(x-a,y-b)<=(long?46:36)
+ const p=clamp(base+distance/span)
+ return p>=(task==='write'?.968:.93)?1:p
 }

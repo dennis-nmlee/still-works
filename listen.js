@@ -2,7 +2,7 @@ import {jobs} from './jobs.js?v=14'
 import {BenchAudio} from './audio.js?v=16'
 import {runKey,listeningState} from './listening.js?v=14'
 import {view,dial} from './engine.js?v=14'
-import {cleanTime,strokes} from './strokes.js?v=16'
+import {cleanTime,strokes} from './strokes.js?v=17'
 import {$,tile} from './ui.js?v=5'
 
 // Each pair uses the identical input path on a disposable machine. No

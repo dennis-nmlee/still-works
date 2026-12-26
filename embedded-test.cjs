@@ -1,6 +1,7 @@
 // Serve the extracted package from a second site with directory access
 // forbidden. Runs entirely on localhost with temporary browser profiles.
 const {chromium}=require('playwright'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
+const {gesture}=require('./pad-input.cjs')
 const root=process.argv[2]
 if(!root||!fs.readFileSync(path.join(root,'index.html'),'utf8').includes('data-embedded'))throw Error('Pass the extracted HTML5 build')
 const errs=[],logs=[]
@@ -32,6 +33,13 @@ const listen=s=>new Promise(r=>s.listen(0,'127.0.0.1',r))
    assert(r&&r.y>=0&&r.y+r.height<=height+1,'offscreen '+k+JSON.stringify(r))
  }
  await tap('score','direct')
+ const {points}=await gesture(body)
+ const session=await p.context().newCDPSession(p)
+ const send=(type,xy)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:xy?[{x:xy[0],y:xy[1],id:1}]:[]})
+ await send('touchStart',points[0])
+ for(const pt of points.slice(1))await send('touchMove',pt)
+ await send('touchEnd')
+ await body.getByText('Try another print',{exact:true}).waitFor()
  await assertBox('how')
  await tap('how','buttonMode')
  await btn('act').waitFor()
@@ -39,7 +47,7 @@ const listen=s=>new Promise(r=>s.listen(0,'127.0.0.1',r))
  await tap('sound')
  assert.equal(await btn('cacheGame').count(),0)
  await tap('dismiss')
- for(const next of ['Try another print','Inspect the catches','Hundreds catch']){
+ for(const next of ['Inspect the catches','Hundreds catch']){
    await tap('act')
    if(next==='Hundreds catch')await btn('testSite0').waitFor();else await body.getByText(next,{exact:true}).first().waitFor()
  }
@@ -69,7 +77,7 @@ const listen=s=>new Promise(r=>s.listen(0,'127.0.0.1',r))
  await tap('locate')
  await btn('act').waitFor()
  assert.equal(await body.locator('html').evaluate(e=>e.scrollWidth),width)
- console.log('PASS',width,height,'controls, embedded save and resume, diagnosis, source, probe drag, undo')
+ console.log('PASS',width,height,'gesture pad, controls, embedded save and resume, diagnosis, source, probe drag, undo')
  await p.close()
  }
  assert.deepEqual(errs,[]);assert.deepEqual(logs,[])

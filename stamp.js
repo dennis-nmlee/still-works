@@ -25,7 +25,7 @@ function front(n,t=0,latched=false,fixed=false,detail=false){
 
 // Camera travel was sampled in Cycles with changing parallax, focus and
 // lens distance. The corrected return replaces the dog and dies only.
-for(const [k,n,frames,cols,w,h] of [['in',47,12,4,480,600],['out',47,24,6,266,348],['side',19,20,5,156,348],['reset',23,24,6,213,166]]){
+for(const [k,n,frames,cols,w,h] of [['in',47,12,4,480,600],['out',47,24,6,266,348],['side',19,20,5,156,348],['setting',23,24,6,320,156]]){
  for(let i=0;i<n;i++){
   const j=i%frames
   sprite[key(k,i+1)]=['track-'+k+Math.floor(i/frames),j%cols*w,Math.floor(j/cols)*h,w,h]
@@ -86,7 +86,7 @@ function pose(s){
   const prev=st.settings.aligned===1?1:.5
   return sample(14*(s.moving?prev+(Number(s.wrong)-prev)*t:prev),i=>[['F00',0,0],[key('dial',i),0,8]])
  }
- if(k==='preset')return sample(24*t,i=>i===0?front(100):i===24?front(98):[['A00',0,0],[key('reset',i),126,373]])
+ if(k==='preset')return sample(24*t,i=>i===0?front(100):i===24?front(98):[['A00',0,0],[key('setting',i),160,372]])
  return {a:front(n,0,false,s.fixed)}
 }
 export function stampPose(s){
@@ -238,15 +238,34 @@ export class Stamp{
   const mid=409-109*macro-125*shift
   const y=(h-H)/2+zoom*(Math.min(0,Math.max(h-end*600,h/2-mid*end))-(h-600*end)/2)
   this.project=([a,b])=>[(x+a*scale)/w,(y+b*scale)/h]
-  const show=bg=>{
+  const show=slot=>{
+   const bg=slot.g.canvas
+   if(x>.01||x+W<w-.01){
+    // A soft echo of the lighting at each side of the lens. Never stretch
+    // the end of the pick or brush out to a landscape screen's edge.
+    if(!slot.shade){
+     const b=document.createElement('canvas')
+     b.width=6;b.height=16
+     slot.shade=b.getContext('2d',{alpha:false})
+     slot.shade.imageSmoothingQuality='high'
+     slot.shade.globalAlpha=.7
+    }
+    const shade=slot.shade
+    if(slot.shaded!==slot.id){
+     shade.clearRect(0,0,6,16)
+     shade.drawImage(bg,0,0,120,600,0,0,3,16)
+     shade.drawImage(bg,360,0,120,600,3,0,3,16)
+     slot.shaded=slot.id
+    }
+    if(x>.01)g.drawImage(shade.canvas,0,0,3,16,0,y,x+1,H)
+    if(x+W<w-.01)g.drawImage(shade.canvas,3,0,3,16,x+W-1,y,w-W-x+1,H)
+   }
    g.drawImage(bg,x,y,W,H)
-   if(x>.01)g.drawImage(bg,0,0,19,600,0,y,x+1,H)
-   if(W+x<w)g.drawImage(bg,461,0,19,600,x+W-1,y,w-W-x+1,H)
    if(y>.01)g.drawImage(bg,0,0,480,1,0,0,w,y+1)
    if(H+y<h)g.drawImage(bg,0,599,480,1,0,y+H-1,w,h-H-y+1)
   }
-  show(c.g.canvas)
-  if(e){g.globalAlpha=u;show(e.g.canvas);g.globalAlpha=1}
+  show(c)
+  if(e){g.globalAlpha=u;show(e);g.globalAlpha=1}
   this.hasFrame=true
   return true
  }

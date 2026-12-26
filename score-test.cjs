@@ -2,6 +2,7 @@
 // isolated story save with normal animation timing. No microphone is used.
 const assert = require('node:assert/strict')
 const {chromium} = require('playwright')
+const {gesture}=require('./pad-input.cjs')
 const base = process.env.SCORE_URL || 'http://127.0.0.1:8124/'
 assert(['localhost','127.0.0.1'].includes(new URL(base).hostname),'Use localhost')
 const url = new URL('?qa=story&natural&software',base).href
@@ -153,13 +154,8 @@ async function run(browser){
  const before=await read()
  assert(before.gain>0)
  await page.evaluate(()=>meters.begin())
- const box=await page.locator('#knob').boundingBox()
- const x=box.x+box.width/2,y=box.y+box.height/2
- const end=await page.locator('#rail').evaluate(e=>{
-   const point=e.getPointAtLength(e.getTotalLength()).matrixTransform(e.getScreenCTM())
-   return [point.x,point.y]
- })
- await page.mouse.move(x,y)
+ const {points:[start,end]}=await gesture(page,[0,1])
+ await page.mouse.move(...start)
  await page.mouse.down()
  await page.mouse.move(...end,{steps:12})
  await page.mouse.up()
@@ -180,22 +176,15 @@ async function run(browser){
  // cleaning gesture should run through the three separate passes. Holding
  // still between passes must silence contact without muting the music.
  const state=()=>page.evaluate(()=>JSON.parse(localStorage['still.test.4.story']).state)
- const rail=()=>page.locator('#rail').evaluate(e=>{
-   const len=e.getTotalLength(),m=e.getScreenCTM()
-   return [0,.27,.68,1].map(u=>{
-     const pt=e.getPointAtLength(u*len).matrixTransform(m)
-     return [pt.x,pt.y]
-   })
- })
+ const pathFor=async()=>(await gesture(page,[0,.27,.68,1])).points
  const draw=async(start=true)=>{
-   await page.locator('#guide:not([hidden])').waitFor()
-   const [a,...rest]=await rail()
+   const [a,...rest]=await pathFor()
    if(start){await page.mouse.move(...a);await page.mouse.down()}
    for(const pt of rest)await page.mouse.move(...pt)
  }
  // Keep a finger down until the second impression latches. Ease back and
  // press again within one contact. The plunger should settle exactly once.
- const [,,partWay,stop]=await rail()
+ const [,,partWay,stop]=await pathFor()
  await draw()
  await page.waitForFunction(()=>parseFloat(document.querySelector('#track').style.transform.slice(7))===1)
  await page.mouse.move(...partWay)
@@ -224,7 +213,7 @@ async function run(browser){
    await draw(i===0)
    if(i<2){
      await page.waitForFunction(pass=>Number(document.querySelector('#guide').dataset.pass)===pass,i+1)
-     // The ring already points back. Wait for the loaded bristles to
+     // The pad already indicates the reverse stroke. Wait for the loaded bristles to
      // arrive before measuring the silent hold.
      await page.waitForFunction(pass=>parseFloat(document.querySelector('#track').style.transform.slice(7))>=pass/3-1e-5,i+1)
      assert(!(await state()).parts.clean)
@@ -260,15 +249,13 @@ async function run(browser){
  // drag, even when the part is still moving, and only one job step lands.
  await tap('undo')
  const depth=await page.evaluate(()=>JSON.parse(localStorage['still.test.4.story']).past.length)
- const path=await rail()
+ const path=await pathFor()
  await page.mouse.move(...path[0])
  await page.mouse.down()
  await page.mouse.move(...path[1])
- const error=await page.locator('#knob').evaluate((e,[x,y])=>{
-   const p=e.getBoundingClientRect()
-   return Math.hypot(x-p.x-p.width/2,y-p.y-p.height/2)
- },path[1])
- assert(error<3,'ring lagged a short drag by '+error+'px')
+ const travel=Number(await page.locator('#guide').getAttribute('data-progress'))
+ const error=Math.abs(travel-.27)*Math.hypot(path[3][0]-path[0][0],path[3][1]-path[0][1])
+ assert(error<3,'pad lagged a short drag by '+error+'px')
  await page.mouse.move(...path[2])
  await page.mouse.move(...path[3])
  assert.equal(await page.locator('#guide').getAttribute('data-pass'),'1')
@@ -278,7 +265,7 @@ async function run(browser){
  await page.mouse.up()
  await page.waitForFunction(()=>JSON.parse(localStorage['still.test.4.story']).state.parts.clean)
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage['still.test.4.story']).past.length),depth+1)
- console.log('PASS immediate ring and continuous quick reversals',{errorPx:error})
+ console.log('PASS immediate pad response and continuous quick reversals',{errorPx:error})
  // Lift and regrip immediately while each pass is still settling.
  await tap('undo')
  for(let i=0;i<3;i++){

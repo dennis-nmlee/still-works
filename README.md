@@ -1,20 +1,20 @@
 # Still Works
 
-## 20 Machines to Mend · version 16
+## 20 Machines to Mend · version 17
 
-[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=16) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Listen to 20 mechanisms](https://dennis-nmlee.github.io/still-works/listen.html?v=16) · [Sound measurements](SOUND.md#v16-dry-brushes-and-effects) · [Handover](HANDOVER.md) · [Credits](CREDITS.txt)
+[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=17) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Listen to 20 mechanisms](https://dennis-nmlee.github.io/still-works/listen.html?v=17) · [Sound measurements](SOUND.md#v16-dry-brushes-and-effects) · [Handover](HANDOVER.md) · [Credits](CREDITS.txt)
 
-**Follow the ring.** Start on the green ring and follow the dotted line. The ring stays under your finger. The mechanism can take a moment to finish its stroke. After a repair, **Next repair** names the next machine. Find **Paper album** and **Replay or listen** in **More options (•••)**.
+**Follow the hand in the shaded area.** Slide, rub or turn with your thumb while you watch the tool work on the machine. With a mouse, click and drag in the same area. After a repair, **Next repair** names the next machine. Find **Paper album** and **Replay or listen** in **More options (•••)**.
 
 **Sound in v16.** Effects have 15% more amplitude than v15 (+1.21 dB). Music and room settings are unchanged. Fourteen tools have [new dry bristle sounds](audio16-prompts.json). The six cloth tools keep their original textures. Compare the stamp’s four grooves with the camera pivot. [Listening references](BRUSH-REFERENCES.md).
 
 **ASMR detail.** Each machine has its own stereo effects. Try the 6 mm sable brush on the numbering stamp. Then compare it with the folded batiste on the pen seal. Switch off **ASMR detail** in the speaker menu for the previous v13 mix. The condenser microphone perspective is simulated. [Read the original 44 prompts](audio14-prompts.json).
 
-[Listen without starting a repair](https://dennis-nmlee.github.io/still-works/listen.html?v=16). Choose a sound and switch between ASMR v16 and Close v13. Listen for the gap in the faulty stamp, the rush of air around a loose pen seal and the catch in the shaver. The comparison runs separately from the campaign.
+[Listen without starting a repair](https://dennis-nmlee.github.io/still-works/listen.html?v=17). Choose a sound and switch between ASMR v16 and Close v13. Listen for the gap in the faulty stamp, the rush of air around a loose pen seal and the catch in the shaver. The comparison runs separately from the campaign.
 
-Pull the ring down the wooden handle. Listen to the two wheels and look for the missing carry. On opening the machine, test at least two parts. Compare their motion, sound and traces. Choose where to work, test an idea, then fit the part. Each machine has its own experiment. A poor fit stays visible until you change it.
+Slide down in the shaded area to press the wooden handle. Listen to the two wheels and look for the missing carry. On opening the machine, test at least two parts. Compare their motion, sound and traces. Choose where to work, test an idea, then fit the part. Each machine has its own experiment. A poor fit stays visible until you change it.
 
-For a different grip, choose **Controls → Use large buttons**. You still make the decisions. **Skip fault finding** under Sound & comfort is separate. It applies on opening an assembly. Older saves already inside a repair can continue from their existing step.
+For a different grip, choose **Sound & comfort → Use large buttons for gestures**. You still make the decisions. **Skip fault finding** under Sound & comfort is separate. It applies on opening an assembly. Older saves already inside a repair can continue from their existing step.
 
 Open the picture button for a historical reference and an explanation of what changed for play. **How it works** opens that information during an inspection. Every machine has three local probes. The restored cabinet lets you compare an individual sound with the original fault under **Listening bench → Mix**.
 
@@ -46,24 +46,24 @@ Tap the magnifier to ease into a detail. Tap again during the move to return fro
 
 Nell needs someone to mind the workshop while she organises Sunday’s raffle. Choose the story on the cover to take the key. Five short chapters follow twenty repairs. Decide where visitors will see the album and choose a favourite sample with **Put on the first page**. Sunday’s visitors respond to your choices. You can see the other ending from the epilogue.
 
-Choose **Just the repairs** to go straight to the first job. Both routes share one local save and support earlier saves. The workshop emblem opens the chapters, story switch and title page. Use **Music off** on the cover to turn on the optional score. The speaker button opens the volume and movement settings. **Slow** is the default. **Extra slow** and **Moderate** change assisted strokes. The ring follows your finger while the mechanism travels through its contacts. Reduced motion disables camera travel.
+Choose **Just the repairs** to go straight to the first job. Both routes share one local save and support earlier saves. The workshop emblem opens the chapters, story switch and title page. Use **Music off** on the cover to turn on the optional score. The speaker button opens the volume and movement settings. **Slow** is the default. **Extra slow** and **Moderate** change assisted strokes. The tool follows the part through each contact. Reduced motion disables camera travel.
 
 ## At the bench
 
-Press the wooden handle. Watch the two nines roll over and listen for the missing third click. The magnifier moves in close. On jobs 2–20 tap the circular arrow and drag to turn or tilt the machine, then return to work. The camera glides back to the working angle before the ring appears. The picture icon opens twelve reference views per machine.
+Slide down to press the wooden handle. Watch the two nines roll over and listen for the missing third click. The magnifier moves in close. On jobs 2–20 tap the circular arrow and drag to turn or tilt the machine, then return to work. The camera glides back to the working angle before the shaded area reappears. The picture icon opens twelve reference views per machine.
 
 ## Working by hand
 
-- Start with your thumb on the ring. Trace the dots towards the arrow. Turns need an arc. A short press returns without printing. Lifting mid-turn keeps your position.
+- Start in the shaded area and move in the direction shown. For turns, circle the centre of the area. A short press returns without printing. Lifting mid-turn keeps your position.
 - Choose a fitting, then guide it into its seat. Pick another position to change your mind. Release an incomplete fit to withdraw it.
-- Sweep slowly to the far end, then back and across again. The spiral driver follows its shaft vertically. Follow the ring back as soon as it turns, or lift and regrip between strokes. Three passes with **Use large buttons** take 7.44 seconds. **More options → Practise without advancing** lets you try the movement again.
+- Rub across the shaded area, back and across again. The spiral driver follows its shaft vertically. Reverse when the instruction changes, or lift and regrip between strokes. Three passes with **Use large buttons** take 7.44 seconds. **More options → Practise without advancing** lets you try the movement again.
 - Hold the machine during an assisted stroke to pause. Lift to resume. A crank, cleaning stroke or pen line can be picked up again after lifting your finger.
-- On the pen’s final sheet, move up and down as you draw across the page. The nib and album use the same path. Use **More options → View this result** after a replay to see that trial. The first sample stays in your book.
+- On the pen’s final sheet, move up and down as you draw across the shaded area. The nib and album use the same path. Use **More options → View this result** after a replay to see that trial. The first sample stays in your book.
 - To keep the game offline, use the speaker button and **Save all 20 repairs offline**. It requests about 48 MB of game content from this site and checks all 157 media files. Keep the tab open until it confirms completion. Then reopen the same game address in the same browser. Local progress stays in this browser profile. Clearing site data removes the save and the offline files.
 
 ## Play and sound
 
-- Swipe down on the stamp. A partial stroke returns without printing. Guide the handle up slowly to separate the wheel clicks. Turn off the close-up on return in Sound & comfort if you prefer the wide view.
+- Slide down in the shaded area. A partial stroke returns without printing. Guide the handle up slowly to separate the wheel clicks. Turn off the close-up on return in Sound & comfort if you prefer the wide view.
 - Each machine has two fit decisions. Try a position and inspect the result. You can choose another on the spot. Undo and the last successful test are local to the repair.
 - The speaker opens volume, impact profile, captions, haptics, reduced motion, handedness and text options. Sound begins on interaction. Vibration depends on browser support. The web version has no native iPhone haptics.
 - Once a test is complete, **More options → Replay or listen** lets you listen to the machine, compare its fault, revisit cleaning or replay the repair without losing your original piece. A local browser save holds the campaign. Clearing site data removes it. Private browsing can discard it.
@@ -75,7 +75,7 @@ Use a current browser. From the directory containing index.html run `python3 -m 
 
 ## Edit and test
 
-- **strokes.js** defines paths and movement thresholds. **guide.js** projects them. **decisions.js** holds 20 practical questions with an explanation for each possible answer. **inspect.js** and **probes.js** control the comparisons.
+- **strokes.js** handles direction, distance and turns. **guide.js** shows the animated hand and pass count. **tools17.js** places tools in the working assembly for both renderers. Run `node gesture16-test.mjs` for input and `node tools17-test.mjs` for tool placement. **decisions.js** holds 20 practical questions with an explanation for each possible answer. **inspect.js** and **probes.js** control the comparisons.
 - Use Node with Playwright and Chromium to run `node journey11.cjs`. It starts a local server and follows all the on-screen guides. For ordinary movement speeds run `JOURNEY_NATURAL=1 node journey11.cjs 1 1`. The separate `node decisions-test.mjs --integrated` exercises both orders, invalid trials and local recovery.
 
 - jobs.js contains the English repair cards, owner notes, diagnostic text, choice outcomes and hint sources. engine.js contains persistent state, operation dependencies and the numbering, ink and loop models. output.js contains the other functional tests. game.js binds events and handles the campaign. workshop.js, lathe.js, lighting.js and modelsA.js through modelsC.js implement the 3D workbench. software.js draws the same assembly without WebGL. stamp.js and frames.js select rendered regions. ui.js, mechanism.js and audio.js handle the interface, optional diagrams and sound.
@@ -89,7 +89,9 @@ Use a current browser. From the directory containing index.html run `python3 -m 
 
 ## Rendering and sources
 
-The stamp has 718 pre-rendered full images and matching regions. Its 27 plunger positions, two return branches, brush path, carry pick, selector and final ticket settings share a Blender model. Load each set of images as needed. The [art source](stamp-art.zip) includes a packed animated scene, geometry generator, render and atlas scripts and credits.
+The stamp uses pre-rendered images and matching regions. Its 27 plunger positions, two return branches, brush path, carry pick, selector and final ticket settings share a Blender model. Load each set of images as needed. The [art source](stamp-art.zip) includes a packed animated scene, geometry generator, render and atlas scripts and credits.
+
+[Setting stylus source](stamp-setting.zip) extends the stamp scene with a tool for setting 0098.
 
 [Camera source](stamp-camera.zip) adds the path between work and inspection and the corresponding render tools. The stamp moves through 47 intermediate positions. The other 19 machines use perspective 3D geometry with joint transforms, a shadow map, rough surface textures and environment reflections. WebGL 2 uses instanced geometry. A more economical software rasterizer keeps the same mechanisms available on devices without WebGL 2. Each operation drives its own travel from the player's gesture. The camera returns from inspection to the chosen working view. Manual rotation is temporary. The workshop background is a render from the stamp scene. The lighting probe is derived from the Blender interior environment by Greg Zaal (Poly Haven, CC0). Oswald and DM Mono are used on the rendered stamp under the SIL Open Font License 1.1. Font notices are in the art source.
 

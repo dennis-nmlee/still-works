@@ -5,6 +5,7 @@ import {modelsA} from './modelsA.js?v=14'
 import {modelsB} from './modelsB.js?v=14'
 import {modelsC} from './modelsC.js?v=14'
 import {anchors} from './anchors.js?v=14'
+import {handTool} from './tools17.js'
 
 function program(gl,v,f){
  const p=gl.createProgram()
@@ -87,7 +88,10 @@ class Atlas{
  reset(){this.cells.clear();this.g.clearRect(0,0,1024,1024);this.dirty=true}
 }
 export function repairTool(R,s,target){
- if(!['cloth','brush'].includes(s.kind)||!target||s.p<=0||s.p>=1)return
+ if(!target||!(s.p>0))return
+ if(s.p>=1&&!(s.kind==='press'&&s.moving))return
+ const yaw=(dirs[s.id]?.[0]||0)+(s.orbit||0)
+ if(!['cloth','brush'].includes(s.kind))return handTool(R,s,yaw)
  const [x,y,z,r]=target,left=s.left?-1:1
  // Three sweeps over the same surface. Dust displacement uses total
  // work, bristle position follows direction and flexes on each return.
@@ -95,7 +99,7 @@ export function repairTool(R,s,target){
  // A tool approaches from the player's side, then lifts clear on return.
  // Carry it outside the frame before retiring the mesh, even at macro scale.
  const edge=Math.min(s.p,1-s.p),u=Math.max(0,1-edge/.056),out=u*u*(3-2*u)
- const yaw=(dirs[s.id]?.[0]||0)+(s.orbit||0),side=left*out*10
+ const side=left*out*10
  const vertical=s.id===16
  const span=({3:.29,4:.55,5:.32,6:.4,7:.45,9:.40,11:.51,14:.62,16:.62,19:.56,20:.67})[s.id]||.68
  const tip=[x+(vertical?.095*sin(s.p*pi*9):travel*r*span)+cos(yaw)*side,

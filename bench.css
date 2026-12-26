@@ -210,21 +210,9 @@ small{font-size:.68rem;letter-spacing:.1em}.soft{font-size:.9rem;color:#665f50}.
 .ear .sites{margin:10px auto}.ear>button{width:100%}
 .ear .soft{min-height:2.7em;margin:5px auto 10px}
 #work:has(.testing) #tools button{min-width:48px;min-height:48px}
-/* A physical start, a fine travel line and a stop. No controls over the contact. */
-#guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible;filter:drop-shadow(0 1px 2px #130b02b0)}
-#guide[hidden]{display:none}
-#rail{stroke:#fff1ce;stroke-width:2.6;stroke-dasharray:3 7;opacity:.94}
-#routeInk{stroke:#ebc58a;stroke-width:3.3;stroke-dasharray:1}
-#tip{stroke:#fff1ce;stroke-width:3.4}
-#knob{stroke:#f2d399;stroke-width:2.1;fill:#123930ea}
-#arrow{stroke:#fff7de;stroke-width:2}
-#guide.engaged #peg{opacity:.8}
-#guide.engaged #rail{opacity:.68}
-#guide.engaged #routeInk{opacity:.19}
 #tell{z-index:2;line-height:1.26}
 #controls .opline{flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.18}
 #controls .opline strong{font-size:1.035rem;font-weight:600;display:flex;gap:8px;align-items:center}
-#controls .helpMove{border:1px solid #9c8863;min-height:48px;padding-inline:10px;color:#574225;font-size:.9rem;flex-shrink:0}
 #controls .secondary.compact{font-size:.925em;min-height:48px;padding:8px}
 #controls .choice[aria-pressed=true]{background:#23483f;color:#fff6e6;box-shadow:none;border-color:#173e32}
 #controls .trial{font-size:.94em;flex:1 1 0;line-height:1.2}
@@ -241,7 +229,7 @@ small{font-size:.68rem;letter-spacing:.1em}.soft{font-size:.9rem;color:#665f50}.
 #controls button:focus-visible{outline:3px solid #d18939}
 #controls.busy{opacity:.62}
 @media(max-width:400px){#controls .trial{padding:8px 5px;font-size:.875rem} #controls{gap:7px}}
-@media(max-height:749px),(max-width:345px){#controls .opline strong{font-size:.94rem}#controls .opline svg{display:none}#work #notes{min-height:0}#controls .compact{font-size:.88rem}}
+@media(max-height:749px),(max-width:345px){#controls .opline strong{font-size:.94rem}#work #notes{min-height:0}#controls .compact{font-size:.88rem}}
 #controls .trial.choice:nth-child(n){flex:1 1 0;min-width:min-content;overflow-wrap:break-word;text-wrap:balance}
 #controls .site{hyphens:auto}
 @media(max-height:680px) and (orientation:portrait) {
@@ -256,4 +244,101 @@ small{font-size:.68rem;letter-spacing:.1em}.soft{font-size:.9rem;color:#665f50}.
  #work:has(.optTitle) .helpMove{min-height:44px}
  #controls .choice:not(.trial){padding:7px 4px}
  #controls .site{padding:5px 3px 5px}
+}
+
+/* The hand works on a separate patch of felt. Keep the bench clear. */
+#guide{
+ --pressure:0;--travel:40px;
+ touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+ position:relative;isolation:isolate;overflow:hidden;cursor:grab;
+ color:#264a40;background:
+ radial-gradient(ellipse at 52% 52%,#f2f3e960,transparent 78%),
+ linear-gradient(110deg,#d2dcca,#dfe6d8 63%,#cfdbcc);
+ box-shadow:inset 0 2px 9px #2135251d,inset 0 0 0 1px #34473219,0 1px #fff8;
+ border-radius:18px;margin-top:6px;height:clamp(108px,15svh,148px);flex:none;
+}
+#guide[hidden]{display:none}
+#guide>*{pointer-events:none}
+#guide::before,#guide::after,.thumb::before{content:'';position:absolute;inset:0;pointer-events:none}
+#guide::before{background:var(--paper) bottom right/210% 215% no-repeat;mix-blend-mode:multiply;opacity:.27}
+#guide::after{background:#699778;opacity:calc(.3 * var(--pressure));z-index:-1}
+#guide.orbit{background:radial-gradient(circle closest-side,#95b09c88,transparent 80%),linear-gradient(100deg,#d6dfcd,#dce6d8,#cddac9)}
+.motionCopy{display:flex;align-items:baseline;justify-content:center;gap:.7em;padding:12px 5px;line-height:1.17;text-align:center}
+.motionName{font-weight:600;font-size:.99rem}
+.motionStatus{color:#456357;font-size:.82rem;font-variant-numeric:tabular-nums}
+#guide:is(.vertical,.orbit) .motionCopy{position:absolute;inset:0 67% 0 0;padding:5px;flex-direction:column;align-items:center;gap:6px}
+.left #guide:is(.vertical,.orbit) .motionCopy{inset:0 0 0 67%}
+#guide.orbit .motionName{font-size:.9rem}
+.thumb{position:absolute;width:40px;height:44px;top:62%;left:50%;margin:-22px 0 0 -20px;animation:rub 2.05s ease-in-out infinite}
+.thumb svg{width:100%;height:100%;stroke-width:1.9;filter:drop-shadow(0 2px 1px #213d3025)}
+.thumb::before{background:radial-gradient(closest-side,#83a48c,transparent);inset:-16px -22px;opacity:.7}
+.left .thumb svg{transform:scaleX(-1)}
+.vertical .thumb,.orbit .thumb{top:50%}
+.vertical .thumb{animation-name:vertRub}
+.orbit .thumb{animation:circleRub 2.7s linear infinite}
+@keyframes rub{
+ 0%,12%{transform:translateX(calc(-1 * var(--travel)));opacity:.65}
+ 76%,92%{transform:translateX(var(--travel));opacity:1}
+ 100%{transform:translateX(var(--travel));opacity:0}
+}
+@keyframes vertRub{
+ 0%,12%{transform:translateY(calc(-1 * var(--travel)));opacity:.65}
+ 76%,92%{transform:translateY(var(--travel));opacity:1}
+ 100%{transform:translateY(var(--travel));opacity:0}
+}
+@keyframes circleRub{
+ from{transform:rotate(0turn) translateY(calc(-1 * var(--travel))) rotate(0turn)}
+ to{transform:rotate(var(--spin)) translateY(calc(-1 * var(--travel))) rotate(calc(-1 * var(--spin)))}
+}
+#guide.engaged{cursor:grabbing}
+#guide.engaged .thumb{animation:none;left:var(--x);top:var(--y);opacity:.8}
+#guide.engaged svg{opacity:0}
+#guide.engaged .thumb::before{inset:-30px;background:radial-gradient(closest-side,#285b414a,#62865c30 57%,transparent)}
+#work:has(#guide:not([hidden])) #track{display:none}
+#controls .helpMove{min-width:44px;min-height:44px;padding:0;color:#6c654b;flex:none}
+#controls .opline strong{font-weight:580}
+#controls .opline{min-height:38px}
+#controls .opline .helpMove{margin-block:-3px}
+#card:has(#guide:not([hidden])) #sub{margin-top:6px;border-color:transparent}
+#card:has(.opline,.optTitle) #notes{min-height:0;margin-bottom:6px}
+#controls .opline+.compact{background:none;color:#705434;box-shadow:none;border:0;padding:3px;min-height:44px}
+@media (max-height:740px),(max-width:370px){
+ #guide{height:104px;margin-top:4px}
+ #card:has(.opline,.optTitle) #note{font-size:.94rem;line-height:1.23}
+ #card:has(.opline,.optTitle) #notes.personal #note{font-size:1.4rem}
+ #guide.orbit .motionName{font-size:.8rem}
+ #controls:has(.opline,.optTitle){gap:4px}
+}
+@media (max-height:620px) and (orientation:portrait),(max-height:430px) and (orientation:landscape){
+ #card:has(.opline,.optTitle) #meta{display:none}
+ #card:has(.opline,.optTitle) h1{font-size:1.28rem;margin:0}
+ #card:has(.opline,.optTitle) #notes{margin:3px 0}
+ #card:has(.opline,.optTitle) #note{font-size:.87rem}
+ #card:has(.opline,.optTitle) #sub{margin-top:0}
+ #guide{height:94px}
+ .thumb{width:33px;height:36px;margin:-18px 0 0 -16px}
+ .motionCopy{padding-top:9px}
+ #controls .opline{min-height:36px}
+}
+#controls .optTitle{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#controls .optTitle .helpMove{margin:-6px 0}
+#controls .optTitle:has(.helpMove)~.choice{flex:1 1 0;min-width:0;text-wrap:balance;overflow-wrap:break-word}
+@media(max-height:620px) and (orientation:portrait){
+ #work:has(.opline,.optTitle) #bench{min-height:186px}
+ #work:has(.opline,.optTitle) #card{padding-block:6px max(env(safe-area-inset-bottom),4px)}
+ #work:has(.opline,.optTitle) #sub{margin:0;padding-top:0}
+ #controls .optTitle:has(.helpMove)~.choice{font-size:.86rem;line-height:1.17;min-height:44px;padding:4px}
+}
+@media(max-height:370px) and (orientation:landscape){
+ #card:has(.opline,.optTitle){padding:4px 10px max(env(safe-area-inset-bottom),3px)}
+ #card:has(#guide:not([hidden])) #heading{display:none}
+ #controls .optTitle:has(.helpMove)~.choice{font-size:.82rem;min-height:44px;line-height:1.15;padding:3px}
+ #card:has(#guide:not([hidden])) #sub{margin-top:0;padding-top:0}
+ #card:has(.optTitle) #notes:has(+ #controls [aria-pressed=true]){display:none}
+ #controls .opline+.compact{font-size:.8rem}
+ #controls:has(.compact) .opline{flex:1 1 44%}
+ #controls .opline+.compact{flex:1 1 44%}
+ #card:has(#guide:not([hidden])) #sub button{min-height:44px}
+ #guide{height:84px}
+ #guide.orbit .motionName{font-size:.78rem}
 }

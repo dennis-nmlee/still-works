@@ -1,53 +1,49 @@
-import {layout,sweeping,strokes} from './strokes.js?v=16'
-const clamp=x=>Math.max(0,Math.min(1,x))
+import {layout,prompt,sweeping,strokes} from './strokes.js?v=17'
 export const lap=(o,p)=>sweeping(o)?Math.min(strokes-1,Math.floor((p+1e-7)*strokes)):0
-export function makeGuide(element){
- element.insertAdjacentHTML('beforeend','<svg id="guide" aria-hidden="true" hidden><path id="rail"/><path id="routeInk"/><path id="tip"/><g id="peg"><circle id="knob" r="17"/><path id="arrow" d="M-5 -6L2 0L-5 6 M3 -6L9 0L3 6"/></g></svg>')
- const el=k=>document.getElementById(k),svg=el('guide'),line=el('rail'),ink=el('routeInk'),arrow=el('arrow'),knob=el('knob')
- let current,cache,grip,fixed
- const put=(n,x,y,a)=>n.setAttribute('transform','translate('+x+' '+y+') rotate('+a+')')
- const angle=(pts,i)=>{let a=pts[Math.max(0,i-1)],b=pts[Math.min(60,i+1)];return Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI}
- function point(track,p){
-  const f=clamp(track.task==='sweep'?p*strokes-track.pass:p)
-  const [x,y]=track.point(f)
-  knob.setAttribute('cx',x);knob.setAttribute('cy',y)
-  put(arrow,x,y,angle(track.pts,Math.round(f*60)))
-  ink.style.strokeDashoffset=1-f
- }
- function display(id,o,slot,target,p,left,freeze){
-  // During a drag, the rail stays where it was grabbed even as the
-  // mechanism and camera move. A return sweep uses the same endpoints.
-  if(!freeze||!fixed){
-   const tell=el('tell')
-   fixed={id,o,slot,target,left,w:element.clientWidth,h:element.clientHeight,
-    bottom:(tell.classList.contains('above')?64:12)+tell.offsetHeight+20}
+export function makeGuide(pad){
+ const label=pad.querySelector('.motionName'),status=pad.querySelector('.motionStatus')
+ const thumb=pad.querySelector('.thumb')
+ const start=matchMedia('(pointer: coarse)').matches?'Use your thumb':'Click and drag'
+ let current,cache,preview,settings
+ function show(p){
+  const {id,o,slot}=settings,pass=lap(o,p),count=sweeping(o)?strokes:1
+  const key=[id,o.key,slot,pass,pad.clientWidth,pad.clientHeight].join('/')
+  if(cache!==key){
+   cache=key
+   current=layout(id,o,slot,pad.clientWidth,pad.clientHeight,pass)
+   const {task,span,round,vertical,sign}=current
+   Object.assign(pad.dataset,{task,pass,count,span})
+   pad.classList.toggle('orbit',round)
+   pad.classList.toggle('vertical',vertical)
+   pad.style.setProperty('--travel',round?Math.round(pad.clientHeight*.27)+'px':sign*span/2+'px')
+   pad.style.setProperty('--spin',sign+'turn')
+   label.textContent=prompt(task,count)
+   pad.setAttribute('aria-label',o.label+'. '+label.textContent+' in the shaded area.'+(count===3?' Pass '+(pass+1)+' of 3.':''))
+   thumb.getAnimations().forEach(a=>a.currentTime=0)
   }
-  if(grip!=null)p=grip
-  const {w,h,bottom}=fixed,pass=lap(o,p)
-  target=fixed.target
-  const key=[id,o.key,slot,w,h,pass,left,bottom,...target.map(x=>Math.round(x*500))].join('/')
-  if(key!==cache&&(!freeze||!current||current.pass!==pass)){
-   cache=key;current=layout(id,o,slot,w,h,target,pass,left,bottom)
-   const {task,pts}=current
-   const path='M'+pts.map(pair=>pair.map(v=>v.toFixed(1)).join(',')).join('L')
-   line.setAttribute('d',path);ink.setAttribute('d',path);ink.setAttribute('pathLength',1)
-   svg.dataset.pass=pass;svg.dataset.count=sweeping(o)?strokes:1;svg.dataset.task=task
-   const tip=el('tip')
-   tip.setAttribute('d','M-8 -7L0 0L-8 7')
-   put(tip,...pts[60],angle(pts,60))
-  }
-  svg.removeAttribute('hidden')
-  svg.classList.toggle('engaged',!!freeze)
-  point(current,p)
+  const progress=Math.max(0,Math.min(1,p*count-pass))
+  pad.dataset.progress=progress
+  pad.style.setProperty('--pressure',p)
+  const text=p>=1?'Release':count===3?'Pass '+(pass+1)+' of 3':p>0?Math.round(100*p)+'%':start
+  if(status.textContent!==text)status.textContent=text
  }
- // A validated finger can move faster than the part under load.
- function drag(p){
-  grip=p
+ function display(id,o,slot,p){
+  settings={id,o,slot}
+  pad.hidden=false
+  show(preview??p)
+ }
+ function drag(p,x,y){
+  preview=p
+  pad.classList.toggle('engaged',p!=null)
   if(!current||p==null)return
-  const {id,o,slot,target,left}=fixed
-  if(current.pass!==lap(o,p))display(id,o,slot,target,p,left,true)
-  else point(current,p)
+  pad.style.setProperty('--x',x+'px')
+  pad.style.setProperty('--y',y+'px')
+  show(p)
  }
- function hide(){current=cache=grip=fixed=null;svg.setAttribute('hidden','')}
+ function hide(){
+  current=cache=preview=settings=null
+  pad.hidden=true
+  pad.classList.remove('engaged')
+ }
  return {display,hide,drag,get track(){return current}}
 }

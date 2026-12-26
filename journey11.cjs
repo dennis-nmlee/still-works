@@ -1,8 +1,9 @@
 // Usage: CHROMIUM=/path/to/chrome node journey11.cjs [firstJob [lastJob]]
 // Depends only on Playwright. Starts a private loopback server by default.
-// Browser touch gestures drive the real workbench. No state injection, assisted
-// strokes or finish shortcuts. The QA URL accelerates settling and isolates saves.
-// Set JOURNEY_DIR to keep optional phone captures. JOURNEY_NATURAL=1 exercises
+// Use JOURNEY_DESKTOP=1 for mouse input. Default is emulated touch.
+// No state injection, assisted strokes or finish shortcuts. The QA URL
+// accelerates settling and isolates saves.
+// Set JOURNEY_DIR to keep optional captures. JOURNEY_NATURAL=1 exercises
 // normal timing. Use JOURNEY_URL for another localhost server.
 'use strict'
 const assert=require('node:assert/strict')
@@ -10,12 +11,14 @@ const fs=require('node:fs')
 const path=require('node:path')
 const http=require('node:http')
 const {chromium}=require('playwright')
+const {gesture}=require('./pad-input.cjs')
 const first=Number(process.argv[2])||1,last=Number(process.argv[3])||20
 assert.ok(first>=1 && first<=last && last<=20,'Expected jobs 1–20')
 const natural=!!Number(process.env.JOURNEY_NATURAL)
 const directory=process.env.JOURNEY_DIR
 const storage='still.test.4.work'
-const width=390,height=844
+const touch=!Number(process.env.JOURNEY_DESKTOP)
+const width=touch?390:1366,height=touch?844:900
 const timeout=natural?32000:12000
 
 // Serve only the root-level game files, without writes or browser extensions.
@@ -35,11 +38,18 @@ function localServer(){
 
 async function journey(page,base){
  const errors=[],network=[],layout=[],ledger=[]
- const stats={steps:0,offTarget:0,swipe:0,siteComparisons:0,healthyRejected:0,wrongTrials:0,wrongFits:0,solvedTrials:0,fits:0,strokes:0,cleanPasses:0,reloads:0,undo:0,custom:0,ending:0}
+ const tested=new Set()
+ const stats={steps:0,reversed:0,offTarget:0,swipe:0,siteComparisons:0,healthyRejected:0,wrongTrials:0,wrongFits:0,solvedTrials:0,fits:0,strokes:0,cleanPasses:0,reloads:0,undo:0,custom:0,ending:0}
  page.on('pageerror',e=>{errors.push(e.message);console.error('pageerror',e.message)})
  page.on('response',r=>{if(r.status()>=400&&!r.url().includes('favicon'))network.push([r.status(),r.url()])})
  const cdp=await page.context().newCDPSession(page)
- const send=(type,xy)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:xy?[{id:1,x:Math.round(xy[0]),y:Math.round(xy[1]),radiusX:5,radiusY:5}]:[]})
+ const pointTap=(x,y)=>touch?page.touchscreen.tap(x,y):page.mouse.click(x,y)
+ const send=async(type,xy)=>{
+  if(touch)return cdp.send('Input.dispatchTouchEvent',{type,touchPoints:xy?[{id:1,x:Math.round(xy[0]),y:Math.round(xy[1]),radiusX:5,radiusY:5}]:[]})
+  if(type==='touchStart'){await page.mouse.move(...xy);return page.mouse.down()}
+  if(type==='touchMove')return page.mouse.move(...xy)
+  return page.mouse.up()
+ }
  const move=async(points,cancel=false,ms=0)=>{
   const start=Date.now()
   await send('touchStart',points[0])
@@ -68,14 +78,14 @@ async function journey(page,base){
    window.journeyClick=false
    b.addEventListener('click',()=>{window.journeyClick=true},{once:true})
   })
-  await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)
+  await pointTap(box.x+box.width/2,box.y+box.height/2)
   try{
    await page.waitForFunction(()=>window.journeyClick,null,{timeout:900})
   }catch(e){
    if(await page.evaluate(()=>window.journeyClick))return
    assert.equal(await b.count(),1,'Control vanished before tap reached '+k)
    console.log('Retry input lost before click on',k)
-   await b.tap({timeout})
+   await (touch?b.tap({timeout}):b.click({timeout}))
   }
  }
  const waitFor=async (ev,key,value=true)=>{
@@ -96,30 +106,6 @@ async function journey(page,base){
   const now=await state()
   for(const key of ['state','album','end','past','last','opt']) assert.deepEqual(now[key],old[key],'Changed '+key+' on resume')
   stats.reloads++
- }
- // Trace the centre of the visible instructions, including curved turns.
- // New grips start at the visible knob, never at a hidden model coordinate.
- const geometry=async()=>{
-  await page.waitForSelector('#guide:not([hidden]) #knob',{state:'visible',timeout})
-  return page.evaluate(natural=>{
-   const guide=document.getElementById('guide'),rail=document.getElementById('rail'),knob=document.getElementById('knob'),field=document.getElementById('object')
-   if(!knob || !rail.getScreenCTM() || !guide.getClientRects().length)throw Error('No visible gesture')
-   const length=rail.getTotalLength(),box=knob.getBoundingClientRect(),start=[box.left+box.width/2,box.top+box.height/2]
-   const pt=n=>{const a=rail.getPointAtLength(n).matrixTransform(rail.getScreenCTM());return [a.x,a.y]}
-   let from=0,dist=Infinity
-   for(let i=0;i<=100;i++){
-    const [x,y]=pt(length*i/100),d=Math.hypot(x-start[0],y-start[1])
-    if(d<dist){from=i/100;dist=d}
-   }
-   if(from>.98&&Math.hypot(pt(0)[0]-start[0],pt(0)[1]-start[1])<4)from=0
-   // Sparse hardware events exercise subdivision on fast movements.
-   const samples={arc:4,round:7,loop:8,rock:3,swing:4,index:3,back:5,hook:4,thread:5,route:4,flip:4,shade:6,write:7,check:3,sweep:3}
-   const count=natural?Math.max(9,Math.ceil((1-from)*length/16)):samples[guide.dataset.task]||2,points=[start]
-   for(let n=1;n<=count;n++)points.push(pt(length*(from+(1-from)*n/count)))
-   const hit=document.elementFromPoint(...start),bounds=field.getBoundingClientRect()
-   return {task:guide.dataset.task,pass:Number(guide.dataset.pass)||0,count:Number(guide.dataset.count)||1,points,dist,length,hit:field.contains(hit),tag:hit?.closest('button')?.dataset.do,from,
-     box:[bounds.x,bounds.y,bounds.width,bounds.height],text:document.getElementById('tell').innerText}
-  },natural)
  }
  const readLayout=async label=>{
   const m=await page.evaluate(()=>{
@@ -146,7 +132,7 @@ async function journey(page,base){
   const wrongSwipe=async (op,tag)=>{
    const initial=(await state()).state
    const f=await page.locator('#object').boundingBox()
-   await page.touchscreen.tap(f.x+8,f.y+8)
+   await pointTap(f.x+8,f.y+8)
    assert.deepEqual((await state()).state.parts,initial.parts,tag+' corner tap')
    stats.offTarget++
    if(!op.options&&op.kind!=='press'){
@@ -158,10 +144,46 @@ async function journey(page,base){
     stats.swipe++
    }
   }
+  // Sample real CSS transforms. An animation can be running but stationary
+  // if the browser interpolates equivalent start and end matrices.
+  async function checkCue(task,label){
+   const positions=await page.locator('#guide .thumb').evaluate(el=>{
+    const animation=el.getAnimations()[0]
+    if(!animation||animation.playState!=='running')throw Error('Missing moving hand')
+    const prior=animation.currentTime
+    const path=[0,.25,.5,.75].map(t=>{
+     animation.currentTime=t*animation.effect.getComputedTiming().duration
+     const {e,f}=new DOMMatrix(getComputedStyle(el).transform)
+     return [e,f]
+    })
+    animation.currentTime=prior
+    return path
+   })
+   const [a,b,c,d]=positions
+   const sign=['left','up','ccw'].includes(task)?-1:1
+   if(['cw','ccw'].includes(task)){
+    assert.ok(a[1]<-10&&sign*b[0]>10&&c[1]>10&&sign*d[0]<-10,label+' circle cue '+positions)
+   }else{
+    const i=task==='up'||task==='down'?1:0
+    assert.ok(sign*(d[i]-a[i])>20,label+' motion cue '+positions)
+   }
+  }
   async function stroke(op,label){
-   const g=await geometry()
-   assert.ok(g.hit,label+' start covered by '+g.tag)
-   assert.ok(g.length>20&&g.dist<12,label+' invalid instruction geometry '+g.dist)
+   const g=await gesture(page,natural?Array.from({length:25},(_,i)=>i/24):null)
+   // On the first example of each motion, try the full opposite gesture.
+   // No part, remaining travel or selected fit may advance on a miss.
+   if(!tested.has(g.task)){
+    await checkCue(g.task,label)
+    const initial=await state()
+    await pointTap(...g.points[0])
+    assert.deepEqual((await state()).state.parts,initial.state.parts,label+' tap on pad')
+    await move(g.points.slice().reverse())
+    await page.waitForFunction(()=>!document.querySelector('#controls.busy'),null,{timeout})
+    const wrong=await state()
+    for(const k of ['parts','settings','pick','travel'])assert.deepEqual(wrong.state[k],initial.state[k],label+' reverse changed '+k)
+    assert.equal(wrong.past.length,initial.past.length,label+' reverse added history')
+    tested.add(g.task);stats.reversed++
+   }
    if(g.points.some(([x,y])=>x<5||x>width-5||y<5||y>height-5))layout.push([label,'touch outside safe area'])
    const clean=op.key==='clean'
    if(clean)assert.equal(g.count,3,'Three cleaning passes expected')
@@ -176,7 +198,8 @@ async function journey(page,base){
      assert.ok(!d.state.parts.clean,'Cleaning finished early')
      assert.ok(d.state.travel<(g.pass+1.5)/g.count,'Skipped pass')
      if(!g.pass)await reload()
-     const next=await geometry()
+     const next=await gesture(page)
+     assert.equal(next.task,({right:'left',left:'right',up:'down',down:'up'})[g.task],label+' did not change direction')
      assert.equal(next.pass,g.pass+1,label+' failed to reverse')
      await stroke(op,label)
     }
@@ -185,7 +208,7 @@ async function journey(page,base){
   async function survey(id){
    const site=probes[id].fault,bad=(site+1)%3
    const f=await page.locator('#object').boundingBox()
-   await page.touchscreen.tap(f.x+6,f.y+6)
+   await pointTap(f.x+6,f.y+6)
    assert.deepEqual((await state()).state.survey.seen,[])
    await tap('testSite'+site)
    await waitFor('probe','',site)
@@ -320,6 +343,7 @@ async function journey(page,base){
    ledger.push([j.id,j.name,done.state.proof])
    console.log('PASS',j.id,j.name,done.state.proof,stats.steps+' steps',stats.strokes+' drags')
    if(j.id!==last){
+    await cdp.send('HeapProfiler.collectGarbage')
     await tap('next')
     await waitFor('job','',j.id+1)
    }
@@ -334,6 +358,8 @@ async function journey(page,base){
   assert.deepEqual(network,[])
   if(first===1&&last===20){
    assert.equal(stats.steps,287)
+   assert.equal(stats.reversed,8)
+   assert.equal(stats.strokes,365)
    assert.equal(stats.swipe,206)
    assert.equal(stats.wrongFits,41)
    assert.equal(stats.wrongTrials,40)
@@ -341,16 +367,16 @@ async function journey(page,base){
    assert.equal(stats.siteComparisons,20)
    assert.equal(stats.ending,3)
   }
-  const result={stats,ledger,layout,errors,network,viewport:{width,height},natural}
+  const result={stats,ledger,layout,errors,network,viewport:{width,height},natural,touch}
   if(directory)fs.writeFileSync(path.join(directory,'journey-result.json'),JSON.stringify(result,null,2))
-  console.log(JSON.stringify({stats,layout,errors,network}))
+  console.log(JSON.stringify({stats,layout,errors,network,touch,gestures:[...tested]}))
   assert.deepEqual(layout,[])
  }catch(error){
   console.error('FAILED at',at,stats,layout)
   try{
    console.error((await state())?.state)
    console.error(await page.locator('#work').innerText())
-   if(await page.locator('#guide:not([hidden]) #rail').count())console.error('guide',await geometry())
+   if(await page.locator('#guide:not([hidden])').count())console.error('guide',await page.locator('#guide').evaluate(el=>({...el.dataset,box:el.getBoundingClientRect().toJSON()})))
    await save('failure')
   }catch{}
   throw error
@@ -368,7 +394,7 @@ async function journey(page,base){
   }
   assert.ok(['localhost','127.0.0.1'].includes(new URL(base).hostname))
   browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined,args:['--disable-dev-shm-usage']})
-  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:true,hasTouch:true,serviceWorkers:'block'})
+  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'no-preference',isMobile:touch,hasTouch:touch,serviceWorkers:'block'})
   await journey(page,base)
  }finally{
   await browser?.close()

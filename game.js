@@ -8,7 +8,7 @@ import {record} from './record.js?v=5'
 import {createStory,after} from './story.js?v=16'
 import {panBench,snapshot} from './travel.js?v=8'
 import {turns as rotate,phaseAt,regrip,fitting,lineTo,flourish} from './hands.js?v=14'
-import {offlineCard,inspectCache,saveAll} from './offline.js?v=16'
+import {offlineCard,inspectCache,saveAll} from './offline.js?v=17'
 import {Score} from './score.js?v=9'
 import {listeningLayers,listeningParts,runKey,listeningState} from './listening.js?v=14'
 import {inspection,notes} from './inspect.js?v=14'
@@ -31,25 +31,18 @@ db.opt.intimate??=true
 let s=db.state,opt=db.opt,listen=null,practice=false,past=db.past,historyPoint=db.last,saving=true
 let audio=new BenchAudio(), panel=$('panel'),cv=$('mechanism'),ctx=cv.getContext('2d'),field=$('object')
 import {decisions,needsDecision,chooseRepair} from './decisions.js?v=14'
-import {shape,layout,prompt,cleanTime,sweeping,strokes,follow,atStop} from './strokes.js?v=16'
-import {makeGuide,lap} from './guide.js?v=16'
-const guide=makeGuide(field)
+import {direction,prompt,cleanTime,sweeping,strokes,grip,follow} from './strokes.js?v=17'
+import {makeGuide,lap} from './guide.js?v=17'
+const padArea=$('guide'),guide=makeGuide(padArea)
 const trial=()=>!listen&&!ending()&&needsDecision(s)
 const slot=()=>s.pick?.key===current()?.key?s.pick?.slot:undefined
 const byButtons=()=>!!opt.buttons||!!listen
 const canTrace=o=>o&&!byButtons()&&!trial()&&!survey.on()&&!turning&&s.angle==null&&(!o.options||byHand(o)&&slot()!=null)
-const cue=(o,p=s.travel)=>s.id===16&&sweeping(o)?['Sweep up the spiral · 1 of 3','Sweep back down · 2 of 3','Finish upwards · 3 of 3'][lap(o,p)]:
-  o.options?.length===3&&slot()===1&&shape(s.id,o)==='index'?'Slide down to the middle stop':prompt(shape(s.id,o),lap(o,p))
-const handle={3:[-1.045,.884,1.565],7:[-.73,1.39,.211],8:[1.48,3.72,0],15:[1.96,4.46,.23],16:[0,5.42,.215]}
-const spindle={5:[2.286,2.306,0],6:[2.293,3.19,0],9:[2.84,1.527,0],10:[1.63,2.15,-.89],11:[1.54,1.7,1.428],13:[2.433,1.007,.641],17:[0,1.67,1.997]}
-function projectGuide(state,o,project,target,p){
- if(!canTrace(o)||motion?.repeat||motion?.auto||!project||returning()){guide.hide();return}
- const site=!state.peek&&o.kind==='press'?handle[state.id]:!state.peek&&shape(state.id,o)==='round'?spindle[state.id]:null
- const pos=state.id===1?o.kind==='press'?[240,119]:o.key==='open'?[235,390]:o.key==='fixed'?[151,334]:o.key==='aligned'?[233,176]:o.key==='preset'?[242,410]:[235,313]:site||target
- if(!pos)return
- const center=project(pos.slice(0,3))
- if(!center.every(Number.isFinite))return
- guide.display(state.id,o,slot(),center,p,!!opt.left,!!motion)
+const cue=(o,p=s.travel)=>s.id===16?['Sweep up · 1 of 3','Sweep down · 2 of 3','Sweep up · 3 of 3'][lap(o,p)]:
+ ['Sweep right · 1 of 3','Sweep left · 2 of 3','Sweep right · 3 of 3'][lap(o,p)]
+function showPad(o,p){
+ if(!canTrace(o)||motion?.repeat||motion?.auto||returning()){guide.hide();return}
+ guide.display(s.id,o,slot(),p)
 }
 function experiment(j){
  const d=decisions[j.id],pick=s.decision
@@ -67,16 +60,19 @@ function tryTrial(i){
  else s.misses=0
  render()
 }
+const helpMove=()=>btn('how','<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14M12 17h.01"/></svg>','helpMove','aria-label="How to move"')
 function manual(o){
- let line='<div class="opline"><strong>'+icon(['wind','dial'].includes(o.kind)?'turn':o.kind)+esc(o.label)+'</strong>'+btn('how','Controls','helpMove','id="action"')+'</div>'
+ let line='<div class="opline"><strong id="action">'+esc(o.label)+'</strong>'+helpMove()+'</div>'
  const second=operations(s).find(x=>x.key!==o.key)
  if(second)line+=btn('alt','Instead, '+second.label[0].toLowerCase()+esc(second.label.slice(1)),'secondary compact',s.travel?'disabled':'')
- if(o.key==='print2'&&s.id===1)line+=btn('batch','Finish the last three prints','secondary compact')
  return line
 }
 function instructions(o){
- const sweep=sweeping(o),k=shape(s.id,o)
- const words=sweep&&s.id===16?'Follow the shaft up, down and up again. Lift and regrip between passes if you like.':sweep?'Start on the ring and follow the three passes. Sweep right, left and right. Keep contact or lift and regrip between strokes. Turn as soon as the arrow changes direction.':k==='round'?'Follow the circle clockwise. If you run out of room, lift and start again at the ring. The wheel keeps its place.':k==='press'?'Place your finger on the green ring. Pull down along the dotted line to the stop, then let the spring return.':byHand(o)?'Choose a position first. Then move the ring to the arrow to seat the part. A poor fit can be lifted out with Undo.':'Start on the green ring. Trace the dotted line to the arrow, then lift your finger.'
+ const sweep=sweeping(o),task=direction(s.id,o,slot(),lap(o,s.travel))
+ const words=sweep?'Rub across the shaded area '+(s.id===16?'up, down, then up again.':'right, left, then right again.')+' Reverse with the brush or lift between passes.':
+   byHand(o)?'Choose where to fit the part. Follow the hand in the shaded area to seat it. Undo lets you try another position.':
+   task==='cw'||task==='ccw'?'Move your thumb around the centre of the shaded area '+(task==='cw'?'clockwise.':'anticlockwise.')+' Follow the moving hand.':
+   'Touch the shaded area and move with the hand. '+prompt(task,1)+', then lift.'+(guidedLine(o)?' Move up or down as you draw to shape the ink.':'')
  modal(o.label,'<p id="helper">'+words+'</p><p>For precise movements you can switch to large buttons. You still choose which parts to test and fit. Change back in Sound & comfort.</p>'+btn('dismiss','Work by hand','primary')+btn('buttonMode','Use large buttons','secondary'))
 }
 
@@ -134,9 +130,9 @@ function progress(){
  let n=Object.keys(s.parts).length, j=jobs[s.id]
  return (listen?'Listening':practice?'Replay':sandbox?'Practice':s.done?'Restored':'Job')+' '+pad(s.id)+' / 20 <b aria-label="'+n+' of '+j.steps.length+'">'+j.steps.map((o,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</b>'
 }
-import {Stamp} from './stamp.js?v=14'
-import {Bench} from './workshop.js?v=16'
-import {Software} from './software.js?v=16'
+import {Stamp} from './stamp.js?v=17'
+import {Bench} from './workshop.js?v=17'
+import {Software} from './software.js?v=17'
 let stage,soft,turning=false,orbitTouch=null,rendererId=0,queuedAction
 const strip=$('print'),live=$('live'),fallback=$('soft'),press=$('press')
 function refresh(){const m=motion;if(!m)paint();else if(finger)paint(m.p,m.phase,m.o,m.v)}
@@ -215,7 +211,7 @@ function physical(state,op,p,phase){
  const cssW=field.clientWidth||360,cssH=field.clientHeight||440
  const ratio=Math.min(state.id===1?devicePixelRatio||1:Math.max(1.78,devicePixelRatio||1),(state.id===1?740:low?520:880)/Math.max(cssW,cssH))
  const w=Math.max(10,Math.round(cssW*ratio)),h=Math.max(10,Math.round(cssH*ratio))
- if(state.id===1){surface('press');const ok=stampView.draw(d,w,h);projectGuide(state,op,stampView.project,null,p);if(survey.on()){
+ if(state.id===1){surface('press');const ok=stampView.draw(d,w,h);if(survey.on()){
   const ready=stampView.angle>.98&&!stampView.waiting.size
   $('probes').style.opacity=ready?'1':'0'
   if(ready)survey.position(stampView.project)
@@ -233,13 +229,13 @@ function physical(state,op,p,phase){
        forceSoft=true;stage=null;return physical(state,op,p,phase)
      }
    }
-   stage.draw(d,w,h);survey.position(stage.cam.project);projectGuide(state,op,stage.cam.project,stage.cam.target,p)
+   stage.draw(d,w,h);survey.position(stage.cam.project)
    surface('live');return true
   }catch(err){console.warn('Using CPU rendering',err);forceSoft=true}
  }
  try{
   soft ||= new Software(fallback,refresh)
-  soft.draw(d,w,h);survey.position(soft.cam.project);projectGuide(state,op,soft.cam.project,soft.cam.target,p)
+  soft.draw(d,w,h);survey.position(soft.cam.project)
   surface('soft');return true
  }catch(err){console.error(err);return false}
 }
@@ -252,7 +248,9 @@ function paint(p=s.travel,phase=s.phase,op=current(),state=visibleState(op)){
    if(slowFrames>=4&&cv.width>600){cv.width=600;cv.height=400}
  }
  prior=now
- if(physical(state,op,p,phase)){$('cut').classList.remove('show');return}
+ const rendered=physical(state,op,p,phase)
+ showPad(op,p)
+ if(rendered){$('cut').classList.remove('show');return}
  surface('photo');$('cut').classList.add('show')
  const w=cv.width/600
  ctx.setTransform(w,0,0,w,0,0)
@@ -311,8 +309,7 @@ function render(){
  }else if(trial()){
   controls=experiment(j)
  }else if(o.options){
-  controls='<div class="optTitle">'+esc(o.label)+'</div>'+o.options.map((v,i)=>btn('opt'+i,esc(v),'choice'+(i===s.settings[o.key]&&slot()==null?' selected':''),(i===0?'id="action" ':'')+(byHand(o)&&!byButtons()?'aria-pressed="'+(i===slot())+'"':''))).join('')
-  if(!byButtons()&&byHand(o))controls+=btn('how','Controls','helpMove')
+  controls='<div class="optTitle">'+esc(o.label)+(!byButtons()&&byHand(o)?helpMove():'')+'</div>'+o.options.map((v,i)=>btn('opt'+i,esc(v),'choice'+(i===s.settings[o.key]&&slot()==null?' selected':''),(i===0?'id="action" ':'')+(byHand(o)&&!byButtons()?'aria-pressed="'+(i===slot())+'"':''))).join('')
  }else if(!byButtons()){
   controls=manual(o)
  }else{
@@ -346,7 +343,7 @@ function render(){
  if(!listen&&!done&&s.id===1&&s.angle==null&&o.key==='open')ix=0
  shown=ix
  if(s.angle!=null)showStudy(v,ix)
- const still=done&&!turning
+ const still=!turning&&s.angle==null&&(done||!listen&&!byButtons())
  field.setAttribute('role',still?'img':'button')
  field.tabIndex=still?-1:0
  field.setAttribute('aria-label',o?.label||j.name+' · Restored')
@@ -357,10 +354,8 @@ function render(){
  if(!turning&&s.angle==null&&!done&&!listen&&!survey.on()){
    if(trial())$('tell').textContent='Test your idea · Choose below'
    else if(!byButtons()&&byHand(o)&&slot()==null)$('tell').textContent=s.error?'Choose a different position':'Choose a position below, then fit it'
-   else if(canTrace(o)){
-    $('tell').textContent=cue(o)
-    if(first&&s.id===1)$('tell').textContent='Pull the ring down, then lift'
-   }else if(byButtons()&&o?.options&&!s.error)$('tell').textContent=o.label
+   else if(canTrace(o))$('tell').textContent=''
+   else if(byButtons()&&o?.options&&!s.error)$('tell').textContent=o.label
  }
  survey.set()
  positionBar(s.travel)
@@ -560,7 +555,7 @@ function durationOf(m){
    o.options?510:o.kind==='snap'?340:530
  return time*(opt.pace==='extra'?1.45:opt.pace==='brisk'?.79:1)
 }
-// The ring has already tracked the finger. Move the actual part toward the
+// The pad has already tracked the finger. Move the actual part toward the
 // accepted position, visiting every reversal even after three quick passes.
 function followFinger(f,t){
  const m=motion
@@ -579,10 +574,7 @@ function followFinger(f,t){
   raf=requestAnimationFrame(t=>followFinger(f,t));return
  }
  f.running=false
- if(!f.up){
-   if(m.latched)$('tell').textContent='Lift to finish'
-   return
- }
+ if(!f.up)return
  guide.drag(null)
  if(['press','snap'].includes(o.kind)&&m.p>0){
   const from=m.p,t0=performance.now(),duration=fast?1:Math.max(275,(m.latched?(m.e.wheels>1?1110:825):610)*from)
@@ -596,37 +588,28 @@ function followFinger(f,t){
  }else if(!m.latched&&m.p>0&&(!regrip(o.kind)||o.options))withdrawPart(m)
  else stop()
 }
-function beginTrace(ev,o,queued){
- const track=guide.track
- if(!track||!canTrace(o)){
-  if(trial()||o.options)$('tell').textContent=trial()?'Choose a trial below':byHand(o)?'Choose a position first':'Choose a finish below'
-  return
- }
- const a=field.getBoundingClientRect(),x=ev.clientX-a.x,y=ev.clientY-a.y
+padArea.addEventListener('pointerdown',ev=>{
+ if(finger||orbitTouch||held!=null||ev.button>0||ev.isPrimary===false||story?.page||panel.open)return
+ const queued=motion?.queued,o=current(),track=guide.track
+ if(motion&&!queued||!track||!canTrace(o))return
+ ev.preventDefault()
+ const a=padArea.getBoundingClientRect(),x=ev.clientX-a.x,y=ev.clientY-a.y
  const progress=queued?.goal??s.travel
  const base=sweeping(o)?progress*strokes-track.pass:progress
- const [xx,yy]=track.point(base)
- if(Math.hypot(xx-x,yy-y)>Math.min(48,Math.max(33,a.width*.107))){
-   $('tell').textContent='Start at the green ring · '+cue(o,progress)
-   return
- }
  const m=queued?.m||start(o,slot(),x/a.width)
  if(!m)return
- field.setPointerCapture(ev.pointerId)
- // An early regrip continues the same loaded stroke and audio source.
- // Keep its pending animation frame and target, just renew the contact.
+ padArea.setPointerCapture(ev.pointerId)
+ // A quick regrip keeps the same loaded brush and pending frame.
  finger=queued||{m,inkY:m.trace.at(-1)?.[1]??.5,goal:m.p,last:performance.now(),duration:durationOf(m)}
- Object.assign(finger,{id:ev.pointerId,a,track,point:base,xx,yy,x:xx,y:yy,gripX:x-xx,
-  gripY:y-yy,pan:x/a.width,up:false,edge:null})
+ Object.assign(finger,{id:ev.pointerId,a,grip:grip(track,x,y,base),x,y,pan:x/a.width,up:false})
  if(queued)m.queued=null
-}
+ guide.drag(progress,x,y)
+})
 field.addEventListener('pointerdown',ev=>{
  if(finger||orbitTouch||held!=null||ev.button>0||ev.isPrimary===false||story?.page||panel.open)return
  consumedPointer=!!(motion||turning||s.angle!=null||current())
  if(motion){
-   if(motion.queued){
-     ev.preventDefault();beginTrace(ev,motion.o,motion.queued)
-   }else if(motion.resume){
+   if(motion.resume){
      ev.preventDefault();field.setPointerCapture(ev.pointerId)
      held=ev.pointerId;cancelAnimationFrame(raf)
      motion.caption=$('tell').textContent;$('tell').textContent='Paused · Lift to continue'
@@ -639,55 +622,33 @@ field.addEventListener('pointerdown',ev=>{
  ev.preventDefault()
  if(listen){auto(o);return}
  if(byButtons()){notice('Use the controls below the machine.');return}
- beginTrace(ev,o)
+
 })
 field.addEventListener('pointermove',ev=>{
  if(orbitTouch?.id===ev.pointerId){turning.orbit=orbitTouch.ori+(ev.clientX-orbitTouch.x)*.006;turning.tilt=Math.min(.94,Math.max(-.46,orbitTouch.tilt+(ev.clientY-orbitTouch.y)*.004));paint();return}
- dragTrace(ev)
 })
+padArea.addEventListener('pointermove',dragTrace)
 function dragTrace(ev){
  const f=finger;if(!f||ev.pointerId!==f.id||!motion||f.isEnd)return
- // Keep the original grip offset. Grabbing the rim must not cause a jump.
- const {a,m,track}=f,x=ev.clientX-a.x-f.gripX,y=ev.clientY-a.y-f.gripY
- const pass=sweeping(m.o),axis=m.v.id===16?1:0
+ const {a,m,grip:g}=f,x=ev.clientX-a.x,y=ev.clientY-a.y
  if(!f.started&&Math.hypot(x-f.x,y-f.y)<4)return
+ const p=follow(g,x,y)
+ if(p==null||(!f.started&&!p))return
+ const sweep=sweeping(m.o),pass=g.track.pass
  f.started=true
- // A sweep snaps into its turn just before the edge. Ignore any remaining
- // outward travel until the finger actually changes direction.
- if(f.edge!=null){
-   const d=(axis?y:x)*Math.sign(track.pts[60][axis]-track.pts[0][axis])
-   f.edge=Math.min(d,f.edge)
-   if(d-f.edge<4)return
-   f.edge=null
- }
- const result=follow(track,f.point,f.xx,f.yy,x,y)
- if(result.lost){
-   if(f.goal<1)$('tell').textContent='Return to the ring and follow the dots'
-   return
- }
- f.xx=x;f.yy=y
- f.point=result.p
- const [tx,ty]=track.pts[60]
- const done=atStop(track,result.p)||track.task!=='write'&&result.p>=.65&&Math.hypot(x+f.gripX-tx,y+f.gripY-ty)<=12
- const goal=done?1:result.p
- f.goal=pass?Math.max(f.goal,(track.pass+goal)/strokes):goal
- guide.drag(f.goal)
- if(pass&&done){
-   if(track.pass===strokes-1)f.isEnd=true
-   else{
-     f.track=guide.track
-     f.point=0
-     ;[f.xx,f.yy]=f.track.pts[0]
-     f.edge=(axis?y:x)*Math.sign(f.track.pts[60][axis]-f.track.pts[0][axis])
-   }
+ f.goal=sweep?Math.max(f.goal,(pass+p)/strokes):p
+ guide.drag(f.goal,x,y)
+ if(sweep&&p===1){
+   if(pass===strokes-1)f.isEnd=true
+   else f.grip=grip(guide.track,x,y)
  }
  f.pan=bound(x/a.width)
  if(guidedLine(m.o)){
-   f.inkY=bound(.5+(y-track.pts[0][1])/Math.min(160,a.height*.56))
+   f.inkY=bound(.5+(y-a.height/2)/a.height)
    if(!m.trace.length)lineTo(m.trace,0,.5)
    lineTo(m.trace,f.goal,f.inkY)
  }
- if(!opt.captions)$('tell').textContent=f.goal===1?'Lift to finish':cue(m.o,f.goal)
+
  if(!f.running){
    f.running=true
    followFinger(f,performance.now())
@@ -710,14 +671,16 @@ function withdrawPart(m){
 }
 field.addEventListener('pointerup',ev=>{
  if(ev.pointerId===held){unhold();return}
- if(ev.pointerId===orbitTouch?.id){orbitTouch=null;return}
+ if(ev.pointerId===orbitTouch?.id)orbitTouch=null
+})
+padArea.addEventListener('pointerup',ev=>{
  const f=finger
  if(!f||ev.pointerId!==f.id)return
  // Some touchscreens deliver the final part of a stroke only at lift.
- if(f.xx!==ev.clientX-f.a.x-f.gripX||f.yy!==ev.clientY-f.a.y-f.gripY)dragTrace(ev)
+ dragTrace(ev)
  finger=null;f.up=true
  if(motion&&!f.started){
-   stop(true);notice('Drag from the ring towards the arrow.');return
+   stop(true);return
  }
  if(f.running&&f.goal<1&&sweeping(f.m.o))f.m.queued=f
  if(!f.running)followFinger(f,performance.now())
@@ -732,6 +695,8 @@ function interrupt(ev){
    else render()
  }
 }
+padArea.addEventListener('pointercancel',interrupt)
+padArea.addEventListener('lostpointercapture',interrupt)
 field.addEventListener('pointercancel',interrupt)
 field.addEventListener('lostpointercapture',interrupt)
 field.addEventListener('click',ev=>{
@@ -762,6 +727,7 @@ function extras(){
  let actions=''
  if(!listen&&s.done&&!ending())actions=btn('sampleResult','View this result','secondary')
  else if(o&&!listen&&!ending()&&!survey.on()&&!trial()){
+  if(!byButtons()&&s.id===1&&o.key==='print2')actions=btn('batch','Finish the last three prints','secondary')
   if(s.id===1&&o.key==='open')actions=btn('retry','Replay second print','secondary')
   const practise=!o.options&&o.index>0&&(sweeping(o)||!o.parallel&&['turn','wind','pluck','write','thread'].includes(o.kind))&&!o.key.startsWith('print')&&o.key!=='finish'
   if(byButtons()?practise:o.key==='clean')actions+=btn('againHere','Practise without advancing','secondary',s.travel?'disabled':'')
@@ -838,7 +804,7 @@ function preferences(){
  const range=(n,t,min=0,max=100)=>label(n,t,'<input type="range" data-pref="'+n+'" min="'+min+'" max="'+max+'" value="'+(n==='size'?opt.size:(opt[n]??.55)*100)+'">')
  modal('Sound & comfort',check('mute','Mute all sounds')+check('intimate','ASMR detail')+'<p class="soft">Hear the brush lift and the catch settle. For quiet between movements, turn off music and set room tone to zero. Switch off ASMR detail for the previous mix. <a href="listen.html?v=15" target="_blank" rel="noopener" style="color:inherit">Compare sounds</a></p>'+check('music','Background music')+range('volume','Music volume')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','More detail'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
  (!navigator.vibrate?'<p class="soft">Vibration is unavailable in this browser.</p>':'')+check('smooth','Soften scratches')+check('captions','Sound captions')+check('left','Left-handed tools')+check('buttons','Use large buttons for gestures')+check('guided','Skip fault finding')+check('closeup','Follow the wheels on stamp return')+label('pace','Movement','<select data-pref="pace">'+[['slow','Slow'],['extra','Extra slow'],['brisk','Moderate']].map(([k,t])=>'<option value="'+k+'" '+((opt.pace||'slow')===k?'selected':'')+'>'+t+'</option>').join('')+'</select>')+check('reduced','Reduce motion')+range('size','Text size',100,145)+
- '<p class="soft">Start on the green ring and follow the dots. Lift and regrip to continue a turn. For fittings, choose a position first, then guide the part into place. With large buttons enabled, hold the machine to pause a stroke. Progress stays in this browser.</p>'+(sandbox||hosted?'':offlineCard())+btn('dismiss','Done','primary'))
+ '<p class="soft">Move your thumb in the shaded area. Follow the hand and lift when the movement is complete. For fittings, choose a position first, then guide the part into place. With large buttons enabled, hold the machine to pause a stroke. Progress stays in this browser.</p>'+(sandbox||hosted?'':offlineCard())+btn('dismiss','Done','primary'))
  if(!sandbox&&!hosted)inspectCache()
 }
 panel.addEventListener('input',ev=>{
@@ -890,7 +856,7 @@ function tray(){
  '<div class="line">Surface <b>'+(s.parts.clean?'Clean':'Untreated')+'</b></div>'+
  [fit,position].map(d=>'<div class="line">'+d.label+' <b>'+esc(d.options[s.settings[d.key]]||'Unchecked')+'</b></div>').join('')+
  (o?'<p>'+esc(o.note)+'</p>':'')+
- '<p class="soft">Trace the path from the green ring. You can use large buttons instead in Sound &amp; comfort.</p>'+
+ '<p class="soft">Move with the hand in the shaded area. You can use large buttons instead in Sound &amp; comfort.</p>'+
  (s.tray.length?btn('inspectPart','Inspect '+j.part,'secondary'):'')+
  (historyPoint&&!s.done?btn('restore','Return to last good test','secondary'):'')+
  (practice?btn('home','Exit replay','primary'):btn('dismiss','Back to work','primary')))
@@ -959,7 +925,7 @@ document.addEventListener('click',ev=>{
   else{s.alt=1-(s.alt||0);s.angle=null;turning=false;render()}
  }
  if(k==='againHere'){hide();rehearsal()}
- if(k==='batch'&&o.key==='print2'){batch=true;auto(o)}
+ if(k==='batch'&&o.key==='print2'){hide();batch=true;auto(o)}
  if(k==='retry'){hide();auto({...j.steps[1],key:'retry'})}
  if(k.startsWith('opt'))choose(+k.slice(3))
  if(k==='custom')choose(2,$('labelText').value.replace(/[^a-z0-9 -]/gi,'').trim()||'BENCH')

@@ -1,13 +1,14 @@
 // Run against a local HTTP server with Playwright. Only isolated test saves are used.
 const assert = require('node:assert/strict')
 const {chromium} = require('playwright')
+const {gesture}=require('./pad-input.cjs')
 const base = process.env.STORY_URL || 'http://127.0.0.1:8124/'
 if (!['localhost','127.0.0.1'].includes(new URL(base).hostname)) throw Error('Use a local server')
 const key='still.test.4.story'
 const state = p => p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
 const core = d=>[d.state,d.past,d.last,d.album,d.end]
 const same = (a,b,n)=>assert.deepEqual(core(a),core(b),n)
-const go = (p,fresh=false)=>p.goto(base+'?qa=story&software'+(fresh?'&fresh':''),{waitUntil:'load',timeout:45000})
+const go = (p,fresh=false)=>p.goto(base+'?qa=story&software'+(process.env.STORY_LITE?'&lite':'')+(fresh?'&fresh':''),{waitUntil:'load',timeout:45000})
 async function click(p,...names){
   for(const name of names){
     const error=await p.evaluate(k=>{
@@ -178,15 +179,13 @@ async function musicOnly(p,seconds){
   console.log('Master gain observation',await p.evaluate(()=>window.scoreTrace()))
 }
 async function duck(p){
-  await p.locator('#guide:not([hidden])').waitFor()
-  const box=await p.locator('#knob').boundingBox()
-  const x=box.x+box.width*.5,y=box.y+box.height*.5
+  const {points:[start,partial]}=await gesture(p,[0,.35])
   await p.waitForFunction(()=>window.scoreTrace().level>.01)
   const level=await p.evaluate(()=>window.scoreTrace().level)
   const before=await state(p)
-  await p.mouse.move(x,y)
+  await p.mouse.move(...start)
   await p.mouse.down()
-  await p.mouse.move(x,y+14,{steps:3})
+  await p.mouse.move(...partial,{steps:3})
   await p.waitForFunction(l=>window.scoreTrace().level<.33*l,level)
   const quiet=await p.evaluate(()=>window.scoreTrace().level)
   await p.mouse.up()
@@ -197,6 +196,7 @@ async function duck(p){
 }
 async function run(browser) {
   const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+  const cdp=await p.context().newCDPSession(p)
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
@@ -223,6 +223,8 @@ async function run(browser) {
   let actions=0,mid,pending,finished,chapterCount=0
   const chapters=new Set()
   for(const j of jobs){
+    await cdp.send('HeapProfiler.collectGarbage')
+    if(process.env.VERBOSE)console.log('Job',j.id)
     const done=await repair(p,j,(d,o)=>{
       actions++
       if(j.id===11&&o.key==='clean')mid=d
@@ -339,6 +341,8 @@ async function run(browser) {
   await click(p,'direct')
   await screen(p)
   for(const j of jobs){
+    await cdp.send('HeapProfiler.collectGarbage')
+    if(process.env.VERBOSE)console.log('Job',j.id)
     await repair(p,j)
     if(j.id===20)break
     await click(p,'next')

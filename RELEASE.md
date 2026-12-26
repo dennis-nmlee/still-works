@@ -1,5 +1,21 @@
 # Still Works · Animated workshop
 
+## Hands clear of the work · version 17
+
+[Play](https://dennis-nmlee.github.io/still-works/?v=17) · [Handover](HANDOVER.md) · [Existing sound mix](SOUND.md#v16-dry-brushes-and-effects)
+
+Use the shaded area beside or below the machine. A hand shows which way to move. A short slide lowers the stamp. Rub back and forth to brush its wheels. Circle the centre to turn a crank. The pass count changes at each reversal. Large buttons remain an option under Sound & comfort. Find **Finish the last three prints** under More options during manual printing.
+
+The new tools appear during 54 actions across 20 machines. The stamp uses a setting stylus rendered in its original scene. The other 19 machines share moving 3D tools, including pliers, tweezers, a screwdriver, a suction lifter and probes. Handles and cranks still move directly. The audio, machine models, repair logic and save format are unchanged.
+
+### Checks before publication
+
+- Chromium desktop and emulated touch each completed 20 jobs, 287 steps, 365 drags, 60 cleaning passes and 60 reloads. Both matched v16 outcomes. Each rejected eight reversed gestures and 206 stray swipes and recovered from 40 incorrect trials and 41 wrong fits. Both runs preceded final tool and layout polish.
+- 361 repair states across nine viewports from 320×568 to 1366×900, including 568×320, gave 3,249 layouts with the gesture area clear of the machine. All eight hand cues animated. The input suite covered 12,996 strokes, 1,176 arc cases and 160 turns. Both hands, pen pressure, regripping and saved handwriting passed.
+- After polish, software and WebGL via SwiftShader rendered the 53 new real-time tool actions. `node tools17-test.mjs` sampled 72 tool actions including cleaning at 10,368 positions across both hands, three aspect ratios and two zooms. Every one of 4,320 mid-stroke projections put tool geometry in view. The stamp uses a separate [rendered sequence](stamp-setting.zip). Camera checks covered 152 returns.
+- Campaign peaks were −9.65 dBFS on desktop and −8.61 on touch. Both profiles decoded 137 sounds and passed 395 listening combinations each with a highest peak of −1.5 dBFS and no detected clipping. All 720 timing checks passed. Assisted brushing retains its 7.44 second travel.
+- Both scores, five chapters, two endings, earlier saves, replay, the album and local offline upgrade with 157 media files passed. Two Chromium runs crashed under concurrent load. Separate reruns of story and embedded layouts passed, with garbage collection between story jobs. Embedded sizes were 390×844, 844×390 and 960×600. Physical iPhone, Safari and human listening remain unverified.
+
 ## Dry brushes and easier gestures · version 16
 
 [Play](https://dennis-nmlee.github.io/still-works/?v=16) · [Listen](https://dennis-nmlee.github.io/still-works/listen.html?v=16) · [Audio measurements](SOUND.md#v16-dry-brushes-and-effects) · [Handover](HANDOVER.md)

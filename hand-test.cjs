@@ -1,9 +1,10 @@
 // Run with Playwright's Chromium and a local web server on port 8898.
 // Native Chromium touch input goes through hit testing, capture and pointer release.
 // The assisted stamp runs at ordinary speed. The campaign shortcuts button
-// animations but performs the fits, pen line and last gesture on the object.
+// animations but performs the fits, pen line and last gesture on the pad.
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
+const {gesture}=require('./pad-input.cjs')
 const base=process.env.HAND_URL||'http://127.0.0.1:8898/'
 assert.ok(['localhost','127.0.0.1'].includes(new URL(base).hostname),'Local test server required')
 const story='still.test.4.story',stamp='still.test.4.1'
@@ -48,25 +49,16 @@ async function exercise(browser){
    await click('dismiss')
    assert.equal((await read()).opt.buttons,use)
  }
- async function rail(positions){
-   await p.locator('#guide:not([hidden])').waitFor()
-   return p.locator('#rail').evaluate((e,positions)=>{
-     const l=e.getTotalLength(),m=e.getScreenCTM()
-     return positions.map(x=>{
-       const pt=e.getPointAtLength(l*x).matrixTransform(m)
-       return [pt.x,pt.y]
-     })
-   },positions)
- }
- async function trace(positions=[0,.28,.62,.98]){
-   const [first,...rest]=await rail(positions)
+ const path=async positions=>(await gesture(p,positions)).points
+ async function trace(positions){
+   const [first,...rest]=await path(positions)
    await down(...first)
    for(const point of rest)await move(...point)
  }
  const idle=()=>p.waitForFunction(()=>!document.querySelector('#controls.busy'))
  // Hold while an automatic stroke is in progress. There must be a single print.
  await p.goto(base+'?job=1&fresh&software')
- await p.locator('#action').waitFor()
+ await p.locator('[data-do=how]').waitFor()
  const [x,y]=await at()
  await click('how','buttonMode')
  await p.locator('[data-do=act]').tap()
@@ -99,7 +91,7 @@ async function exercise(browser){
   const picked=(await read()).state
   assert.equal(picked.pick?.slot,i,label+' fit selected')
   assert.deepEqual(picked.settings,state.settings,label+' selection committed prematurely')
-  await trace(op.kind==='dial'?[0,.2,.4,.6,.8,.985]:undefined)
+  await trace()
   assert.deepEqual((await read()).state.settings,state.settings,label+' committed before lift')
   await up();await idle()
   const after=await read(),s=after.state
@@ -141,22 +133,22 @@ async function exercise(browser){
  }
  async function interrupted(){
   penSeed=await read()
-  let [a,b,c]=await rail([0,.18,.39])
-  await down(...a);await move(b[0],b[1]-16);await move(c[0],c[1]-44);await up()
+  let [a,b,c]=await path([0,.18,.39])
+  await down(...a);await move(b[0],b[1]-10);await move(c[0],c[1]-24);await up()
   await idle()
   const part=(await read()).state
   assert.ok(part.travel>.25&&part.travel<.6&&!part.done)
   assert.ok(part.trace.at(-1)[1]<.4)
   await storyPage(false);await click('begin')
   assert.deepEqual((await read()).state.trace,part.trace)
-  ;[a,b]=await rail([part.travel,.52])
+  ;[a,b]=await path([part.travel,.52])
   await down(...a);await move(b[0],b[1]-9);await cancel();await idle()
   const cancelled=(await read()).state
   assert(!cancelled.done&&!cancelled.parts.finish)
   assert(cancelled.travel>=part.travel&&cancelled.travel<.6)
   assert.deepEqual(cancelled.trace.slice(0,part.trace.length-1),part.trace.slice(0,-1))
-  ;[a,b,c]=await rail([cancelled.travel,.67,.99])
-  await down(...a);await move(b[0],b[1]+31);await move(c[0],c[1]+56);await up();await idle()
+  ;[a,b,c]=await path([cancelled.travel,.67,.99])
+  await down(...a);await move(b[0],b[1]+16);await move(c[0],c[1]+28);await up();await idle()
   const line=await checkLine()
   assert.deepEqual(line.slice(0,part.trace.length-1),part.trace.slice(0,-1))
   assert.ok(line.at(-1)[1]>.55)
@@ -202,6 +194,7 @@ async function exercise(browser){
   }
   assert.ok((await read()).state.done,'Job '+j.id+' functional test')
   console.log('Job '+j.id+' passed')
+  await session.send('HeapProfiler.collectGarbage')
   if(j.id!==20){
    await click('next')
    if(j.id%4===0)await click(j.id===4?'bench':'enter')
@@ -228,11 +221,11 @@ async function exercise(browser){
  await p.goto(base+'README.md')
  await p.evaluate(([key,db])=>localStorage.setItem(key,JSON.stringify(db)),[story,penSeed])
  await storyPage(false);await click('begin')
- const [[cx,cy],[x1,y1]]=await rail([0,1])
+ const [[cx,cy],[x1,y1]]=await path([0,1])
  await down(cx,cy)
  for(let i=1;i<=96;i++)await move(cx+(x1-cx)*i/130,cy)
  await move(cx+(x1-cx)*.81,cy+18)
- await move(x1,y1+38)
+ await move(x1,y1+26)
  await up();await idle()
  const line=await checkLine()
  assert.ok(Math.abs(line[40][1]-.5)<.01&&line.at(-1)[1]>.57,'Late change lost on a long stroke')

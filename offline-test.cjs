@@ -16,19 +16,20 @@ assert(['localhost','127.0.0.1'].includes(new URL(base).hostname))
  // Start on a static file so the game cannot install its worker before the migration fixture.
  await p.goto(base+'OFL.txt')
  await p.evaluate(async()=>{
-   const old=await caches.open('still-works-15')
+   const old=await caches.open('still-works-16')
    const sample=await fetch('detail1.mp3')
    if(!sample.ok)throw Error('Missing migration fixture')
    await old.put('detail1.mp3',sample.clone())
+   await old.put('sw-track-reset0.webp',await fetch('sw-track-reset0.webp'))
    await old.put('m2.webp',await fetch('m2.webp'))
    await old.put('near1.mp3',sample.clone())
    await old.put('workshop1.mp3',sample)
  })
- await p.goto(base+'?v=16')
+ await p.goto(base+'?v=17')
  await p.waitForFunction(()=>navigator.serviceWorker.controller!=null)
  const migrated=await p.evaluate(async()=>{
-   const cache=await caches.open('still-works-16')
-   return [await caches.has('still-works-15'),!!await cache.match('detail1.mp3'),!!await cache.match('workshop1.mp3'),!!await cache.match('near1.mp3'),!!await cache.match('m2.webp')]
+   const cache=await caches.open('still-works-17')
+   return [await caches.has('still-works-16'),!!await cache.match('detail1.mp3'),!!await cache.match('workshop1.mp3'),!!await cache.match('near1.mp3'),!!await cache.match('m2.webp')]
  })
  assert.deepEqual(migrated,[false,true,false,false,true])
  await tap('direct')
@@ -53,9 +54,10 @@ assert(['localhost','127.0.0.1'].includes(new URL(base).hostname))
  await tap('act')
  await p.waitForFunction(()=>JSON.parse(localStorage['still.workshop.4']).state.parts.again)
  const stats=await p.evaluate(async()=>{
-  const keys=await (await caches.open('still-works-16')).keys()
+  const keys=await (await caches.open('still-works-17')).keys()
   const files=keys.filter(r=>/\.(webp|mp3|woff2)$/.test(r.url))
   const paths=new Set(files.map(req=>new URL(req.url).pathname.split('/').pop()))
+  if(!paths.has('sw-track-setting0.webp')||paths.has('sw-track-reset0.webp'))throw Error('Incorrect setting atlas')
   for(const id of [1,2,3,5,8,9,10,12,13,14,15,17,18,19]){
     if(!paths.has('brush16-'+id+'.mp3'))throw Error('Missing dry brush '+id)
   }

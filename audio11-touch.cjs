@@ -1,7 +1,8 @@
-// Serve this directory locally. Playwright drives the actual SVG guide with
+// Serve this directory locally. Playwright drives the actual gesture pad with
 // Chromium touch input. No game overrides, speed changes or microphone.
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
+const {gesture}=require('./pad-input.cjs')
 const base=process.env.HAND_URL||'http://127.0.0.1:8898/'
 assert.ok(['localhost','127.0.0.1'].includes(new URL(base).hostname))
 async function check(browser,id){
@@ -40,13 +41,7 @@ async function check(browser,id){
   const read=()=>p.evaluate(i=>JSON.parse(localStorage['still.test.4.'+i]).state,id)
   const tap=key=>p.locator('[data-do="'+key+'"]').tap()
   async function trace(){
-   const pts=await p.locator('#rail').evaluate(e=>{
-    const length=e.getTotalLength(),m=e.getScreenCTM()
-    return Array.from({length:12},(_,i)=>{
-     const pt=e.getPointAtLength(length*i/11).matrixTransform(m)
-     return [pt.x,pt.y]
-    })
-   })
+   const {points:pts}=await gesture(p,Array.from({length:12},(_,i)=>i/11))
    await touch('touchStart',pts[0])
    for(const pt of pts.slice(1)){
     await touch('touchMove',pt)
