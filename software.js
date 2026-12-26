@@ -3,7 +3,7 @@
 // fragment wins in a reciprocal depth buffer, including on intersecting parts.
 import {Radiance,access,ground,readProbe} from './radiance.js?v=14'
 import {Assembly,shape,aim,point,unit} from './lathe.js?v=8'
-import {followLens,orient,build,repairTool,WorkshopCamera,changedScene} from './workshop.js?v=18'
+import {followLens,orient,build,repairTool,WorkshopCamera,changedScene} from './workshop.js?v=19'
 
 const {sin,cos,sqrt,abs,min,max,ceil,floor}=Math
 const sun=unit([-.575,.707,.412]),light=aim(sun,[0,0,0])

@@ -1,7 +1,8 @@
 import {jobs} from './jobs.js?v=14'
-import {BenchAudio} from './audio.js?v=16'
+import {BenchAudio} from './audio.js?v=19'
 import {runKey,listeningState} from './listening.js?v=14'
 import {view,dial} from './engine.js?v=14'
+import {toolMotion} from './tool-motion.js?v=19'
 import {cleanTime,strokes} from './strokes.js?v=18'
 import {$,tile} from './ui.js?v=5'
 
@@ -244,8 +245,8 @@ function sweepContact(e,p,dt){
 // compresses the paper briefly before its return. Other springs release
 // immediately. Every pass crosses the physical stop, even on a slow frame.
 function duration(id,o){
- if(o.key==='clean')return cleanTime
- if(o.key==='fixed')return id===1?1590:o.kind==='fit'?2380:o.kind==='thread'?2800:2360
+ const sequence=toolMotion(id,o.key)
+ if(sequence)return sequence.assisted
  return ({1:2920,2:5160,5:4450,6:6300,13:3870})[id]||(o.kind==='press'?2180:2800)
 }
 function stop(clear=false){
@@ -321,13 +322,18 @@ async function play(i,compare=false){
   }
   settings()
   if(!sound.unlock())throw Error('No audio')
-  const [pack]=await Promise.all([sound.prepare(id),quiet])
+  // Network delays must not strand the listening bench in its loading state.
+  // After a short wait the same motion can use the local resonators.
+  let timer
+  const timeout=new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1250)})
+  const [pack]=await Promise.all([Promise.race([sound.prepare(id),timeout]),quiet])
+  clearTimeout(timer)
   if(token!==generation)return
-  if(!pack)throw Error('No material sounds')
   const e={...view(s,o),key,good:!bad,part:o.label,mode:'all',x:.5,force:.35,speed:.25,dir:1}
   if(sweep)sweepContact(e,0,0)
   if(id===1&&o.kind==='press'){e.wheels=bad?2:3;e.staged=true}
-  $('read').textContent=studies[id][2+i]
+  const loaded=sound._pack(id)
+  $('read').textContent=pack||loaded?.handling||(sweep&&loaded?.dry)?studies[id][2+i]:'Recording unavailable. Playing the simulated sound.'
   if(compare)Object.assign(sound,take,{takes:{...take.takes}})
   sound.lastTap=-1
   last=e

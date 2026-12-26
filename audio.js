@@ -1,3 +1,4 @@
+import {toolMotion} from './tool-motion.js?v=19'
 import {jobs} from './jobs.js?v=14'
 import {drumAngle,contactAt,pinLanes} from './hands.js?v=14'
 /**
@@ -292,30 +293,43 @@ function fetchWorkshop(id,ctx,near){
     // Fetch only the current machine's dry brush. The original eight
     // seconds remain available in the main pack, even offline after v15.
     if(near&&jobs[id].steps.some(o=>o.kind==='brush'))row.hair=soundBytes('brush16-'+id);
-    row.bytes=soundBytes(token).then(data=>{
-      if(!data&&library.get(token)===row)library.delete(token);
-      return data;
-    });
+    row.bytes=soundBytes(token);
     library.set(token,row);
     while(library.size>2)library.delete(library.keys().next().value);
   }
   if(!ctx)return row.bytes;
+  // Retry a missing main take on a later gesture. Retain a usable dry
+  // brush while the rest of its pack is unavailable.
+  if(row.partial&&Date.now()>=row.retryAt){
+    row.partial=false;row.ready=null;row.bytes=soundBytes(token);
+  }
   if(!row.ready){
     const decode=bytes=>bytes?.then(data=>data&&ctx.decodeAudioData(data)).catch(()=>null);
     const hair=decode(row.hair);
     row.ready=decode(row.bytes).then(async buf=>{
       row.bytes=row.hair=null;
-      if(!buf||buf.duration<10.8)return null;
+      if(!buf||buf.duration<10.8)buf=null;
       // A slow optional layer must never hold up a mechanism or restart a stroke.
-      row.pack=extract(ctx,buf,near,id);
+      if(buf){
+        const main=extract(ctx,buf,near,id);
+        if(row.pack?.dry){
+          const {brush,passes,dry}=row.pack;
+          Object.assign(main,{brush,passes,dry});
+        }
+        row.pack=main;
+      }
       const take=await hair;
       if(take?.duration>=7.96){
         const brush=stereoBand(ctx,take,.055,7.95,.104);
-        Object.assign(row.pack,{brush,passes:rotations(ctx,brush),dry:true});
+        Object.assign(row.pack??={studio:near},{brush,passes:rotations(ctx,brush),dry:true});
+      }
+      if(!buf&&row.pack){
+        row.partial=true;row.retryAt=Date.now()+3000
+        return null
       }
       return row.pack;
     }).catch(()=>null).then(data=>{
-      if(!data&&library.get(token)===row)library.delete(token);
+      if(!data&&!row.partial&&library.get(token)===row)library.delete(token);
       return data;
     });
   }
@@ -519,6 +533,60 @@ function brushLoad(e){
   }
   return .98+pinch*(e.clean?.06:.16);
 }
+// Close contact of the implement, separate from the mechanism it moves.
+// Each row specifies the working tip, the yielding grip, two friction
+// bands (Hz), texture level and amount of recorded handling. No free ticks.
+const implementsAtBench={
+  pick:     ['pin','ferrule',  2680,760,.046,.079],
+  fork:     ['brass','leaf',   1960,550,.053,.075],
+  stylus:   ['hard','felt',    1540,470,.040,.083],
+  tweezers: ['leaf','spring',  2240,695,.044,.073],
+  pliers:   ['iron','hinge',   1460,420,.066,.080],
+  driver:   ['steel','walnut', 1640,490,.052,.083],
+  setter:   ['shoe','rubber',  1250,370,.066,.076],
+  probe:    ['ferrule','felt', 1820,610,.055,.079],
+  cup:      ['rubber','felt',   830,315,.075,.090],
+  hook:     ['twine','needle', 2460,630,.048,.078],
+  blade:    ['seam','fabric',  2760,710,.048,.064],
+  pencil:   ['woodchip','paper',2350,600,.034,.038],
+  brush:    ['dust','brass',   2690,720,.016,0],
+  cloth:    ['fabric','twill', 1290,450,.028,0]
+}
+// Irregular clusters of tiny stick/slip impulses. Excite both sides of
+// the contact. Different tips slide, chatter or yield at different rates.
+const catchesPerSecond={pick:126,fork:105,stylus:195,tweezers:92,pliers:84,
+  driver:164,setter:72,probe:98,cup:58,hook:168,blade:310,pencil:380}
+function friction(ctx,id,tool,frequency,base){
+  const rate=ctx.sampleRate,n=Math.round(rate*1.73),r=rng(id*713+frequency*13|0)
+  const buffer=ctx.createBuffer(1,n,rate),wave=buffer.getChannelData(0)
+  const force=new Float32Array(n),density=catchesPerSecond[tool]
+  for(let i=0;i<n;){
+    const soft=tool==='cup'||tool==='setter'
+    const len=Math.ceil((.00024+r()**2*.0014)*rate*(soft?2:1))
+    const load=(.15+.85*r()**2)*(.65+.35*Math.sin(i/rate*34+id))
+    for(let j=0;j<len&&i+j<n;j++)force[i+j]+=load*(2*r()-1)*(1-j/len)**2
+    i+=Math.max(1,Math.round(rate*(.09+2.73*r()**2)/density))
+  }
+  colour(force,wave,rate,base,1.65,.55)
+  colour(force,wave,rate,frequency,2.35,.49)
+  colour(force,wave,rate,resonators[join[id]][0],2.1,.32)
+  for(let j=0;j<rate*.006;j++){
+    wave[j]*=j/(rate*.006)
+    wave[n-1-j]*=j/(rate*.006)
+  }
+  level(wave,.085,.68)
+  return buffer
+}
+function toolLoad(e,tool){
+  const p=e.p
+  if(tool==='brush'||tool==='cloth')return Math.abs(Math.sin(3*Math.PI*p))**.67*brushLoad(e)
+  const edge=e.kind==='press'?p:Math.min(p,1-p)
+  const pressure=bound((edge-.085)/.125)
+  if(tool==='stylus')return bound((Math.min(p,Math.abs(p-.5),1-p)-.065)/.08)
+  if(tool==='probe'&&e.kind!=='press')return pressure*(1-.94*Math.sin(Math.PI*bound((p-.47)/.2)))
+  if(tool==='setter')return pressure*(1-.32*Math.sin(Math.PI*bound((p-.62)/.22)))
+  return pressure
+}
 function normalize(e) {
   return {...e,key:opKey(e),p:bound(e.p),x:bound(e.x??.5),speed:bound(e.speed??.55),dir:e.dir===-1?-1:1,force:bound(e.force??.5),mode:e.mode||'all'};
 }
@@ -526,6 +594,40 @@ function envelope(param,now,value,duration=.018) { param.setTargetAtTime(value,n
 function hold(param,t) {
   if(typeof param.cancelAndHoldAtTime==='function') param.cancelAndHoldAtTime(t);
   else {const v=param.value; param.cancelScheduledValues(t);param.setValueAtTime(v,t)}
+}
+// The original lookahead guard stays in front of both paths. Browsers
+// without AudioWorklet and the first moments of startup use a second
+// native peak guard, with the makeup cancelled to retain quiet details.
+function protect(c,input,output){
+  const guard=c.createDynamicsCompressor(),native=c.createGain()
+  guard.threshold.value=-5.5;guard.knee.value=0;guard.ratio.value=20
+  guard.attack.value=0;guard.release.value=.04
+  const unity=10**(.6*guard.threshold.value*(1-1/guard.ratio.value)/20)
+  native.gain.value=unity
+  input.connect(guard).connect(native).connect(output)
+  if(!c.audioWorklet||!globalThis.AudioWorkletNode)return Promise.resolve(false)
+  return c.audioWorklet.addModule(new URL('./ceiling.js?v=19',import.meta.url)).then(()=>{
+    if(c.state==='closed')return false
+    const limiter=new AudioWorkletNode(c,'still-works-ceiling',{outputChannelCount:[2]})
+    const wet=c.createGain()
+    wet.gain.value=0
+    input.connect(limiter).connect(wet).connect(output)
+    limiter.onprocessorerror=()=>{
+      const t=c.currentTime
+      wet.gain.cancelScheduledValues(t);native.gain.cancelScheduledValues(t)
+      wet.gain.setValueAtTime(0,t);native.gain.setValueAtTime(unity,t)
+    }
+    if(typeof c.startRendering==='function'){
+      native.gain.value=0;wet.gain.value=1
+    }else{
+      // Prime the delay line first, then crossfade at matched latency.
+      const t=c.currentTime+.025
+      wet.gain.setValueAtTime(0,t);native.gain.setValueAtTime(unity,t)
+      wet.gain.linearRampToValueAtTime(1,t+.025)
+      native.gain.linearRampToValueAtTime(0,t+.025)
+    }
+    return true
+  }).catch(()=>false)
 }
 export class BenchAudio {
   constructor({context=null,clock=null}={}) {
@@ -594,7 +696,9 @@ export class BenchAudio {
     guard.attack.value=0;guard.release.value=.04;
     trim.gain.value=10**(.6*guard.threshold.value*(1-1/guard.ratio.value)/20);
     const output=c.createGain();output.gain.value=0;
-    this.tone.connect(filter).connect(comp).connect(master).connect(guard).connect(trim).connect(output).connect(c.destination);
+    this.tone.connect(filter).connect(comp).connect(master).connect(guard).connect(trim);
+    this.ceilingReady=protect(c,trim,output);
+    output.connect(c.destination);
     this.output=output;
     // +1.214 dB for the three effects buses only. Room and score join later.
     const effects=c.createGain();effects.gain.value=1.15;
@@ -776,6 +880,100 @@ export class BenchAudio {
     if(id===15&&idx===0&&!faulty)hit('drive','ring',.051,.129,1.18);
     if(id===17&&idx===2&&!faulty)hit('drive','buckle',.067,.157,1.28);
   }
+  // Excite the tip against the material and the hand against the handle
+  // independently. Keep the dry brush recording clear of handling bumps.
+  _implement(e,noise,detail,handling,pan,pack){
+    const motion=toolMotion(e.id,e.key)
+    if(!motion)return
+    const {tool}=motion,[,,hz,lower,grain,bed]=implementsAtBench[tool]
+    const c=this.context,[body,panel]=caseModes[e.id]
+    const mix=c.createGain(),tip=c.createBiquadFilter(),heel=c.createBiquadFilter()
+    mix.gain.value=0
+    const send=(src,f,frequency,q,level)=>{
+      f.type='bandpass';f.frequency.value=frequency;f.Q.value=q
+      const g=c.createGain();g.gain.value=level
+      src.connect(f).connect(g).connect(mix)
+    }
+    const frequency=hz*.8+.2*panel
+    const base=lower*.64+body*.36,density=catchesPerSecond[tool]
+    const air=grain*(density?.15:.48)
+    send(noise,tip,frequency,1.22,air)
+    send(noise,heel,base,.78,air*.75)
+    let slide
+    if(density){
+      const textures=this.textures??=new Map(),key=e.id+'-'+tool
+      if(!textures.has(key)){
+        textures.set(key,friction(c,e.id,tool,frequency,base))
+        if(textures.size>10)textures.delete(textures.keys().next().value)
+      }
+      slide=this._track(c.createBufferSource())
+      slide.buffer=textures.get(key)
+      slide.loop=true
+      const level=c.createGain()
+      level.gain.value=grain*(tool==="driver"&&e.id===16?.74:1.17)
+      slide.connect(level).connect(mix)
+      slide.start(this.time,e.p*slide.buffer.duration)
+    }
+    // Existing stereo handling has the specific grain of the machine.
+    // A low, broad body band fills the gaps between its discrete seats.
+    if(handling&&detail&&bed){
+      const floor=c.createBiquadFilter()
+      send(detail,floor,.72*panel+.28*lower,.74,bed*(pack.studio?.28:.21))
+    }
+    mix.connect(pan||this.bus.contact)
+    return {mix,tip,frequency,tool,slide}
+  }
+  _toolTravel(e,d,t,grace,speed,ridges,back){
+    const {mix,tip,frequency,tool,slide}=d.tool,load=toolLoad(e,tool)
+    // The short grip movement at approach and withdrawal is quieter
+    // than the tool bearing on the work. Pause even if pointerup is lost.
+    const edge=Math.min(e.p,1-e.p)
+    const grip=d.cleaning?0:.27*bound(edge/.08)*(1-.7*load)
+    const peak=(u,w)=>Math.exp(-(((e.p-u)/w)**2))
+    // Lean in, draw the part home, unload. The driver takes up torque
+    // progressively while spring jaws have a short squeeze at each end.
+    const bite=tool==='driver'?.42+.53*e.p+.17*Math.cos(28*e.p):
+      tool==='tweezers'||tool==='pliers'?.27+.78*peak(.235,.08)+.48*peak(.52,.13)+.67*peak(.78,.08):
+      .34+.67*peak(.21,.09)+.42*peak(.42,.085)+.61*peak(.705,.13)
+    if(slide)envelope(slide.playbackRate,t,(.73+.39*speed+.13*e.force+.09*ridges)*(back?.92:1),.032)
+    const body=(load*(slide?bite:1)+grip)*(.62+.61*Math.sqrt(speed))*(.84+.32*e.force)
+    const volume=body*(1+.19*ridges)*(back?.82:1)*(this.opt.smooth?.72:1)
+    hold(mix.gain,t)
+    envelope(mix.gain,t,volume,.016)
+    envelope(mix.gain,t+grace,0,.013)
+    envelope(tip.frequency,t,frequency*(.84+.28*speed+.14*e.force+.06*ridges),.034)
+  }
+  _toolClicks(e,g,at){
+    const motion=toolMotion(e.id,e.key)
+    if(!motion||e.key==='clean'||e.inspect)return
+    const {tool,brace}=motion,[tip,grip]=implementsAtBench[tool]
+    const forward=e.p>g.p
+    // Let the springs in the real ratchet, cutter and pencil lead.
+    // A retreat cannot report a new engagement or successful fit.
+    if(e.id===16&&tool==='driver'||tool==='pencil'||tool==='blade')return
+    const tap=(p,name,gain,rate=1)=>at(p,name,gain*(forward?1.52:.94),'contact',rate)
+    if(tool==='stylus'){
+      for(const pos of [.13,.63]){
+        tap(pos,tip,.067,1.05)
+        tap(pos+.235,grip,.044,.89)
+      }
+      return
+    }
+    if(brace){
+      tap(e.id===1?.12:.105,implementsAtBench[brace][0],.060,.83)
+      tap(.90,implementsAtBench[brace][1],.051,.84)
+    }
+    const pinch=tool==='tweezers'||tool==='pliers'
+    if(pinch)tap(.145,grip,.059,.91)
+    tap(pinch?.224:.194,tip,.075)
+    if(e.kind==='press')return
+    if(tool==='probe'){
+      tap(.465,grip,.050,.86)
+      tap(.665,tip,.069,1.11)
+    }
+    if(tool==='cup')tap(.72,'rubber',.068,.78)
+    tap(pinch?.824:.805,grip,pinch?.063:.052,1.08)
+  }
   _drag(e){
     const c=this.context,t=this.time,mat=material(e),[centre,q,gain]=surface[mat];
     const [cells,depth,undertone,volume,width]=weave[mat];
@@ -890,13 +1088,15 @@ export class BenchAudio {
         machine&&e.id===6&&pack.handling?.09*Math.sin(take*1.63)+.09:(take-1)*1.859;
       detail.start(t,(e.p*clip.duration+offset)%clip.duration);
     }
-    return {noise,filter,mix,detail,nap,drift,dry,handling,writing,rotor,cleaning,machine,freq,gain,pan,
+    const tool=this._implement(e,noise,detail,handling,pan,pack);
+    return {noise,filter,mix,detail,nap,drift,dry,handling,writing,rotor,cleaning,machine,freq,gain,pan,tool,
       mat,cells,depth,texture,undertone,width};
   }
   _silence(t) {
     const d=this.g?.drag;if(!d)return;
     hold(d.mix.gain,t);envelope(d.mix.gain,t,0,.014);
-    d.noise.stop(t+.125);d.detail?.stop(t+.125);d.nap?.stop(t+.125);this.g.drag=null;
+    if(d.tool){hold(d.tool.mix.gain,t);envelope(d.tool.mix.gain,t,0,.012)}
+    d.tool?.slide?.stop(t+.125);d.noise.stop(t+.125);d.detail?.stop(t+.125);d.nap?.stop(t+.125);this.g.drag=null;
   }
   touch(event) {
     const e=normalize(event),[shell,grip]=profiles[e.id]||profiles[1];
@@ -934,6 +1134,7 @@ export class BenchAudio {
       this._hit(e,bus,name,level,delay,rate);
     };
     if(kind==='cloth'||kind==='brush')return;
+    this._toolClicks(e,g,at);
     if(this.opt.intimate&&key==='fixed'){
       for(const [place,mat,weight] of seats[id][1]){
         at(place,mat,forward?weight:weight*.73,'contact',forward?1:.83);
@@ -1132,8 +1333,9 @@ export class BenchAudio {
       // original surface at the stopped position, even after a long hold.
       // A late download may join an active stroke here, never by itself.
       const prior=g.drag;
-      if(prior&&
-        (t-g.t>.26||(!prior.rotor&&!prior.detail&&this._pack(e.id))))this._silence(t);
+      const pack=this._pack(e.id)
+      if(prior&&(t-g.t>.26||!prior.rotor&&!prior.detail&&(pack?.handling||prior.cleaning&&pack?.brush)||
+        e.kind==='brush'&&!prior.dry&&pack?.dry))this._silence(t);
       const d=g.drag||=this._drag({...e,p:g.p});
       const rough=!e.clean&&!e.good,drag=rough?1.065:1;
       const friction=d.cleaning||e.kind==='write';
@@ -1216,6 +1418,7 @@ export class BenchAudio {
       // stopped finger rapidly fades out even with a missing pointerup.
       const grace=Math.max(d.cleaning?.058:.045,Math.min(.15,t-g.t)*1.15);
       envelope(d.mix.gain,t+grace,0,d.cleaning?.021:.015);
+      if(d.tool)this._toolTravel(e,d,t,grace,speed,ridges,delta<0);
       const grain=(1+.041*Math.sin(e.p*47)+.024*Math.sin(e.p*81)+scale*.17*ridges)*dryNib;
       const rel=(.77+.33*speed+.13*load)*(delta<0?.93:1);
       envelope(d.texture.frequency,t,d.undertone*rel*grain,.028);

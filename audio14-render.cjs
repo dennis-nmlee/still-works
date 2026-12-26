@@ -71,6 +71,7 @@ async function main(){
        }
        a.release(e)
       }
+      await a.ceilingReady
       const audio=await ctx.startRendering(),L=audio.getChannelData(0),R=audio.getChannelData(1)
       const output=new Int16Array(L.length*2)
       for(let i=0;i<L.length;i++){
@@ -85,7 +86,7 @@ async function main(){
     },{id,profile:process.env.PROFILE||'balanced',smooth:process.env.SMOOTH==='1',intimate:process.env.INTIMATE!=='0',reps:Number(process.env.REPS||5),hz:Number(process.env.HZ||32000),rate:Number(process.env.RATE||1)})
     fs.writeFileSync(path.join(dest,id+'.json'),JSON.stringify(out))
     console.log('Rendered',id,out.key,out.reps,out.events.good.length,out.events.bad.length,out.peak.toFixed(3))
-    if(out.invalid||out.peak>=1)throw Error('Non-finite or clipped peak')
+    if(out.invalid||out.peak>.9)throw Error('Non-finite or above 90% ceiling')
    }
    await p.close()
   }

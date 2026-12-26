@@ -1,6 +1,6 @@
 import {jobs} from './jobs.js?v=14'
 import {create,pilot,pad,clone,operations,step,act,dial,view,commit,increment,calibrated,coupled,hints,colors} from './engine.js?v=14'
-import {BenchAudio} from './audio.js?v=16'
+import {BenchAudio} from './audio.js?v=19'
 import {draw} from './mechanism.js?v=14'
 import {$,btn,icon,esc,tile,modal,photograph,load} from './ui.js?v=5'
 import {record} from './record.js?v=5'
@@ -8,10 +8,10 @@ import {record} from './record.js?v=5'
 import {createStory,after} from './story.js?v=16'
 import {panBench,snapshot} from './travel.js?v=8'
 import {turns as rotate,phaseAt,regrip,fitting,lineTo,flourish} from './hands.js?v=14'
-import {offlineCard,inspectCache,saveAll} from './offline.js?v=18'
+import {offlineCard,inspectCache,saveAll} from './offline.js?v=19'
 import {Score} from './score.js?v=9'
 import {listeningLayers,listeningParts,runKey,listeningState} from './listening.js?v=14'
-import {inspection,notes} from './inspect.js?v=14'
+import {inspection,notes} from './inspect.js?v=19'
 import {probes} from './probes.js?v=14'
 const hosted=window.self!==window.top||document.documentElement.hasAttribute('data-embedded')
 const params=new URLSearchParams(location.search)
@@ -32,6 +32,8 @@ let s=db.state,opt=db.opt,listen=null,practice=false,past=db.past,historyPoint=d
 let audio=new BenchAudio(), panel=$('panel'),cv=$('mechanism'),ctx=cv.getContext('2d'),field=$('object')
 import {decisions,needsDecision,chooseRepair} from './decisions.js?v=14'
 import {direction,prompt,cleanTime,sweeping,strokes,grip,follow} from './strokes.js?v=18'
+import {sweepPoint,toolMotion,toolTime} from './tool-motion.js?v=19'
+import {contact} from './tools17.js?v=19'
 import {makeGuide,lap} from './guide.js?v=18'
 const padArea=$('guide'),guide=makeGuide(padArea)
 const trial=()=>!listen&&!ending()&&needsDecision(s)
@@ -78,7 +80,8 @@ function instructions(o){
 
 const score=new Score(audio,notice)
 let story
-const survey=inspection({field,audio,score,state:()=>s,options:()=>({...opt,fast}),save,render,
+const testOp=()=>dial(s,({2:'trace',7:'testfeed',8:'spool',11:'trace'})[s.id]||'probe')||current()
+const survey=inspection({field,audio,score,tool:()=>toolMotion(s.id,testOp()?.key),state:()=>s,options:()=>({...opt,fast}),save,render,
  available:()=>!listen&&!opt.guided&&!s.survey?.bypass,
  unlock:()=>{score.allow();audio.unlock();setScore()},
  finish:i=>{
@@ -87,8 +90,7 @@ const survey=inspection({field,audio,score,state:()=>s,options:()=>({...opt,fast
   s.angle=null;render()
  },
  paint:(p,i,load)=>{
-  const tests=[null,'probe','trace','probe','probe','probe','probe','testfeed','spool','probe','probe','trace','probe','probe','probe','probe','probe','probe','probe','probe','probe']
-  const op=dial(s,tests[s.id])||current()
+  const op=testOp()
   const u=s.id===1?p*.16:Math.min(p*.71,load*.4+p*.37)
   paint(u,s.phase+u,op)
  }
@@ -131,8 +133,8 @@ function progress(){
  return (listen?'Listening':practice?'Replay':sandbox?'Practice':s.done?'Restored':'Job')+' '+pad(s.id)+' / 20 <b aria-label="'+n+' of '+j.steps.length+'">'+j.steps.map((o,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</b>'
 }
 import {Stamp} from './stamp.js?v=18'
-import {Bench} from './workshop.js?v=18'
-import {Software} from './software.js?v=18'
+import {Bench} from './workshop.js?v=19'
+import {Software} from './software.js?v=19'
 let stage,soft,turning=false,orbitTouch=null,rendererId=0,queuedAction
 const strip=$('print'),live=$('live'),fallback=$('soft'),press=$('press')
 function refresh(){const m=motion;if(!m)paint();else if(finger)paint(m.p,m.phase,m.o,m.v)}
@@ -380,21 +382,30 @@ const bound=n=>Math.max(0,Math.min(1,n))
 const positionBar=n=>{$('track').style.transform='scaleX('+n+')'}
 const byHand=o=>!!o?.options&&o.key!=='style'&&!!o.wrong
 const guidedLine=o=>s.id===4&&o?.key==='finish'
-const quiet=o=>o.key==='tuck'
-// The microphone follows the contact patch, never the gesture guide. These
-// spans match repairTool in workshop.js, excluding the lift off the surface.
-const sweepWidth={3:.29,4:.55,5:.32,6:.4,7:.45,9:.40,11:.51,14:.62,16:.62,19:.56,20:.67}
+// The stereo position follows the working end on the bench, even with
+// an off-centre grip. The stamp camera projects points on its 480×600 plate.
+function toolPan(m,p){
+ const {v,o,e,choice}=m
+ if(v.id===1){
+  const a=v.settings.aligned===1?302:236,b=e.good?170:302
+  const u=bound((p-.2)/.6)
+  const xy=o.key==='fixed'?[150,343]:o.key==='preset'?[318,450]:[a+(b-a)*u*u*(3-2*u),120]
+  return stampView.project?.(xy)?.[0]??.5
+ }
+ const cam=lens()
+ const pose=contact({...e,state:v,p,choice,left:opt.left,wrong:o.key==='fixed'||o.key==='aligned'?!e.good:false})
+ const pos=pose?.tip||cam?.target
+ return pos&&cam?.project?cam.project(pos)[0]:.5
+}
 function sweepContact(m,p,elapsed){
  const {e}=m,theta=p*strokes*Math.PI,touch=Math.sin(theta),weight=Math.abs(touch)
- const travel=-.5*Math.cos(theta),vertical=e.id===16,cam=(forceSoft?soft:stage)?.cam
+ const travel=-.5*Math.cos(theta),vertical=e.id===16,cam=lens()
  let point
  if(e.id===1){
    // The bristles in the stamp atlas run from x=118 to 434 at native size.
    point=stampView.project?.([276+316*travel,313])
  }else if(cam?.target){
-   const [x,y,z,r]=cam.target
-   point=cam.project([x+(vertical?.095*Math.sin(theta*3):travel*r*(sweepWidth[e.id]||.68)),
-     y+.023+.043*(1-weight)+(vertical?travel*r*.85:0),z+.03+.03*touch])
+   point=cam.project(sweepPoint(e.id,p,cam.target))
  }
  e.x=Number.isFinite(point?.[0])?bound(point[0]):.5+(vertical?0:.45*travel)
  // Unload at each reversal. Smooth velocity over a few frames so uneven
@@ -409,11 +420,16 @@ function start(o,choice,x=.5,name=''){
  if(motion||!o||survey.on()||trial())return
  if(turning||s.angle!=null){turning=false;s.angle=null;render()}
  score.allow();audio.unlock();setScore();score.touch(true)
- const v=visibleState(o),e={...view(v,o,s.travel),key:o.key,part:o.label,mode:listen?.mode||'all',x,force:.35,dir:1,speed:.25}
+ const v=visibleState(o),e={...view(v,o,s.travel),key:o.key,part:o.label,mode:o.key==='tuck'?'contact':listen?.mode||'all',x,force:.35,dir:1,speed:.25}
  if(o.options&&o.wrong)e.good=choice===o.right
  // The replay starts with the part still in the tray. Let the selected
  // comparison determine how it lands, just as a campaign choice does.
- if(listen&&o.key==='fixed')e.good=!listen.bad
+ if(listen&&o.key==='fixed'){
+  e.good=!listen.bad
+  // The replay uses the same physical settings as a real fit. In particular
+  // the mechanisms on jobs 8–13 only move when a slot has been selected.
+  choice=e.good?o.right:(o.right===0?1:0)
+ }
  if(o.key==='verify')e.good=coupled(s)
  if(o.kind==='turn'&&s.id===1&&['probe','verify'].includes(o.key)){e.value='0099';e.staged=true;e.wheels=o.key==='verify'?3:2}
  if(v.id===1&&o.kind==='press'){
@@ -422,10 +438,11 @@ function start(o,choice,x=.5,name=''){
   if(o.key==='again'||o.key==='retry')e.wheels=1
   e.staged=true
  }
- motion={o,v,e,name,choice,p:s.travel,at:performance.now(),phase:v.phase,trace:guidedLine(o)&&s.travel?clone(s.trace||[]):[],latched:false}
+ motion={o,v,e,name,choice,tool:toolMotion(v.id,o.key),p:s.travel,at:performance.now(),phase:v.phase,trace:guidedLine(o)&&s.travel?clone(s.trace||[]):[],latched:false}
  if(sweeping(o))sweepContact(motion,s.travel,0)
+ else if(motion.tool)e.x=bound(toolPan(motion,s.travel))
  $('controls').classList.add('busy')
- if(!quiet(o))audio.touch(e)
+ audio.touch(e)
  $('cut').classList.add('show')
  if(opt.captions)$('tell').textContent=jobs[v.id].sounds[e.good?2:o.index?1:0]
  paint(motion.p,v.phase,o,v)
@@ -440,7 +457,7 @@ function move(p,x,inkY){
  e.latched=m.latched;e.p=p
  if(sweeping(o))sweepContact(m,p,t-m.at)
  else{
-   e.dir=dp>0?1:-1;e.force=.28+.65*p;e.x=x??e.x
+   e.dir=dp>0?1:-1;e.force=.28+.65*p;e.x=m.tool?bound(toolPan(m,p)):x??e.x
    e.speed=bound(Math.abs(dp)*300/Math.max(6,t-m.at))
  }
  m.at=t;m.p=p
@@ -449,10 +466,10 @@ function move(p,x,inkY){
    lineTo(m.trace,p,inkY??flourish(p))
  }
  m.phase=phaseAt(v.phase,o.kind,p,e.good)
- if(!quiet(o))audio.move(e)
+ audio.move(e)
  if(!m.latched&&p>=1){
   m.latched=true
-  if(!quiet(o))audio.strike(e)
+  audio.strike(e)
  }
  positionBar(p)
  paint(p,m.phase,o,v)
@@ -461,7 +478,7 @@ function stop(cancel=false){
  const m=motion;if(!m)return
  cancelAnimationFrame(raf);motion=null;held=null
  const {e,o,v,choice}=m
- if(!quiet(o))audio.release(e)
+ audio.release(e)
  score.touch(false)
  if(!m.latched||cancel){
    if((!cancel||sweeping(o))&&regrip(o.kind)&&!o.options&&!m.repeat){
@@ -517,11 +534,13 @@ function animate(m){
  const camera=m.v.id===1&&['open','close'].includes(o.key)
  // Reduced motion suppresses camera travel and decorative transitions.
  // Keep the mechanism's timing so individual teeth and notes stay distinct.
- const duration=fast?20:sweeping(o)?cleanTime*(slow?2:1)*Math.max(1,scale)*(1-m.p):Math.round(scale*(slow?2:1)*Math.max(.26,1-m.p)*(
+ const automatic=m.tool?toolTime(m.tool,true,opt.pace):scale*(
    camera?2350:special?(m.e.wheels>1?2920:2180):m.v.id===1&&o.kind==='turn'?2700:
    m.v.id===6&&['turn','rock','finish'].includes(o.key)?6300:m.v.id===2&&['sew','sample'].includes(o.key)?5160:
-   m.v.id===5&&o.kind==='turn'?4450:m.v.id===13&&o.kind==='pluck'?3870:m.v.id!==1&&['open','close'].includes(o.key)?2980:m.v.id===10&&o.key==='finish'?5500:
-   m.v.id!==1&&rotate(o.kind)?2800:m.v.id!==1?({brush:2660,cloth:2590,write:3120,press:2180,snap:2050,look:2100,paper:2600,thread:2800,fit:2380})[o.kind]||2360:rotate(o.kind)?1860:({brush:1940,cloth:1890,write:2180,press:1500,snap:1280,look:1210,paper:1880,thread:1840,fit:1590})[o.kind]||1530))
+   m.v.id===5&&o.kind==='turn'?4450:m.v.id===13&&o.kind==='pluck'?3870:m.v.id!==1&&['open','close'].includes(o.key)?2980:
+   m.v.id!==1&&rotate(o.kind)?2800:m.v.id!==1?({write:3120,press:2180,snap:2050,look:2100,paper:2600,thread:2800,fit:2380})[o.kind]||2360:rotate(o.kind)?1860:({write:2180,press:1500,snap:1280,look:1210,paper:1880,thread:1840,fit:1590})[o.kind]||1530)
+ const remaining=sweeping(o)?1-m.p:Math.max(.26,1-m.p)
+ const duration=fast?20:Math.round(automatic*(slow?2:1)*remaining)
  let elapsed=0,previous=performance.now()
  const base=m.p,spring=['press','snap'].includes(o.kind)
  function tick(t){
@@ -559,7 +578,7 @@ function durationOf(m){
  if(fast)return 0
  // A hand sets its own pace. These are only minimum times for the part
  // under load, so even a quick gesture plays its teeth, contacts and return.
- if(sweeping(o))return strokes*760*(opt.pace==='extra'?1.36:1)
+ if(m.tool)return toolTime(m.tool,false,opt.pace)
  // Leave time to see the tool take hold and seat a small part. The
  // thumb still tracks immediately and the same single gesture completes it.
  const time= o.key==='fixed'?930:o.key==='aligned'?790:o.kind==='press'?380:o.key==='open'||o.key==='close'?720:
@@ -593,7 +612,9 @@ function followFinger(f,t){
  if(['press','snap'].includes(o.kind)&&m.p>0){
   m.settling='Returning…'
   showPad(o,m.p)
-  const from=m.p,t0=performance.now(),duration=fast?1:Math.max(275,(m.latched?(m.e.wheels>1?1110:825):610)*from)
+  const from=m.p,t0=performance.now()
+  const release=m.tool?f.duration*.72:m.latched?(m.e.wheels>1?1110:825):610
+  const duration=fast?1:Math.max(275,release*from)
   function springBack(t){
     if(m!==motion)return
     const u=bound((t-t0)/duration)
@@ -678,7 +699,9 @@ function withdrawPart(m){
  guide.drag(null)
  m.settling='Returning…'
  showPad(m.o,m.p)
- const from=m.p,t0=performance.now(),duration=fast||opt.reduced?1:m.o.options?460:420+from*620
+ const from=m.p,t0=performance.now()
+ const duration=fast||opt.reduced?1:m.tool?Math.max(320,toolTime(m.tool,false,opt.pace)*.67*from):
+  m.o.options?460:420+from*620
  function withdraw(now){
    if(motion!==m)return
    const u=bound((now-t0)/duration)
@@ -824,7 +847,7 @@ function preferences(){
  const label=(n,t,html)=>'<label class="line">'+t+html+'</label>'
  const check=(n,t)=>label(n,t,'<input data-pref="'+n+'" type="checkbox" '+((n==='closeup'?opt[n]!==false:opt[n])?'checked':'')+'>')
  const range=(n,t,min=0,max=100)=>label(n,t,'<input type="range" data-pref="'+n+'" min="'+min+'" max="'+max+'" value="'+(n==='size'?opt.size:(opt[n]??.55)*100)+'">')
- modal('Sound & comfort',check('mute','Mute all sounds')+check('intimate','ASMR detail')+'<p class="soft">Hear the brush lift and the catch settle. For quiet between movements, turn off music and set room tone to zero. Switch off ASMR detail for the previous mix. <a href="listen.html?v=18" target="_blank" rel="noopener" style="color:inherit">Compare sounds</a></p>'+check('music','Background music')+range('volume','Music volume')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','More detail'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
+ modal('Sound & comfort',check('mute','Mute all sounds')+check('intimate','ASMR detail')+'<p class="soft">Hear the brush lift and the catch settle. For quiet between movements, turn off music and set room tone to zero. Switch off ASMR detail for the previous mix. <a href="listen.html?v=19" target="_blank" rel="noopener" style="color:inherit">Compare sounds</a></p>'+check('music','Background music')+range('volume','Music volume')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','More detail'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
  (!navigator.vibrate?'<p class="soft">Vibration is unavailable in this browser.</p>':'')+check('smooth','Soften scratches')+check('captions','Sound captions')+check('left','Left-handed tools')+check('buttons','Use large buttons for gestures')+check('guided','Skip fault finding')+check('closeup','Follow the wheels on stamp return')+label('pace','Movement','<select data-pref="pace">'+[['slow','Slow'],['extra','Extra slow'],['brisk','Moderate']].map(([k,t])=>'<option value="'+k+'" '+((opt.pace||'slow')===k?'selected':'')+'>'+t+'</option>').join('')+'</select>')+check('reduced','Reduce motion')+range('size','Text size',100,145)+
  '<p class="soft">Move your thumb in the dotted area. Follow the hand and lift when the movement is complete. For fittings, choose a position first, then guide the part into place. With large buttons enabled, hold the machine to pause a stroke. Progress stays in this browser.</p>'+(sandbox||hosted?'':offlineCard())+btn('dismiss','Done','primary'))
  if(!sandbox&&!hosted)inspectCache()
@@ -938,6 +961,9 @@ document.addEventListener('click',ev=>{
  score.allow()
  if(story?.handle(k)){
    if(k==='score')setup()
+   // The OS can pause audio without a pagehide event. The title page
+   // handles its own taps before the general workshop unlock below.
+   if(audio.output&&!opt.mute&&['suspended','interrupted'].includes(audio.context.state))audio.unlock()
    return
  }
  audio.unlock()

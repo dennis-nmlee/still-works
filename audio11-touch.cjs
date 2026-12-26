@@ -81,7 +81,7 @@ async function check(browser,id){
   const out=await p.evaluate(()=>({state:meter.ctx?.state,peak:Math.max(...meter.peaks),tail:meter.peaks.at(-1)}))
   console.log('Job',id,out)
   assert.equal(out.state,'running')
-  assert.ok(out.peak>.001&&out.peak<.99&&out.tail<.0001,'Unexpected master signal')
+  assert.ok(out.peak>.001&&out.peak<=.90&&out.tail<.0001,'Unexpected master signal')
   assert.deepEqual(errors,[])
  }finally{await p.close()}
 }

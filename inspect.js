@@ -18,7 +18,7 @@ const trialPath=(id,i,extent)=>{
  return Array.from({length:last+1},(_,j)=>(j?'L':'M')+(2+j*1.5)+' '+(14-12*response(id,i,j/n)).toFixed(2)).join('')
 }
 const slotOrder=[0,1,2]
-export function inspection({field,audio,score,state,options,save,render,paint,available,finish,unlock}){
+export function inspection({field,audio,score,tool,state,options,save,render,paint,available,finish,unlock}){
  let order=slotOrder,layoutFor=null
  const label=i=>'ABC'[order.indexOf(i)]
  const plate=document.createElement('div')
@@ -167,7 +167,7 @@ export function inspection({field,audio,score,state,options,save,render,paint,av
  function run(release=false){
   const g=gesture
   if(!g)return
-  const start=performance.now(),from=g.t,ms=options().fast?0:options().reduced?235:release?400:1320
+  const start=performance.now(),from=g.t,ms=options().fast?0:options().reduced?235:tool?.()?(release?600:1950):release?400:1320
   g.id=null
   const tick=t=>{
    if(g!==gesture)return

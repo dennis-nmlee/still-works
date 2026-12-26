@@ -10,7 +10,7 @@ const turn=(x,y,z,yaw,X,Y,Z)=>point(transform(x,y,z,0,yaw),X,Y,Z)
 const roll=(x,y,z,angle,X,Y,Z)=>point(transform(x,y,z,0,0,angle),X,Y,Z)
 const tilt=(x,y,z,angle,X,Y,Z)=>point(transform(x,y,z,angle),X,Y,Z)
 
-function contact(s){
+export function contact(s){
  const {id,key:k,p,wrong}=s,probe=k==='probe',fix=k==='fixed',align=k==='aligned'
  const state=s.state||{},wave=sin(pi*p)
  // Match the plate, escapement and spring seat curves in models A, B and C.

@@ -1,5 +1,34 @@
 # Still Works · Animated workshop
 
+## Slower tools and layered contact · version 19
+
+[Play](https://dennis-nmlee.github.io/still-works/?v=19) · [Listen](https://dennis-nmlee.github.io/still-works/listen.html?v=19) · [Sound measurements](SOUND.md#v19-tool-contact-and-peak-levels) · [Handover](HANDOVER.md)
+
+The pad follows the thumb immediately. The tool takes time to bear down, move the part and lift away. The contact sound follows the tip and eases off at a halt. The bench uses the same timing for individual listening. No changes to saved progress, artwork, the 20 machines or music files.
+
+### Timing against v18
+
+| Normal movement | v18 | v19 |
+| --- | --- | --- |
+| Seat the stamp catch by hand | 0.93 s | 2.24 s |
+| Seat the stamp catch with assistance | 1.59 s | 4.04 s |
+| Engage the camera return with assistance | 2.38 s | 4.07 s |
+| Lift the peeler pivot cap with assistance | 2.98 s | 4.38 s |
+| Three cleaning passes by hand | 2.28 s | 3.60 s |
+| Assisted cleaning | 7.44 s | 7.44 s |
+
+Manual durations are minimums. In a matched Chromium swipe, the stamp catch moved for 0.95 s in v18 and 2.20 s in v19, with 43 and 114 progress updates respectively. The path still reached its endpoint in one swipe. On slower devices the animation can take longer to keep contacts visible. `tempo19-test.mjs` checks 20 brush or cloth actions, 53 other rigged operations, three stamp tools and 11 tools built into the models.
+
+### Release checks
+
+Accelerated campaign runs with mouse and emulated touch each finished 20/20 machines with the same results as v18. Each covered 287 steps, 365 drags, 60 cleaning passes, 41 wrong fits and 60 reloads. Both decoded 137 audio buffers with no failures. The desktop output peaked at -9.8 dBFS and touch at -9.48 dBFS. Neither run had a clip, page error, layout error or network failure.
+
+- Chromium desktop and emulated phone each passed all 395 listening combinations. All 20 normal-speed touch routes played sound, including a complete stamp with a recoverable wrong fit. Both songs, interruptions, mute, regrips, assisted brushing and music ducking passed.
+- All 40 fit and cleaning previews played and stopped cleanly on each mobile browser profile. Both browsers passed 44 checks of the stereo position against the projected tool contact. Fault and restored replays, half speed and interrupted audio resumed without altering campaign progress.
+- Across Chromium and WebKit, 87 tool sequences on each of two audio paths passed 348 pauses, restarts and releases. No weak moving windows remained in 2,784 checks. All 287 action sounds worked with studio recordings, earlier recordings and simulated missing recordings.
+- 16 full-score stress renders, 24 transient checks and 12 quiet-signal checks passed. No peaks above the 90% ceiling. Highest estimated game peak was 86.38%, including between samples. All 720 mechanical timing checks passed. No weak comparisons among 600 fault tests.
+- Both renderers share the same tool geometry. The pose suite sampled 10,368 poses. The upgrade from an isolated v18 cache retained the save and current media. All 157 media files loaded offline. A fresh offline processor played the stamp recording.
+
 ## A larger workbench · version 18
 
 [Play](https://dennis-nmlee.github.io/still-works/?v=18) · [Handover](HANDOVER.md) · [Precision stamp tools](stamp-precision.zip)

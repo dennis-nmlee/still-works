@@ -16,7 +16,7 @@ assert(['localhost','127.0.0.1'].includes(new URL(base).hostname))
  // Start on a static file so the game cannot install its worker before the migration fixture.
  await p.goto(base+'OFL.txt')
  await p.evaluate(async()=>{
-   const old=await caches.open('still-works-17')
+   const old=await caches.open('still-works-18')
    const sample=await fetch('detail1.mp3')
    if(!sample.ok)throw Error('Missing migration fixture')
    await old.put('detail1.mp3',sample.clone())
@@ -25,13 +25,13 @@ assert(['localhost','127.0.0.1'].includes(new URL(base).hostname))
    await old.put('near1.mp3',sample.clone())
    await old.put('workshop1.mp3',sample)
  })
- await p.goto(base+'?v=18')
+ await p.goto(base+'?v=19')
  await p.waitForFunction(()=>navigator.serviceWorker.controller!=null)
  const migrated=await p.evaluate(async()=>{
-   const cache=await caches.open('still-works-18')
-   return [await caches.has('still-works-17'),!!await cache.match('detail1.mp3'),!!await cache.match('workshop1.mp3'),!!await cache.match('near1.mp3'),!!await cache.match('m2.webp')]
+   const cache=await caches.open('still-works-19')
+   return [await caches.has('still-works-18'),!!await cache.match('detail1.mp3'),!!await cache.match('workshop1.mp3'),!!await cache.match('near1.mp3'),!!await cache.match('m2.webp'),!!await cache.match('tool-motion.js?v=19'),!!await cache.match('ceiling.js?v=19')]
  })
- assert.deepEqual(migrated,[false,true,false,false,true])
+ assert.deepEqual(migrated,[false,true,false,false,true,true,true])
  await tap('direct')
  await tap('sound')
  await p.locator('[data-pref=buttons]').check()
@@ -53,8 +53,29 @@ assert(['localhost','127.0.0.1'].includes(new URL(base).hostname))
  await tap('zoom')
  await tap('act')
  await p.waitForFunction(()=>JSON.parse(localStorage['still.workshop.4']).state.parts.again)
+ // A cache hit alone does not prove that a worklet can start offline.
+ const offlineMix=await p.evaluate(async()=>{
+  const {BenchAudio}=await import('./audio.js?v=19')
+  const context=new OfflineAudioContext(2,48000,48000)
+  let t=.08
+  const a=new BenchAudio({context,clock:()=>t})
+  a.setup({haptics:0,ambience:0})
+  if(!a.unlock()||!await a.ceilingReady)throw Error('Offline peak processor unavailable')
+  const pack=await a.prepare(1)
+  if(!pack?.dry||!pack.handling)throw Error('Offline stamp recordings unavailable')
+  const e={id:1,key:'fixed',kind:'fit',p:0,good:true,x:.5,force:.42,speed:.5,mode:'all'}
+  a.touch(e)
+  for(let i=1;i<=36;i++){t+=1/60;e.p=i/36;a.move(e)}
+  a.strike(e);a.release(e)
+  const signal=await context.startRendering()
+  let peak=0
+  for(let ch=0;ch<2;ch++)for(const sample of signal.getChannelData(ch))peak=Math.max(peak,Math.abs(sample))
+  return peak
+ })
+ assert(offlineMix>.001&&offlineMix<=.9,'Offline audio silent or above ceiling')
+ console.log('PASS offline sound, peak',offlineMix)
  const stats=await p.evaluate(async()=>{
-  const keys=await (await caches.open('still-works-18')).keys()
+  const keys=await (await caches.open('still-works-19')).keys()
   const files=keys.filter(r=>/\.(webp|mp3|woff2)$/.test(r.url))
   const paths=new Set(files.map(req=>new URL(req.url).pathname.split('/').pop()))
   if([...paths].filter(f=>f.startsWith('sw-fine-')).length!==7||[...paths].some(f=>/^sw-(pick|sweep|track-(reset|setting))/.test(f)))throw Error('Incorrect precision atlases')

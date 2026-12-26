@@ -1,18 +1,20 @@
 # Still Works
 
-## 20 Machines to Mend · version 18
+## 20 Machines to Mend · version 19
 
-[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=18) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Listen to 20 mechanisms](https://dennis-nmlee.github.io/still-works/listen.html?v=18) · [Sound measurements](SOUND.md#v16-dry-brushes-and-effects) · [Handover](HANDOVER.md) · [Credits](CREDITS.txt)
+[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=19) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Listen to 20 mechanisms](https://dennis-nmlee.github.io/still-works/listen.html?v=19) · [Sound measurements](SOUND.md#v19-tool-contact-and-peak-levels) · [Handover](HANDOVER.md) · [Credits](CREDITS.txt)
 
 **Follow the hand in the dotted area.** Slide, rub or turn with your thumb while you watch the tool work on the machine. With a mouse, click and drag in the same area. After a repair, **Next repair** names the next machine. Find **Paper album** and **Replay or listen** in **More options (•••)**.
 
-**At the workbench in v18.** The machine fills the space above or beside a translucent thumb area. A fine fork braces the stamp pivot while the pick seats the catch. Pliers close around a part before lifting it, and brushes flex as you change direction. One gesture still performs the whole movement. [Release checks](RELEASE.md).
+**Tool movement in v19.** Try seating the catch on the numbering stamp. Listen for the fork touching down, the pick moving across steel and the catch settling. The guide follows your finger immediately. Even a quick swipe gives the tool time to do the work. Once it comes to rest, the rubbing fades. The full mix has a 90% peak ceiling.
 
-**Sound in v16.** Effects have 15% more amplitude than v15 (+1.21 dB). Music and room settings are unchanged. Fourteen tools have [new dry bristle sounds](audio16-prompts.json). The six cloth tools keep their original textures. Compare the stamp’s four grooves with the camera pivot. [Listening references](BRUSH-REFERENCES.md).
+**At the workbench.** The machine fills the space above or beside a translucent thumb area. A fine fork braces the stamp pivot while the pick seats the catch. Pliers close around a part before lifting it, and brushes flex as you change direction. One gesture still performs the whole movement. [Release checks](RELEASE.md).
 
-**ASMR detail.** Each machine has its own stereo effects. Try the 6 mm sable brush on the numbering stamp. Then compare it with the folded batiste on the pen seal. Switch off **ASMR detail** in the speaker menu for the previous v13 mix. The condenser microphone perspective is simulated. [Read the original 44 prompts](audio14-prompts.json).
+**Recordings.** Effects retain 15% more amplitude than v15 (+1.21 dB). Music and room settings are unchanged. Fourteen tools use [dry bristle sounds](audio16-prompts.json). The six cloth tools keep their original textures. Compare the stamp’s four grooves with the camera pivot. [Listening references](BRUSH-REFERENCES.md).
 
-[Listen without starting a repair](https://dennis-nmlee.github.io/still-works/listen.html?v=18). Choose a sound and switch between ASMR v16 and Close v13. Listen for the gap in the faulty stamp, the rush of air around a loose pen seal and the catch in the shaver. The comparison runs separately from the campaign.
+**ASMR detail.** Each machine has its own stereo effects. Try the 6 mm sable brush on the numbering stamp. Then compare it with the folded batiste on the pen seal. Switch off **ASMR detail** in the speaker menu to hear the earlier v13 recordings. The condenser microphone perspective is simulated. [Read the original 44 prompts](audio14-prompts.json).
+
+[Listen without starting a repair](https://dennis-nmlee.github.io/still-works/listen.html?v=19). Choose a sound and switch between ASMR v19 and Close v13. Listen for the gap in the faulty stamp, the rush of air around a loose pen seal and the catch in the shaver. The comparison runs separately from the campaign.
 
 Slide down in the dotted area to press the wooden handle. Listen to the two wheels and look for the missing carry. On opening the machine, test at least two parts. Compare their motion, sound and traces. Choose where to work, test an idea, then fit the part. Each machine has its own experiment. A poor fit stays visible until you change it.
 
@@ -76,6 +78,9 @@ Slide down to press the wooden handle. Watch the two nines roll over and listen 
 Use a current browser. From the directory containing index.html run `python3 -m http.server 8080` and open [localhost](http://localhost:8080/). There is no build step, remote library, account, key, advertising, analytics or paid dependency. HTTPS Pages installs a service worker for the game shell and keeps visited image sheets and requested music when storage permits. Without the optional download, allow an online visit for unvisited jobs. Browser eviction, disabled storage and private mode limit offline use.
 
 ## Edit and test
+
+- **tool-motion.js** shares the 87 tool timings between the workshop, listening bench and sound engine. Check the mapping against both the scene geometry and the repair steps with `node tempo19-test.mjs`.
+- With Playwright installed, serve this directory on loopback with `python3 -m http.server 8789 --bind 127.0.0.1`. In a second shell run `node tool-audio19-test.cjs` and `node peak19-test.cjs`. Repeat with `WEBKIT=1`. The peak check requires FFmpeg. See [sound checks](SOUND.md#v19-tool-contact-and-peak-levels) for test modes.
 
 - **strokes.js** handles direction, distance and turns. **guide.js** shows the animated hand and pass count. **tools17.js** places tools in the working assembly for both renderers. Run `node gesture16-test.mjs` for input and `node tools17-test.mjs` for tool placement. Use `node layout18-test.cjs` with the local server on port 8080 and Playwright Chromium to check the screen layout. **decisions.js** holds 20 practical questions with an explanation for each possible answer. **inspect.js** and **probes.js** control the comparisons.
 - Use Node with Playwright and Chromium to run `node journey11.cjs`. It starts a local server and follows all the on-screen guides. For ordinary movement speeds run `JOURNEY_NATURAL=1 node journey11.cjs 1 1`. The separate `node decisions-test.mjs --integrated` exercises both orders, invalid trials and local recovery.

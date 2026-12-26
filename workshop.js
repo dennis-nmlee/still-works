@@ -5,7 +5,8 @@ import {modelsA} from './modelsA.js?v=14'
 import {modelsB} from './modelsB.js?v=14'
 import {modelsC} from './modelsC.js?v=14'
 import {anchors} from './anchors.js?v=14'
-import {handTool} from './tools17.js?v=18'
+import {handTool} from './tools17.js?v=19'
+import {sweepPoint} from './tool-motion.js?v=19'
 
 function program(gl,v,f){
  const p=gl.createProgram()
@@ -92,16 +93,15 @@ export function repairTool(R,s,target){
  if(s.p>=1&&!(s.kind==='press'&&s.moving))return
  const yaw=(dirs[s.id]?.[0]||0)+(s.orbit||0)
  if(!['cloth','brush'].includes(s.kind))return handTool(R,s,yaw)
- const [x,y,z,r]=target,left=s.left?-1:1
+ const left=s.left?-1:1
  // Each pass works another strip. The handle rolls as pressure changes,
  // with the bristles trailing and the folded cloth changing its contact edge.
- const phase=s.p*3*pi,travel=-.5*cos(phase),touch=sin(phase),h=Math.abs(touch)
+ const phase=s.p*3*pi,touch=sin(phase),h=Math.abs(touch)
  const edge=Math.min(s.p,1-s.p),u=Math.max(0,1-edge/.068),out=u*u*(3-2*u)
  const side=left*out*10,vertical=s.id===16
- const span=({3:.29,4:.38,5:.32,6:.4,7:.45,9:.4,11:.51,14:.42,16:.62,19:.9,20:.67})[s.id]||.68
  const pass=sin(pi*(s.p-.5)),rock=sin(phase*2)
- const tip=[x+(vertical?.093*sin(phase*3):travel*r*span)+cos(yaw)*side,
-  y+.017+.034*(1-h)+3.2*out+(vertical?travel*r*.85:.051*pass),z+.027+.042*pass-sin(yaw)*side]
+ const tip=sweepPoint(s.id,s.p,target)
+ tip[0]+=cos(yaw)*side;tip[1]+=3.2*out;tip[2]-=sin(yaw)*side
  if(s.kind==='cloth'){
   // Fold a chamfered pad and roll the stitched edge away from the part.
   R.group(...tip,-.27+.15*pass,.18*touch,.11*rock,()=>{

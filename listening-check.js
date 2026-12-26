@@ -1,7 +1,7 @@
 // Render every channel offered by the cabinet for both mechanical states.
 // The test rejects any inactive channel and any audible channel missing from the menu.
 export async function checkListening(progress=console.log){
- const {BenchAudio}=await import('./audio.js?v=16')
+ const {BenchAudio}=await import('./audio.js?v=19')
  const {view,dial}=await import('./engine.js?v=14')
  const {listeningLayers,runKey,listeningParts,listeningState}=await import('./listening.js?v=14')
  const check=(value,label)=>{if(!value)throw Error(label)}
@@ -40,13 +40,14 @@ export async function checkListening(progress=console.log){
    if(!latched&&p>=.965){a.strike(e);latched=true}
   }
   a.release(e)
+  await a.ceilingReady
   const pcm=await ctx.startRendering(),l=pcm.getChannelData(0),r=pcm.getChannelData(1)
   let peak=0,mono=0
   for(let i=0;i<l.length;i++){
    peak=Math.max(peak,Math.abs(l[i]),Math.abs(r[i]))
    mono=Math.max(mono,Math.abs((l[i]+r[i])*.5))
   }
-  check(peak<.99&&mono>.001&&events.length,'Bad signal '+label+' peak '+peak+' mono '+mono)
+  check(peak<=.90&&mono>.001&&events.length,'Bad signal '+label+' peak '+peak+' mono '+mono)
   check(mode==='all'||events.every(name=>name.startsWith(mode+'/')),'Leak into '+label)
   if(mono<minMono){minMono=mono;quietest=label}
   maximum=Math.max(maximum,peak)

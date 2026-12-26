@@ -1,4 +1,4 @@
-import {BenchAudio} from './audio.js?v=16';
+import {BenchAudio} from './audio.js?v=19';
 import {Score} from './score.js?v=9';
 const el=document.querySelector('#log');el.textContent='';
 const rate=44100,write=s=>el.textContent+=s+'\n';
@@ -43,9 +43,10 @@ async function fixture(seconds,seq,settings={},asset=0){
     bench.strike(e);bench.release(e);
   };
   seq(bench,play,sec=>t=sec);
+  await bench.ceilingReady
   const pcm=await ctx.startRendering();
   const out=stereo(pcm);
-  assert(out.peak<.99,'Peak clipped');
+  assert(out.peak<=.90,'Peak exceeds the 90% ceiling');
   return {...out,logs};
 }
 async function music(mode,seconds,volume=.55){
@@ -65,6 +66,7 @@ async function music(mode,seconds,volume=.55){
   await score.sync(mode,opt)
   const src=score.voice?.player
   assert(src?.loop&&Math.abs(src.buffer.duration-seconds)<.15,mode+' duration or loop flag')
+  await bench.ceilingReady
   const pcm=await ctx.startRendering()
   const channels=[0,1].map(i=>stats(pcm.getChannelData(i)))
   const peak=Math.max(...channels.map(x=>x.peak))
@@ -146,7 +148,7 @@ async function run(){
     if(full)peakAll=Math.max(peakAll,await music(name,duration,1))
   }
   if(full){
-    const {checkListening}=await import('./listening-check.js?v=16')
+    const {checkListening}=await import('./listening-check.js?v=19')
     const r=await checkListening(write)
     assert(r.cases===395&&r.comparisons===20,'Missing listening checks')
     write(r.cases+' audible combinations · '+r.comparisons+' distinct fault comparisons')

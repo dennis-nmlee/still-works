@@ -170,7 +170,7 @@ async function run(browser){
  assert(stroke.every(r=>r.tracks.length===1&&r.tracks[0]===132),'music dropped during press')
  assert(stroke.some(r=>r.effects>.001&&r.music>.000001&&r.mix>.001&&r.gain<before.gain*.5),'missing simultaneous effects and score')
  assert(ratio>.17 && ratio<.23,'expected music gain near 19% during contact')
- assert(peak>.001 && peak<.99,'missing or clipped master')
+ assert(peak>.001 && peak<=.90,'missing master or peak above 90%')
  console.log('PASS full stamp with music', {before:before.gain,low,ratio,recovered:after.gain,observedMonoPeakDbFS:20*Math.log10(peak)})
  // Keep the real-time clock, including both probe experiments. One sustained
  // cleaning gesture should run through the three separate passes. Holding
@@ -224,7 +224,7 @@ async function run(browser){
    const chunk=await page.evaluate(()=>meters.end())
    const n=chunk.filter(r=>r.effects>.00005).length
    assert(n>=8&&n/chunk.length>.6,'missing contact during brush pass '+(i+1))
-   assert(chunk.every(r=>r.mix<.99&&r.tracks.length===1),'clipping or missing music')
+   assert(chunk.every(r=>r.mix<=.90&&r.tracks.length===1),'peak above 90% or missing music')
    active+=chunk.at(-1).time-chunk[0].time
    levels.push(Math.round(100*n/chunk.length))
    await page.waitForTimeout(670)
@@ -289,7 +289,7 @@ async function run(browser){
  const seconds=(assisted.at(-1).wall-assisted[0].wall)/1000
  assert(seconds>=7.32,'assisted brushing was shortened')
  assert(assisted.filter(r=>r.effects>.00005).length>assisted.length*.65,'missing assisted contact')
- assert(assisted.every(r=>r.tracks.length===1&&r.mix<.99),'missing music or clipped assisted brushing')
+ assert(assisted.every(r=>r.tracks.length===1&&r.mix<=.90),'missing music or assisted peak above 90%')
  console.log('PASS full assisted brushing with music',{seconds})
  assert.equal(await page.evaluate(()=>localStorage.getItem('still.workshop.4')),null)
  assert.deepEqual(errors,[])

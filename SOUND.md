@@ -1,5 +1,32 @@
 # Bench sound
 
+## v19 tool contact and peak levels
+
+Each visible tool takes its timing from the moving part. A short grip, the tip on the material, the body of the mechanism and its final response can be heard separately. The stamp fork touches before the pick. Tweezers pinch, draw and release. The driver loads gradually, leaving the ratchet teeth to the mechanism. The 14 dry brushes and six cloths keep their original recordings.
+
+The studio and alternate packs share the new travel cues. In audio.js, short irregular impulses excite the resonances of the implement and the workpiece. A filtered part of the handling recording adds the machine body. Speed, pressure, travel and direction control these layers. A hold fades contact and a regrip resumes from the stopped position. The contact bus can still be isolated. No new external assets or music were added.
+
+### Stereo peak ceiling
+
+Music, room, mechanism, contact, result and the recording tap share the same final signal path. The original gain structure stays in place. The last stage in ceiling.js uses 6 ms of lookahead, 4× peak estimation and one gain for both channels. It aims at 86.5% on exceptional peaks to leave reconstruction margin below the requested 90% (−0.915 dBFS). Lower levels retain their dynamics. There is no sample clipping or soft saturation. While the processor loads, or if unavailable, a native guard with matching latency protects the mix. That fallback can lower loud passages further.
+
+| Measurement | Result |
+| --- | --- |
+| Chromium, full music with overlapping effects and room, highest 4× peak | 85.99% |
+| WebKit, same test | 86.38% |
+| Deliberate discontinuities outside game content, highest 4× peak | 86.85% |
+| Loudest tool-only sample across both browsers and output paths | 25.59% |
+| Moving windows at or below −70 dBFS, matched timing | v18 had 85 of 696, v19 had 0 |
+| Median level in those windows | −50.1 to −42.0 dBFS |
+
+The full mixes use both tracks at full volume, without gameplay ducking, at 44.1 and 48 kHz. FFmpeg resamples the floating-point stereo master at 4× to check between samples. These results cover browser output. Speaker amplifiers, Bluetooth, analogue output and subsequent lossy encoding can change peaks.
+
+### Repeat the checks
+
+- Run `node peak19-test.cjs` for both complete scores. Repeat with `FALLBACK=1`. Use `IMPULSES=1` or `EDGES=1` for injected transient tests and `UNITY=1` to compare quiet audio with a delayed reference. Use `WEBKIT=1` to repeat in WebKit.
+- Serve the project as described in the README and run `node tool-audio19-test.cjs`. Each sequence includes a pause, a restart, eight moving windows and a check after release. Both native and worklet paths run automatically. Repeat with `WEBKIT=1`.
+- `node audio11-check.cjs` checks cleaning and mechanisms. `node audio14-render.cjs . ../measurements` then `python3 audio14-stats.py ../measurements` compare matched faulty and restored runs. The latter requires NumPy and SciPy.
+
 ## v16 dry brushes and effects
 
 The three effects buses share a 1.15× gain (+1.214 dB) before the tone filter. The room and score keep their v15 paths. The shared output still uses the original mute, score ducking and v15 peak guard. There is no new compressor. The two scores played alone at maximum level produced identical stereo PCM to v15 at 44.1 and 48 kHz.

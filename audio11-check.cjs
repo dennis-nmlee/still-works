@@ -101,6 +101,7 @@ async function run(){
       check(sourceCounts.brush===3,id+' unexpected number of brush layers')
       check(Math.abs(sourceCounts.offsets[2]/pack.brush.duration-.32)<.01,id+' jumped on regrip')
       check(sourceCounts.mechanism>0,id+' source not triggered by its operation')
+      await a.ceilingReady
       const pcm=await ctx.startRendering(),l=pcm.getChannelData(0),r=pcm.getChannelData(1)
       const mono=Float32Array.from(l,(x,i)=>(x+r[i])*.5)
       const levels=[]
