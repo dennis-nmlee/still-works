@@ -1,6 +1,6 @@
-import {colors} from './engine.js?v=13'
+import {colors} from './engine.js?v=14'
 import {esc,tile} from './ui.js?v=5'
-import {pinLanes,flourish} from './hands.js?v=13'
+import {pinLanes,flourish} from './hands.js?v=14'
 
 // Only the selected material and the observations saved at the bench go in the book.
 function sample(i){

@@ -1,4 +1,4 @@
-import {dial,create,step,act} from './engine.js?v=13'
+import {dial,create,step,act} from './engine.js?v=14'
 
 // Several final tasks use the sample the machine has already produced.
 // Offer those separately so Run always operates the drive and its output.
@@ -25,7 +25,12 @@ export function listeningState(id,key,bad,keepsake){
  const state=create(id)
  while(step(state)&&step(state).key!==key){
   const op=step(state)
-  if(act(state,op.key,op.right)!==true)throw Error('Unreachable listening position')
+  // Feed the saved label through the same selection as the repair. This
+  // sets both the number of squeezes and the width before the cut.
+  const text=id===7&&op.key==='style'?keepsake?.choice:null
+  const preset=text?op.options.indexOf(text):op.right
+  const choice=preset===-1?op.options.indexOf('Custom'):preset
+  if(act(state,op.key,choice,text)!==true)throw Error('Unreachable listening position')
  }
  if(bad)delete state.settings.fixed
  state.choice=keepsake?.choice||state.choice

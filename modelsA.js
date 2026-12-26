@@ -1,4 +1,4 @@
-import {inkPoint} from './hands.js?v=13'
+import {inkPoint} from './hands.js?v=14'
 // Six workbench assemblies. All geometry is in local space, with Y up.
 // Drive the parts directly from the same travel and seat states as the repair.
 const {cos,sin,PI,max,min,abs,sqrt,atan2}=Math,TAU=PI*2,Q=PI/2

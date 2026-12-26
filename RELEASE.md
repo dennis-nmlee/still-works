@@ -1,6 +1,12 @@
 # Still Works · Animated workshop
 
-## ASMR detail · version 13
+## Brush, seat and release · version 14
+
+[Play](https://dennis-nmlee.github.io/still-works/?v=14) · [Compare 20 machines](https://dennis-nmlee.github.io/still-works/listen.html?v=14) · [Sound tests](audio14-notes.md) · [New prompts](audio14-prompts.json)
+
+Listen to the stamp catch, the rubber pen seal and the wire entering two guides. Each follows its own contact path. Music and room tone start off on a fresh save. Existing settings carry over. In **Sound & comfort**, switch off **ASMR detail** to compare with v13. Refresh your offline copy with **Save all 20 repairs offline**.
+
+## Earlier release · version 13
 
 [Play](https://dennis-nmlee.github.io/still-works/?v=13) · [Compare all 20 machines](https://dennis-nmlee.github.io/still-works/listen.html?v=13) · [Read the exact prompts](audio13-prompts.json)
 

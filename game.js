@@ -1,18 +1,18 @@
-import {jobs} from './jobs.js?v=13'
-import {create,pilot,pad,clone,operations,step,act,dial,view,commit,increment,calibrated,coupled,hints,colors} from './engine.js?v=13'
-import {BenchAudio} from './audio.js?v=13'
-import {draw} from './mechanism.js?v=13'
+import {jobs} from './jobs.js?v=14'
+import {create,pilot,pad,clone,operations,step,act,dial,view,commit,increment,calibrated,coupled,hints,colors} from './engine.js?v=14'
+import {BenchAudio} from './audio.js?v=14'
+import {draw} from './mechanism.js?v=14'
 import {$,btn,icon,esc,tile,modal,photograph,load} from './ui.js?v=5'
 import {record} from './record.js?v=5'
 
-import {createStory,after} from './story.js?v=13'
+import {createStory,after} from './story.js?v=14'
 import {panBench,snapshot} from './travel.js?v=8'
-import {turns as rotate,phaseAt,regrip,fitting,lineTo,flourish} from './hands.js?v=13'
-import {offlineCard,inspectCache,saveAll} from './offline.js?v=13'
+import {turns as rotate,phaseAt,regrip,fitting,lineTo,flourish} from './hands.js?v=14'
+import {offlineCard,inspectCache,saveAll} from './offline.js?v=14'
 import {Score} from './score.js?v=9'
-import {listeningLayers,listeningParts,runKey,listeningState} from './listening.js?v=13'
-import {inspection,notes} from './inspect.js?v=13'
-import {probes} from './probes.js?v=13'
+import {listeningLayers,listeningParts,runKey,listeningState} from './listening.js?v=14'
+import {inspection,notes} from './inspect.js?v=14'
+import {probes} from './probes.js?v=14'
 const hosted=window.self!==window.top||document.documentElement.hasAttribute('data-embedded')
 const params=new URLSearchParams(location.search)
 const test=Number(params.get('job')),sandbox=!!jobs[test]||params.has('qa')||params.has('record')
@@ -30,9 +30,9 @@ if(db.opt.volume===0)db.opt.music=false
 db.opt.intimate??=true
 let s=db.state,opt=db.opt,listen=null,practice=false,past=db.past,historyPoint=db.last,saving=true
 let audio=new BenchAudio(), panel=$('panel'),cv=$('mechanism'),ctx=cv.getContext('2d'),field=$('object')
-import {decisions,needsDecision,chooseRepair} from './decisions.js?v=13'
-import {shape,layout,prompt,cleanTime,sweeping,strokes,follow} from './strokes.js?v=13'
-import {makeGuide,lap} from './guide.js?v=13'
+import {decisions,needsDecision,chooseRepair} from './decisions.js?v=14'
+import {shape,layout,prompt,cleanTime,sweeping,strokes,follow} from './strokes.js?v=14'
+import {makeGuide,lap} from './guide.js?v=14'
 const guide=makeGuide(field)
 const trial=()=>!listen&&!ending()&&needsDecision(s)
 const slot=()=>s.pick?.key===current()?.key?s.pick?.slot:undefined
@@ -136,9 +136,9 @@ function progress(){
  let n=Object.keys(s.parts).length, j=jobs[s.id]
  return (listen?'Listening':practice?'Replay':sandbox?'Practice':s.done?'Restored':'Job')+' '+pad(s.id)+' / 20 <b aria-label="'+n+' of '+j.steps.length+'">'+j.steps.map((o,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</b>'
 }
-import {Stamp} from './stamp.js?v=13'
-import {Bench} from './workshop.js?v=13'
-import {Software} from './software.js?v=13'
+import {Stamp} from './stamp.js?v=14'
+import {Bench} from './workshop.js?v=14'
+import {Software} from './software.js?v=14'
 let stage,soft,turning=false,orbitTouch=null,rendererId=0
 const strip=$('print'),live=$('live'),fallback=$('soft'),press=$('press')
 function refresh(){const m=motion;if(!m)paint();else if(finger)paint(m.p,m.phase,m.o,m.v)}
@@ -383,6 +383,9 @@ function start(o,choice,x=.5,name=''){
  score.allow();audio.unlock();setScore();score.touch(true)
  const v=visibleState(o),e={...view(v,o,s.travel),key:o.key,part:o.label,mode:listen?.mode||'all',x,force:.35,dir:1,speed:.25}
  if(o.options&&o.wrong)e.good=choice===o.right
+ // The replay starts with the part still in the tray. Let the selected
+ // comparison determine how it lands, just as a campaign choice does.
+ if(listen&&o.key==='fixed')e.good=!listen.bad
  if(o.key==='verify')e.good=coupled(s)
  if(o.kind==='turn'&&s.id===1&&['probe','verify'].includes(o.key)){e.value='0099';e.staged=true;e.wheels=o.key==='verify'?3:2}
  if(v.id===1&&o.kind==='press'){
@@ -484,7 +487,9 @@ function animate(m){
  const special=m.v.id===1&&o.kind==='press'
  const scale=opt.pace==='extra'?1.55:opt.pace==='brisk'?.74:1
  const camera=m.v.id===1&&['open','close'].includes(o.key)
- const duration=fast?20:sweeping(o)?cleanTime*(slow?2:1)*Math.max(1,scale)*(1-m.p):opt.reduced?330:Math.round(scale*(slow?2:1)*Math.max(.26,1-m.p)*(
+ // Reduced motion suppresses camera travel and decorative transitions.
+ // Keep the mechanism's timing so individual teeth and notes stay distinct.
+ const duration=fast?20:sweeping(o)?cleanTime*(slow?2:1)*Math.max(1,scale)*(1-m.p):Math.round(scale*(slow?2:1)*Math.max(.26,1-m.p)*(
    camera?2350:special?(m.e.wheels>1?2920:2180):m.v.id===1&&o.kind==='turn'?2700:
    m.v.id===6&&['turn','rock','finish'].includes(o.key)?6300:m.v.id===2&&['sew','sample'].includes(o.key)?5160:
    m.v.id===5&&o.kind==='turn'?4450:m.v.id===13&&o.kind==='pluck'?3870:m.v.id!==1&&['open','close'].includes(o.key)?2980:m.v.id===10&&o.key==='finish'?5500:
@@ -495,7 +500,7 @@ function animate(m){
   if(m!==motion)return
   if(held!=null)return
   // Bound catch-up after a missed frame while keeping the whole return visible.
-  elapsed+=Math.min(fast||opt.reduced?1000:Math.min(76,duration/27),Math.max(0,t-previous));previous=t
+  elapsed+=Math.min(fast?1000:Math.min(76,duration/27),Math.max(0,t-previous));previous=t
   const u=bound(elapsed/duration)
   if(special){
    if(u>=.46&&!m.latched)move(1)
@@ -525,7 +530,6 @@ function durationOf(m){
  const {o,v}=m
  if(fast)return 0
  if(sweeping(o))return cleanTime*(opt.pace==='extra'?1.36:1)
- if(opt.reduced)return 320
  const time= o.kind==='press'?1070:o.key==='open'||o.key==='close'?2180:
    v.id===6&&o.key==='finish'?6000:v.id===10&&o.key==='sharpen'?5000:
    v.id===2&&['sample','sew'].includes(o.key)?4950:v.id===5&&rotate(o.kind)?4250:
@@ -561,7 +565,7 @@ function followFinger(f,t){
    return
  }
  if(['press','snap'].includes(o.kind)&&m.p>0){
-  const from=m.p,t0=performance.now(),duration=fast?1:opt.reduced?140:Math.max(275,(m.latched?(m.e.wheels>1?1110:825):610)*from)
+  const from=m.p,t0=performance.now(),duration=fast?1:Math.max(275,(m.latched?(m.e.wheels>1?1110:825):610)*from)
   function springBack(t){
     if(m!==motion)return
     const u=bound((t-t0)/duration)
@@ -708,7 +712,7 @@ window.addEventListener('pagehide',sleep)
 window.addEventListener('pageshow',wake)
 new ResizeObserver(()=>{if(!motion){if(s.angle!=null)showStudy(visibleState(),shown);paint()}}).observe(field)
 
-import {piece} from './album.js?v=13'
+import {piece} from './album.js?v=14'
 function album(){
  const arr=Object.values(db.album),featured=db.story?.featured
  if(featured)arr.sort((a,b)=>Number(b.id===featured)-Number(a.id===featured))
@@ -775,7 +779,7 @@ function preferences(){
  const label=(n,t,html)=>'<label class="line">'+t+html+'</label>'
  const check=(n,t)=>label(n,t,'<input data-pref="'+n+'" type="checkbox" '+((n==='closeup'?opt[n]!==false:opt[n])?'checked':'')+'>')
  const range=(n,t,min=0,max=100)=>label(n,t,'<input type="range" data-pref="'+n+'" min="'+min+'" max="'+max+'" value="'+(n==='size'?opt.size:(opt[n]??.55)*100)+'">')
- modal('Sound & comfort',check('mute','Mute all sounds')+check('intimate','ASMR detail')+'<p class="soft">Each tool has its own close sound. Switch off for the previous mix. <a href="listen.html?v=13" target="_blank" rel="noopener" style="color:inherit">Compare sounds</a></p>'+check('music','Background music')+range('volume','Music volume')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','More detail'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
+ modal('Sound & comfort',check('mute','Mute all sounds')+check('intimate','ASMR detail')+'<p class="soft">Hear the brush lift and the catch settle. For quiet between movements, turn off music and set room tone to zero. Switch off ASMR detail for the previous mix. <a href="listen.html?v=14" target="_blank" rel="noopener" style="color:inherit">Compare sounds</a></p>'+check('music','Background music')+range('volume','Music volume')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','More detail'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
  (!navigator.vibrate?'<p class="soft">Vibration is unavailable in this browser.</p>':'')+check('smooth','Soften scratches')+check('captions','Sound captions')+check('left','Left-handed tools')+check('buttons','Use large buttons for gestures')+check('guided','Skip fault finding')+check('closeup','Follow the wheels on stamp return')+label('pace','Movement','<select data-pref="pace">'+[['slow','Slow'],['extra','Extra slow'],['brisk','Moderate']].map(([k,t])=>'<option value="'+k+'" '+((opt.pace||'slow')===k?'selected':'')+'>'+t+'</option>').join('')+'</select>')+check('reduced','Reduce motion')+range('size','Text size',100,145)+
  '<p class="soft">Start on the green ring and follow the dots. Lift and regrip to continue a turn. For fittings, choose a position first, then guide the part into place. With large buttons enabled, hold the machine to pause a stroke. Progress stays in this browser.</p>'+(sandbox||hosted?'':offlineCard())+btn('dismiss','Done','primary'))
  if(!sandbox&&!hosted)inspectCache()
@@ -963,7 +967,7 @@ else if(db.end===3&&s.id===20&&s.done)album()
 document.documentElement.classList.remove('starting')
 if(!hosted&&'serviceWorker'in navigator&&window.isSecureContext&&!sandbox)navigator.serviceWorker.register('sw.js').catch(()=>{})
 
-if(['rapid','run'].includes(params.get('qa')))import('./qa.js?v=13').then(({campaign})=>campaign({snapshot:()=>JSON.parse(localStorage.getItem(store)),jobs,busy:()=>!!motion}))
+if(['rapid','run'].includes(params.get('qa')))import('./qa.js?v=14').then(({campaign})=>campaign({snapshot:()=>JSON.parse(localStorage.getItem(store)),jobs,busy:()=>!!motion}))
 // Run an ordinary first repair and capture the game's own frames and master bus.
 if(params.has('record')&&params.has('fresh')&&s.id===1){
  let d=document.createElement('button');d.textContent='Capture stamp trial';d.style='position:fixed;bottom:0;right:0;background:#102924;color:#fff';document.body.append(d)

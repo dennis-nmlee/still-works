@@ -6,6 +6,8 @@ The workshop depicts twenty historical machine families. Manufacturers are ident
 
 3D geometry, animations, inspection diagrams, textures, type labels and Web Audio synthesis were made for this game. Blender was used for the numbering stamp. Original illustrations created using OpenAI image generation include the workshop scenes, still lifes and photographic-style studies. Some views are rendered from our 3D models. They are not documentary photographs.
 
+Version 14. The twenty close MP3s are original stereo edits for this game. They combine 44 new OpenAI Sound generations with same-machine source edits from version 13 and travel-controlled Web Audio synthesis. Condenser microphone placement, part sizes and materials describe the intended sound. These effects are generated. See audio14-prompts.json, audio13-prompts.json and audio14-notes.md. No game audio was taken from reference videos.
+
 Version 13. The twenty detail MP3s are new stereo edits from original OpenAI Sound generations for this game. The 64 selected prompts are in audio13-prompts.json. Shapes, microphone placement, tools and room are simulated. See audio13-notes.md for the sources, digital processing and limits of the audio tests. The game uses no external samples or microphone input.
 
 Version 12. The near1.mp3 through near20.mp3 stereo edits use nine new OpenAI Sound effects created for Still Works, the machine stems from version 11 and original digital processing. Source families include soft and firm bristles, woven fabric, light rustling, case movement, metal parts and brass detents, plus two fruit and vegetable peeling effects. See audio12-notes.md for the layout and checks. They are interpretations of the materials. No on-site recording of these particular machines is claimed.

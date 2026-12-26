@@ -1,6 +1,6 @@
-import {decisions} from './decisions.js?v=13'
+import {decisions} from './decisions.js?v=14'
 // Browser acceptance run. It can use the practice save only.
-import {probes} from './probes.js?v=13'
+import {probes} from './probes.js?v=14'
 export async function campaign({snapshot,jobs,busy}){
  const b=k=>document.querySelector('[data-do="'+k+'"]')
  const click=k=>{const t=b(k);if(!t||t.disabled)throw Error('Cannot press '+k);t.click()}

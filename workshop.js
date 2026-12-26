@@ -1,10 +1,10 @@
-import {Radiance,access} from './radiance.js?v=13'
+import {Radiance,access} from './radiance.js?v=14'
 import {vertex,fragment,depthFrag} from './lighting.js?v=8'
 import {Assembly,unit,shape,pi,aim,add,projection,multiply,cos,sin,point} from './lathe.js?v=8'
-import {modelsA} from './modelsA.js?v=13'
-import {modelsB} from './modelsB.js?v=13'
-import {modelsC} from './modelsC.js?v=13'
-import {anchors} from './anchors.js?v=13'
+import {modelsA} from './modelsA.js?v=14'
+import {modelsB} from './modelsB.js?v=14'
+import {modelsC} from './modelsC.js?v=14'
+import {anchors} from './anchors.js?v=14'
 
 function program(gl,v,f){
  const p=gl.createProgram()

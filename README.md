@@ -1,12 +1,12 @@
 # Still Works
 
-## 20 Machines to Mend · version 13
+## 20 Machines to Mend · version 14
 
-[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=13) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Listen to 20 mechanisms](https://dennis-nmlee.github.io/still-works/listen.html?v=13) · [Sound comparisons](audio13-notes.md) · [Credits](CREDITS.txt)
+[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=14) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Listen to 20 mechanisms](https://dennis-nmlee.github.io/still-works/listen.html?v=14) · [Sound comparisons](audio14-notes.md) · [Credits](CREDITS.txt)
 
-**ASMR detail.** Each machine has its own stereo effects. Try the 6 mm sable brush on the numbering stamp. Then compare it with the folded batiste on the pen seal. Switch off **ASMR detail** in the speaker menu for the earlier v12 mix. The condenser microphone perspective is simulated. [Read the 64 selected prompts](audio13-prompts.json).
+**ASMR detail.** Each machine has its own stereo effects. Try the 6 mm sable brush on the numbering stamp. Then compare it with the folded batiste on the pen seal. Switch off **ASMR detail** in the speaker menu for the previous v13 mix. The condenser microphone perspective is simulated. [Read the 44 new prompts](audio14-prompts.json).
 
-[Listen without starting a repair](https://dennis-nmlee.github.io/still-works/listen.html?v=13). Choose a sound and switch between ASMR v13 and Close v12. Listen for the gap in the faulty stamp, the rush of air around a loose pen seal and the catch in the shaver. The comparison runs separately from the campaign.
+[Listen without starting a repair](https://dennis-nmlee.github.io/still-works/listen.html?v=14). Choose a sound and switch between ASMR v14 and Close v13. Listen for the gap in the faulty stamp, the rush of air around a loose pen seal and the catch in the shaver. The comparison runs separately from the campaign.
 
 Pull the ring down the wooden handle. Listen to the two wheels and look for the missing carry. On opening the machine, test at least two parts. Compare their motion, sound and traces. Choose where to work, test an idea, then fit the part. Each machine has its own experiment. A poor fit stays visible until you change it.
 
@@ -55,7 +55,7 @@ Press the wooden handle. Watch the two nines roll over and listen for the missin
 - Sweep slowly to the far end, then back and across again. The spiral driver follows its shaft vertically. Three full passes take at least 7.44 seconds in regular play. A quick sweep cannot complete a whole cleaning task. Wait for the ring to reverse before following it back. **Practise** plays the motion without advancing.
 - Hold the machine during an assisted stroke to pause. Lift to resume. A crank, cleaning stroke or pen line can be picked up again after lifting your finger.
 - On the pen’s final sheet, move up and down as you draw across the page. The nib and album use the same path. Use **Result** after a replay to see that trial. The first sample stays in your book.
-- To keep the game offline, use the speaker button and **Save all 20 repairs offline**. It requests about 42 MB of game content from this site and checks all 143 media files. Keep the tab open until it confirms completion. Then reopen the same game address in the same browser. Local progress stays in this browser profile. Clearing site data removes the save and the offline files.
+- To keep the game offline, use the speaker button and **Save all 20 repairs offline**. It requests about 46 MB of game content from this site and checks all 143 media files. Keep the tab open until it confirms completion. Then reopen the same game address in the same browser. Local progress stays in this browser profile. Clearing site data removes the save and the offline files.
 
 ## Play and sound
 

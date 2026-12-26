@@ -1,6 +1,6 @@
 // Grids are traced once against this game's actual closed and opened mesh.
 // The camera and the parts are still free to turn. Lighting never owns a pose.
-import {volumes} from './volumes.js?v=13'
+import {volumes} from './volumes.js?v=14'
 const N=96*80*64
 const sat=t=>Math.max(0,Math.min(1,t))
 const ease=t=>t*t*(3-2*t)

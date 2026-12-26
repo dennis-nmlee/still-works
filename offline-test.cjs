@@ -16,19 +16,20 @@ assert(['localhost','127.0.0.1'].includes(new URL(base).hostname))
  // Start on a static file so the game cannot install its worker before the migration fixture.
  await p.goto(base+'OFL.txt')
  await p.evaluate(async()=>{
-   const old=await caches.open('still-works-12')
-   const sample=await fetch('near1.mp3')
+   const old=await caches.open('still-works-13')
+   const sample=await fetch('detail1.mp3')
    if(!sample.ok)throw Error('Missing migration fixture')
+   await old.put('detail1.mp3',sample.clone())
    await old.put('near1.mp3',sample.clone())
    await old.put('workshop1.mp3',sample)
  })
- await p.goto(base+'?v=13')
+ await p.goto(base+'?v=14')
  await p.waitForFunction(()=>navigator.serviceWorker.controller!=null)
  const migrated=await p.evaluate(async()=>{
-   const cache=await caches.open('still-works-13')
-   return [await caches.has('still-works-12'),!!await cache.match('near1.mp3'),!!await cache.match('workshop1.mp3')]
+   const cache=await caches.open('still-works-14')
+   return [await caches.has('still-works-13'),!!await cache.match('detail1.mp3'),!!await cache.match('workshop1.mp3'),!!await cache.match('near1.mp3')]
  })
- assert.deepEqual(migrated,[false,true,false])
+ assert.deepEqual(migrated,[false,true,false,false])
  await tap('direct')
  await tap('sound')
  await p.locator('[data-pref=buttons]').check()
@@ -51,10 +52,10 @@ assert(['localhost','127.0.0.1'].includes(new URL(base).hostname))
  await tap('act')
  await p.waitForFunction(()=>JSON.parse(localStorage['still.workshop.4']).state.parts.again)
  const stats=await p.evaluate(async()=>{
-  const keys=await (await caches.open('still-works-13')).keys()
+  const keys=await (await caches.open('still-works-14')).keys()
   const files=keys.filter(r=>/\.(webp|mp3|woff2)$/.test(r.url))
   const paths=new Set(files.map(req=>new URL(req.url).pathname.split('/').pop()))
-  for(const family of ['near','detail']){
+  for(const family of ['close','detail']){
     for(let id=1;id<=20;id++){
       const path=family+id+'.mp3'
       if(!paths.has(path))throw Error('Missing material sound '+path)

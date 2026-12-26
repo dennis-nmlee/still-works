@@ -1,8 +1,14 @@
 # Bench sound
 
+[Version 14 tests and listening notes](audio14-notes.md) · [44 new prompts](audio14-prompts.json) · [Listening bench](https://dennis-nmlee.github.io/still-works/listen.html?v=14)
+
+The default mix plays close1.mp3 through close20.mp3. The previous mix uses detail1.mp3 through detail20.mp3. Both use the corrected travel timing. The original score remains optional.
+
+## Version 13
+
 [Version 13 audio design and tests](audio13-notes.md) · [Prompts](audio13-prompts.json) · [Listening bench](https://dennis-nmlee.github.io/still-works/listen.html?v=13)
 
-The current ASMR detail mix uses twenty dedicated detail packs. Turning ASMR detail off selects the v12 near packs. Both use the current linear master stage. The optional score is unchanged.
+The version 13 ASMR detail mix uses twenty dedicated detail packs. Turning ASMR detail off selects the v12 near packs. Both use the current linear master stage. The optional score is unchanged.
 
 ## Previous versions
 

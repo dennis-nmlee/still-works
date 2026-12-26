@@ -1,4 +1,4 @@
-import {drumAngle,contactAt,pinLanes} from './hands.js?v=13'
+import {drumAngle,contactAt,pinLanes} from './hands.js?v=14'
 // Live mechanisms, jobs 08–13. All motion derives from operation travel.
 // The hinge, cam and tooth coordinates are in the same space as the case.
 export function modelsB(R,s) {

@@ -1,5 +1,5 @@
-import {probes,response,testPart,isolate,compared} from './probes.js?v=13'
-import {anchors} from './anchors.js?v=13'
+import {probes,response,testPart,isolate,compared} from './probes.js?v=14'
+import {anchors} from './anchors.js?v=14'
 import {btn,esc,modal} from './ui.js?v=5'
 import {fieldA} from './field-a.js'
 import {fieldB} from './field-b.js'

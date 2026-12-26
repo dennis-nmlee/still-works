@@ -1,8 +1,8 @@
-import {jobs} from './jobs.js?v=13'
-import {BenchAudio} from './audio.js?v=13'
-import {runKey,listeningState} from './listening.js?v=13'
-import {view,dial} from './engine.js?v=13'
-import {cleanTime,strokes} from './strokes.js?v=13'
+import {jobs} from './jobs.js?v=14'
+import {BenchAudio} from './audio.js?v=14'
+import {runKey,listeningState} from './listening.js?v=14'
+import {view,dial} from './engine.js?v=14'
+import {cleanTime,strokes} from './strokes.js?v=14'
 import {$,tile} from './ui.js?v=5'
 
 // Each pair uses the identical input path on a disposable machine. No
@@ -85,12 +85,12 @@ const notes={
   fit:"Slender steel tweezers lift a short cotton thread from the frame beside the speed governor.",
   run:"The spring turns a brass cylinder. Pins lift the steel comb teeth, one by one, and the walnut case resonates as each tooth springs free."},
  14:{tool:"6 mm antistatic goat-hair brush, 15 mm flat tips",
-  clean:"The dry tips slip beneath the steel retaining lip and lift lint from the edge of a square plastic flap.",
-  fit:"The thin square corner of a black plastic flap slips behind the polished retaining lip.",
+  clean:"The dry tips slip beneath the brass retaining lip and lift lint from the edge of a square plastic flap.",
+  fit:"The thin square corner of a black plastic flap slips under the tip of a polished brass retaining lip.",
   run:"A notched drum advances, bending one stiff plastic split flap past a stop. The lower half falls against the other leaves."},
  15:{tool:"7 mm bevelled pony-hair brush, 12 mm free length",
-  clean:"Angled tips follow two steel rails in the brass guide, pushing punched paper dots out from under the lip.",
-  fit:"A hollow brass eyelet turns over, its flared rim resting across two narrow steel rails.",
+  clean:"Angled tips follow two brass rails in the brass guide, pushing punched paper dots out from under the lip.",
+  fit:"A hollow brass eyelet turns over, its flared rim resting across two narrow brass rails.",
   run:"A brass eyelet slides down a groove between two steel dies which roll its hollow barrel into a paper tag."},
  16:{tool:"30 × 35 mm cotton chamois cloth, 5 mm rolled edge",
   clean:"The rolled edge lifts grease from a deep spiral groove in the hardened steel shaft as it travels back towards the chuck.",
@@ -265,6 +265,15 @@ function stop(clear=false){
  bar.value=0
  for(const b of document.querySelectorAll('#rack button'))selectButton(b,false)
 }
+// Switching the mix discards the old sources. Let the downstream fader
+// finish first even if the user picks another machine during the fade.
+async function prepareSelection(){
+ const token=generation
+ await quiet
+ if(token!==generation)return
+ settings()
+ sound.prepare(id)
+}
 function choose(){
  stop()
  id=+selector.value
@@ -272,8 +281,7 @@ function choose(){
  const brush=dial({id},'clean')
  const fit=({12:'Seat the spring',18:'Seat the washer',19:'Fit the head'})[id]||dial({id},'fixed').label
  items=[['clean',brush.kind==='cloth'?'Cloth':'Brush',true],['fixed',fit,false],[runKey(id),'Original fault',true],[runKey(id),'After repair',false]]
- settings()
- sound.prepare(id)
+ prepareSelection()
  $('name').textContent=jobs[id].name
  $('number').textContent=String(id).padStart(2,'0')
  picture(studies[id][0])
@@ -306,6 +314,11 @@ async function play(i,compare=false){
  $('read').textContent='Getting the sound ready…'
  picture(i<2?o.photo:studies[id][1])
  try{
+  // Keep first unlock and resumption in the user gesture on mobile.
+  if(sound.context?.state==='running'){
+   await quiet
+   if(token!==generation)return
+  }
   settings()
   if(!sound.unlock())throw Error('No audio')
   const [pack]=await Promise.all([sound.prepare(id),quiet])
@@ -357,7 +370,7 @@ function switchMix(enabled){
  $('new').setAttribute('aria-pressed',String(enabled))
  $('old').setAttribute('aria-pressed',String(!enabled))
  if(selected!=null)play(selected,true)
- else{settings();sound.prepare(id)}
+ else prepareSelection()
 }
 $('new').onclick=()=>switchMix(true)
 $('old').onclick=()=>switchMix(false)
@@ -365,7 +378,7 @@ $('prev').onclick=()=>{selector.selectedIndex=(selector.selectedIndex+selector.l
 $('next').onclick=()=>{selector.selectedIndex=(selector.selectedIndex+1)%selector.length;choose()}
 selector.onchange=choose
 $('stop').onclick=()=>stop(true)
-$('soft').onchange=settings
+$('soft').onchange=prepareSelection
 $('materials').onclick=showNotes
 $('notes').onclick=e=>{
  if(e.target!==$('notes'))return

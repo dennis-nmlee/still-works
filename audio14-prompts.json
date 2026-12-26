@@ -1,0 +1,1126 @@
+{
+  "edition": 14,
+  "source": "Original generated stereo effects for Still Works, made with OpenAI Sound. Condenser microphone placement, shape and tool size are creative instructions. No physical recording or museum measurement is implied.",
+  "editing": "Exact requests for the 44 new sources in this edition. All 20 surfaces and all 20 fittings are new. Four mechanisms have new sources. Other contact edits, fibres and additional drive sounds come from the same machine in version 13. See audio13-prompts.json for those requests. Each selected take is edited and combined with travel-driven synthesis. The game never uses the device microphone.",
+  "jobs": [
+    {
+      "id": 1,
+      "name": "Numbering stamp",
+      "tool": "6 mm flat sable brush, 13 mm free tips",
+      "pack": "close1.mp3",
+      "order": [
+        "failure",
+        "again",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "verify",
+        "aligned",
+        "close",
+        "preset",
+        "print0",
+        "print1",
+        "print2",
+        "print3",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "failure",
+        "again",
+        "open",
+        "probe",
+        "verify",
+        "aligned",
+        "close",
+        "preset",
+        "print0",
+        "print1",
+        "print2",
+        "print3",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. A slow delicate brush over four finely ridged wheels. Silky feathery bristle movement punctuated by tiny crunchy ink flecks separating. 6 mm flat sable brush, 13 mm free tips on the numbering stamp. The tapered hairs fan over four steel type wheels. Dry ink flakes out as the tips catch between raised numerals. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a numbering stamp. A hooked spring-steel carry catch settles into the deep notch in a steel type wheel. Tiny spring tension, a clean little dry tick and a faint hollow body behind it. No stamping. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Buttonholer",
+      "tool": "8 mm oval goat-hair mop, 16 mm pile",
+      "pack": "close2.mp3",
+      "order": [
+        "sample",
+        "trace",
+        "button",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "follow",
+        "aligned",
+        "close",
+        "cloth",
+        "sew",
+        "slit",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "sample",
+        "trace",
+        "button",
+        "open",
+        "probe",
+        "follow",
+        "aligned",
+        "close",
+        "cloth",
+        "sew",
+        "slit",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Downy soft bristles swishing slowly through a seam full of cotton lint, tiny soft fluttering of individual hairs. 8 mm oval goat-hair mop, 16 mm pile on the buttonholer. The tuft bends into the U-shaped track of a flat steel template and lifts lint from beneath the curved lip. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a buttonholer. A flat oval steel template slips beneath a bent brass leaf spring. The template slides a few millimetres with a low steel whisper and a delicate nested clack as its spring settles. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Twin-lens camera",
+      "tool": "3 mm round squirrel-hair brush, 9 mm taper",
+      "pack": "close3.mp3",
+      "order": [
+        "light",
+        "slow",
+        "trace",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "verify",
+        "close",
+        "hood",
+        "target",
+        "aligned",
+        "focus",
+        "style",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "light",
+        "slow",
+        "trace",
+        "open",
+        "probe",
+        "verify",
+        "close",
+        "hood",
+        "target",
+        "aligned",
+        "focus",
+        "style",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Slow precision dusting around one tiny post. The fine tuft curves, sweeps in a circle and springs free with a delicate flutter. 3 mm round squirrel-hair brush, 9 mm taper on the twin-lens camera. A round tuft skims the brass shutter pin and loosens dust around the steel pivot. The shutter leaves stay still. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a twin-lens camera. A round steel pin nests in the U-shaped brass return fork. An extremely light, refined camera lever reset. Fine double touch, spring and fork. Tiny and precise. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Pneumatic pen",
+      "tool": "20 × 25 mm lint-free cotton batiste, folded to a 3 mm edge",
+      "pack": "close4.mp3",
+      "order": [
+        "dry",
+        "extend",
+        "open",
+        "probe",
+        "clean",
+        "fixed",
+        "verify",
+        "aligned",
+        "close",
+        "draw",
+        "style",
+        "dip",
+        "fill",
+        "retract",
+        "rough",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "dry",
+        "extend",
+        "open",
+        "probe",
+        "verify",
+        "aligned",
+        "close",
+        "draw",
+        "style",
+        "dip",
+        "fill",
+        "retract",
+        "rough",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Gentle damp cloth rubbing a smooth rubbery surface. A tiny bassy drag of soft cloth followed by the airy texture of the fine weave, no squeaks. 20 × 25 mm lint-free cotton batiste, folded to a 3 mm edge on the pneumatic pen. Damp cotton slides around the circular seal groove in the hard plastic barrel and lifts a stray fibre. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a pneumatic pen. A soft round rubber O-ring rolls off the lip into an annular groove. Soft grippy rubber stretching and releasing over the rim with a gentle low pop, no squeal. No metal. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Circular sock knitter",
+      "tool": "4 mm filbert goat-hair brush, 10 mm pile",
+      "pack": "close5.mp3",
+      "order": [
+        "fault",
+        "mark",
+        "probe",
+        "weight",
+        "open",
+        "clean",
+        "fixed",
+        "verify",
+        "ladder",
+        "aligned",
+        "close",
+        "style",
+        "feed",
+        "row",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "fault",
+        "mark",
+        "probe",
+        "weight",
+        "open",
+        "verify",
+        "ladder",
+        "aligned",
+        "close",
+        "style",
+        "feed",
+        "row",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Brushing lint off wool with the soft rounded tip. The fibres drag and release with a faint dry crackle. 4 mm filbert goat-hair brush, 10 mm pile on the circular sock knitter. Rounded tips tease wool from beneath the hinged steel tongue of a hooked needle. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a circular sock knitter. A narrow hinged steel tongue opens under the curved hook of a latch needle. A tiny tongue swings up with a minute click and folded wool brushes over its rounded back, quiet as a watch. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Apple peeler",
+      "tool": "28 × 32 mm damp cotton flannel, 7 mm folded corner",
+      "pack": "close6.mp3",
+      "order": [
+        "turn",
+        "lift",
+        "wood",
+        "rock",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "close",
+        "centre",
+        "aligned",
+        "style",
+        "feed",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "turn",
+        "lift",
+        "wood",
+        "rock",
+        "open",
+        "probe",
+        "close",
+        "centre",
+        "aligned",
+        "style",
+        "feed",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Thick flannel slowly rubbing sticky residue off a small round pin. Soft damp tack and a deep silky cloth sound in close detail. 28 × 32 mm damp cotton flannel, 7 mm folded corner on the apple peeler. The damp corner wipes dried apple juice from a round steel pin and the curved cast-iron shoulder of the arm. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a apple peeler. The short curved tail of a steel spring seats around the pivot peg on a cast-iron arm. The fine spring wire rubs against a cast-iron peg under slight tension then slips around it. A restrained, soft twang and stop. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Label maker",
+      "tool": "22 × 24 mm cotton jersey cloth, folded to 5 mm",
+      "pack": "close7.mp3",
+      "order": [
+        "wheel",
+        "first",
+        "space",
+        "open",
+        "clean",
+        "testfeed",
+        "fixed",
+        "thread",
+        "aligned",
+        "close",
+        "check",
+        "trim",
+        "style",
+        "emboss",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "wheel",
+        "first",
+        "space",
+        "open",
+        "testfeed",
+        "thread",
+        "aligned",
+        "close",
+        "check",
+        "trim",
+        "style",
+        "emboss",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Slow cloth rubbing a cylinder, muted micro-creaks as the cloth grips and releases the rubber. 22 × 24 mm cotton jersey cloth, folded to 5 mm on the label maker. Knitted cotton rolls over a curved rubber feed wheel. The tack eases as tape wax lifts. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a label maker. A narrow steel feed pawl drops behind the flat face of the next brass tooth. Tiny plastic detent as the pawl brushes the ratchet and settles. A deep hollow plastic click. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        }
+      }
+    },
+    {
+      "id": 8,
+      "name": "Wire stapler",
+      "tool": "5 mm flat soft white boar-bristle brush, 12 mm tips",
+      "pack": "close8.mp3",
+      "order": [
+        "press",
+        "open",
+        "spool",
+        "clean",
+        "straight",
+        "clutch",
+        "fixed",
+        "grip",
+        "aligned",
+        "form",
+        "close",
+        "stack",
+        "fasten",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "press",
+        "open",
+        "spool",
+        "straight",
+        "clutch",
+        "grip",
+        "aligned",
+        "form",
+        "close",
+        "stack",
+        "fasten",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. The individual fine bristles stroke across two small openings. A delicate papery flutter of dust with the sound of stiff hairs springing free. 5 mm flat soft white boar-bristle brush, 12 mm tips on the wire stapler. Split tips follow the channel in a nickel-plated steel guide. Listen for the two rims of the wire holes. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a wire stapler. Round steel wire slides through two small guide holes from a circular spool. An intimate metallic silk thread sound, a hint of wire tension then a dry stop as it meets the guide. No punch. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        }
+      }
+    },
+    {
+      "id": 9,
+      "name": "Pinwheel calculator",
+      "tool": "4 mm chisel-cut pony-hair brush, 11 mm long",
+      "pack": "close9.mp3",
+      "order": [
+        "small",
+        "sum",
+        "reset",
+        "nines",
+        "fault",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "verify",
+        "aligned",
+        "close",
+        "clear",
+        "load",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "small",
+        "sum",
+        "reset",
+        "nines",
+        "fault",
+        "open",
+        "probe",
+        "verify",
+        "aligned",
+        "close",
+        "clear",
+        "load",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Tiny tufts of flexible hairs being pulled through a narrow slot with faint grains breaking loose, distinct micro scratches. 4 mm chisel-cut pony-hair brush, 11 mm long on the pinwheel calculator. A fine edge passes beneath the third steel lever. Grains of dry oil loosen along the narrow register slot. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a pinwheel calculator. A flat carry lever drops over the rounded pin of a steel register wheel. A clean pair of stepped metallic contacts in the small calculator, one deeper than the other. Like an old manual key. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        }
+      }
+    },
+    {
+      "id": 10,
+      "name": "Pencil sharpener",
+      "tool": "7 mm rounded horsehair brush, 14 mm tips",
+      "pack": "close10.mp3",
+      "order": [
+        "point",
+        "mark",
+        "crank",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "centre",
+        "aligned",
+        "close",
+        "seat",
+        "sharpen",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "point",
+        "mark",
+        "crank",
+        "open",
+        "probe",
+        "centre",
+        "aligned",
+        "close",
+        "seat",
+        "sharpen",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Slow brushing over tiny dry curls of wood. Delicate cedar crackling and silky horsehair whispers, like brushing a very fine comb. 7 mm rounded horsehair brush, 14 mm tips on the pencil sharpener. The bristles sweep curled cedar chips from between the steel fingers of the pencil holder into the metal tray. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a pencil sharpener. The bent lug on a steel cutter arm slips between two brass fingers on the sleeve. Faint smooth metal slide, warm brass and a softly seated clink, no grinding. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        }
+      }
+    },
+    {
+      "id": 11,
+      "name": "Fishing reel",
+      "tool": "25 × 30 mm oiled cotton twill, folded to a 4 mm wick",
+      "pack": "close11.mp3",
+      "order": [
+        "wind",
+        "bail",
+        "open",
+        "trace",
+        "clean",
+        "shaft",
+        "fixed",
+        "verify",
+        "close",
+        "unwind",
+        "aligned",
+        "snap",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "wind",
+        "bail",
+        "open",
+        "trace",
+        "shaft",
+        "verify",
+        "close",
+        "unwind",
+        "aligned",
+        "snap",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. The cotton twill fold whispers along oiled brass. Hear the even tiny ridges in its weave and the short sticky release on lifting. 25 × 30 mm oiled cotton twill, folded to a 4 mm wick on the fishing reel. The twill passes along a narrow slot in the brass slide and draws old oil from its rounded end. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a fishing reel. A round steel eccentric pin on a gear enters the straight slot of a brass slide. Soft oily contact as metal slides into place, slight suction releasing then a compact tap beside the gear. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        }
+      }
+    },
+    {
+      "id": 12,
+      "name": "Three-speed hub",
+      "tool": "5 mm domed horsehair brush, 12 mm pile",
+      "pack": "close12.mp3",
+      "order": [
+        "coast",
+        "drive",
+        "stand",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "verify",
+        "close",
+        "second",
+        "aligned",
+        "free",
+        "low",
+        "middle",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "coast",
+        "drive",
+        "stand",
+        "open",
+        "probe",
+        "verify",
+        "close",
+        "second",
+        "aligned",
+        "free",
+        "low",
+        "middle",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. A soft rhythmic brush, the fine spring of individual short horsehairs flexing over a curved lip, gentle little gusts of dry dust. 5 mm domed horsehair brush, 12 mm pile on the three-speed hub. The tuft flexes inside two crescent pockets under the steel freewheel pawls, lifting dust from the rounded seats. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a three-speed hub. The bent end of a fine steel return spring slips under the heel of a wedge-shaped pawl. Soft tension and bright tiny spring contact settling in the circular shell. A soft precise tick-tick. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        },
+        "drive": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Alternating tiny hollow clicks of a lubricated freewheel, very close and distinct. A barely audible round bearing races underneath. Coast down smoothly in four seconds, then repeat. ASMR foley of the three-speed hub. A sliding steel clutch couples the planetary gear carrier. Pawls seat against the inner teeth of the circular ratchet. Near silence between contacts. No room noise, music, speech or harsh edges."
+          }
+        }
+      }
+    },
+    {
+      "id": 13,
+      "name": "Cylinder music box",
+      "tool": "9 mm fan brush of fine blue squirrel hair, 18 mm tips",
+      "pack": "close13.mp3",
+      "order": [
+        "wind",
+        "hear",
+        "track",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "test",
+        "aligned",
+        "bare",
+        "close",
+        "rewind",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "wind",
+        "hear",
+        "track",
+        "open",
+        "probe",
+        "test",
+        "aligned",
+        "bare",
+        "close",
+        "rewind",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Very slow whispery wide soft brush strokes. The weightless splayed hairs flutter lightly across a wide brass ledge, tiny individual prickles. 9 mm fan brush of fine blue squirrel hair, 18 mm tips on the cylinder music box. The fan spreads out over a flat brass ledge beside the cylinder and catches a cotton fibre. The steel comb stays still. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a cylinder music box. Slender steel tweezers lift a short cotton thread from the frame beside the speed governor. A short cotton thread whispers against steel as it pulls free with soft tweezers. No pluck or note. Strictly mechanical. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        }
+      }
+    },
+    {
+      "id": 14,
+      "name": "Flip clock",
+      "tool": "6 mm antistatic goat-hair brush, 15 mm flat tips",
+      "pack": "close14.mp3",
+      "order": [
+        "trial",
+        "edge",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "check",
+        "reference",
+        "aligned",
+        "close",
+        "preset",
+        "minute",
+        "hour",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "trial",
+        "edge",
+        "open",
+        "probe",
+        "check",
+        "reference",
+        "aligned",
+        "close",
+        "preset",
+        "minute",
+        "hour",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Soft slow brushing. An airy puff of hairs unfolding as they slip out from beneath one edge of a flap. No flap falls. 6 mm antistatic goat-hair brush, 15 mm flat tips on the flip clock. The dry tips slip beneath the polished brass retaining lip and lift lint from the edge of a square plastic flap. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a flip clock. The thin square corner of a black plastic flap slips under the tip of a polished brass retaining lip. Edge of thin stiff plastic flutters free with a quiet papery tap. It sounds like a stiff playing card being released. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        },
+        "drive": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Dry soft plastic, muted hollow stop with the tiny snap of stiff plastic unfolding. Record five isolated falling flips as on a retro split-flap display with no motor sound. ASMR foley of the flip clock. A notched drum advances, bending one stiff plastic split flap past a stop. The lower half falls against the other leaves. Near silence between contacts. No room noise, music, speech or harsh edges."
+          }
+        }
+      }
+    },
+    {
+      "id": 15,
+      "name": "Eyelet press",
+      "tool": "7 mm bevelled pony-hair brush, 12 mm free length",
+      "pack": "close15.mp3",
+      "order": [
+        "press",
+        "tilt",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "feed",
+        "close",
+        "scrap",
+        "aligned",
+        "style",
+        "tag",
+        "set",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "press",
+        "tilt",
+        "open",
+        "probe",
+        "feed",
+        "close",
+        "scrap",
+        "aligned",
+        "style",
+        "tag",
+        "set",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Bevelled bristles running slowly down two parallel ridges and nudging loose little dry paper dots with an intimate paper rustle. 7 mm bevelled pony-hair brush, 12 mm free length on the eyelet press. Angled tips follow two brass rails in the brass guide, pushing punched paper dots out from under the lip. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a eyelet press. A hollow brass eyelet turns over, its flared rim resting across two narrow brass rails. A single small hollow brass ring touches and rolls a fraction. Distinct delicate tink fading into the felt bench. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        }
+      }
+    },
+    {
+      "id": 16,
+      "name": "Spiral screwdriver",
+      "tool": "30 × 35 mm cotton chamois cloth, 5 mm rolled edge",
+      "pack": "close16.mp3",
+      "order": [
+        "push",
+        "return",
+        "reverse",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "verify",
+        "close",
+        "aligned",
+        "seat",
+        "drive",
+        "draw",
+        "back",
+        "again",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "push",
+        "return",
+        "reverse",
+        "open",
+        "probe",
+        "verify",
+        "close",
+        "aligned",
+        "seat",
+        "drive",
+        "draw",
+        "back",
+        "again",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. A leather-soft folded cloth polishes a screw thread. Supple matte friction moves from ridge to ridge, gentle rippling when the cloth turns. 30 × 35 mm cotton chamois cloth, 5 mm rolled edge on the spiral screwdriver. The rolled edge lifts grease from a deep spiral groove in the hardened steel shaft as it travels back towards the chuck. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a spiral screwdriver. A pivoting steel pawl settles between the brass teeth of the ratchet inside the handle. Soft tick of a single unusually fine ratchet, dry and precise, nested in a wooden handle. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        }
+      }
+    },
+    {
+      "id": 17,
+      "name": "Gumball machine",
+      "tool": "12 mm soft flat goat-hair brush, 20 mm pile",
+      "pack": "close17.mp3",
+      "order": [
+        "small",
+        "token",
+        "empty",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "drop",
+        "aligned",
+        "close",
+        "style",
+        "load",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "small",
+        "token",
+        "empty",
+        "open",
+        "probe",
+        "drop",
+        "aligned",
+        "close",
+        "style",
+        "load",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Thick brush moving softly along a curved chute. Very close tiny grains of hard sugar sliding together and coming free as the brush lifts. 12 mm soft flat goat-hair brush, 20 mm pile on the gumball machine. The tuft fans out around a bend in the aluminium chute. Dry grains of sugar roll free. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a gumball machine. A thin curved strip of card slips free of the metal chute tongue. Softly fibrous card sliding over a metal lip, a tiny flick as the last corner frees. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        }
+      }
+    },
+    {
+      "id": 18,
+      "name": "Parking meter",
+      "tool": "4 mm pointed sable spotter brush, 9 mm tips",
+      "pack": "close18.mp3",
+      "order": [
+        "coin",
+        "wind",
+        "expire",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "verify",
+        "aligned",
+        "close",
+        "load",
+        "start",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "coin",
+        "wind",
+        "expire",
+        "open",
+        "probe",
+        "verify",
+        "aligned",
+        "close",
+        "load",
+        "start",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR, soothing brushing sounds, dense soft fluffy makeup brush quality. Tender long slow sweeping movements that continue throughout. Fine layers of bristles caress a smooth surface very close to the microphone. Silky, low and airy. 4 mm pointed sable spotter brush, 9 mm tips. Tapered tips circle the brass flag pivot and lift dust from the painted metal bracket. The flag stays still. Alone on a silent padded bench, parking meter fully still. ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom.  Avoid every impact, sharp sound, music and voice."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a parking meter. A thin flat brass washer settles around the short pivot pin beside the painted flag. A very thin brass disc skating down a polished pin, then gently kissing the soft metal shoulder. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        },
+        "drive": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Extremely soft miniature clockwork tick tock with a round whisper of the hairspring behind each tooth. Only the alternation of the brass escape wheel with the two branches of a rocking steel lever, no alarm or chime. ASMR foley of the parking meter. The escapement ticks down to zero. A brass follower drops into a gap in the cam and a spring lifts the flag against its stop. Near silence between contacts. No room noise, music, speech or harsh edges."
+          }
+        }
+      }
+    },
+    {
+      "id": 19,
+      "name": "Clockwork shaver",
+      "tool": "8 mm fine soft nylon cleaning brush, 8 mm split tips",
+      "pack": "close19.mp3",
+      "order": [
+        "wind",
+        "run",
+        "lock",
+        "open",
+        "clean",
+        "probe",
+        "fixed",
+        "verify",
+        "aligned",
+        "close",
+        "swatch",
+        "rewind",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "wind",
+        "run",
+        "lock",
+        "open",
+        "probe",
+        "verify",
+        "aligned",
+        "close",
+        "swatch",
+        "rewind",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. A stream of fine nylon bristles gliding slowly across the shallow ribs of a circular grille, feathery light combing over the radial grooves, no buzzing. 8 mm fine soft nylon cleaning brush, 8 mm split tips on the clockwork shaver. Split tips flex along the narrow radial slots of the round steel guard. Clipped fibres lift out with the drive disengaged. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a clockwork shaver. The steel drive finger on the three-arm rotor settles beside a brass cross-pin on the shaft. A fine precision coupling slipping into place against the cross pin with two tiny steel on brass contacts. No shaving. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        }
+      }
+    },
+    {
+      "id": 20,
+      "name": "Pigeon clock",
+      "tool": "26 × 30 mm barely damp cotton muslin, 6 mm folded pad",
+      "pack": "close20.mp3",
+      "order": [
+        "listen",
+        "proof",
+        "open",
+        "clean",
+        "probe",
+        "ink",
+        "transfer",
+        "fixed",
+        "proof2",
+        "chamber",
+        "aligned",
+        "close",
+        "ring1",
+        "arrival1",
+        "ring2",
+        "arrival2",
+        "finish"
+      ],
+      "contactOrder": [
+        "fixed",
+        "site1",
+        "site2",
+        "site3",
+        "listen",
+        "proof",
+        "open",
+        "probe",
+        "ink",
+        "transfer",
+        "proof2",
+        "chamber",
+        "aligned",
+        "close",
+        "ring1",
+        "arrival1",
+        "ring2",
+        "arrival2",
+        "finish"
+      ],
+      "prompts": {
+        "surface": {
+          "seconds": 10,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Hear the tiny threads of the damp muslin rubbing the flat platen, a hushed soft rub, then sticky little ink crackles on lifting. 26 × 30 mm barely damp cotton muslin, 6 mm folded pad on the pigeon clock. The damp pad wipes dried ink from the flat rubber face of the platen and its square metal rim. Close ASMR of tiny textures in three distinct unhurried passes. Two seconds of movement per pass, with a little quiet space after each one. Pure isolated dry sound. Silent background. No voice, music, tapping, machinery running, hiss or distortion."
+          }
+        },
+        "fit": {
+          "seconds": 8,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Close-up ASMR of a miniature part in a pigeon clock. A thin cream paper strip bends over a smooth guide roller and slides between the fabric ink ribbon and flat platen. Soft rustly cream paper being fed under a taut ribbon. A papery fold, little sigh of friction and release. No ticking. Capture five separate delicate variations of that one tiny movement with complete silence between. Each lands lightly and dies away naturally, dry, isolated, intimate. No background, no voices, no music, no large impacts, no reverb."
+          }
+        },
+        "drive": {
+          "seconds": 9,
+          "caption": {
+            "description": "ASMR. Ultra crisp, natural stereo foley recorded using a matched small diaphragm condenser microphone pair 3 cm above the contact, off axis. Unsaturated with clean headroom. Focused only on the type pressing the paper in the printer. A sound like a padded ink stamp compressing thin paper and lifting off with the very slight tacky crackle of a silk ribbon peeling away from paper. Four gentle strikes. ASMR foley of the pigeon clock. A metal ring drops into the circular chamber. A stop locates the drum and a rubber-faced platen presses the paper against ribbon and metal type. Near silence between contacts. No room noise, music, speech or harsh edges."
+          }
+        }
+      }
+    }
+  ],
+  "previous": "audio13-prompts.json"
+}
