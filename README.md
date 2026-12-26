@@ -1,14 +1,16 @@
 # Still Works
 
-## 20 Machines to Mend · version 21
+## 20 Machines to Mend · version 22
 
-[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=21) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Listen to 20 mechanisms](https://dennis-nmlee.github.io/still-works/listen.html?v=21) · [Sound measurements](SOUND.md#v19-tool-contact-and-peak-levels) · [Handover](HANDOVER.md) · [Credits](CREDITS.txt)
+[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=22) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Listen to 20 mechanisms](https://dennis-nmlee.github.io/still-works/listen.html?v=22) · [Sound measurements](SOUND.md#v19-tool-contact-and-peak-levels) · [Handover](HANDOVER.md) · [Credits](CREDITS.txt)
 
 **Music starts with your first tap.** Choose **Begin story** for *The Spare Key* or **Just the repairs** for *On the Bench*. To listen on the title screen, tap **Play music** or the cover illustration. The music control shows when playback begins. Tap **Music on** to turn it off.
 
 **Follow the hand in the dotted area.** Slide, rub or turn with your thumb while you watch the tool work on the machine. With a mouse, click and drag in the same area. After a repair, **Next repair** names the next machine. For a different order, open **More options (•••) → Do first** when two tasks are available. **Paper album** lives in the same menu. **Replay or listen** appears there after your first completed repair.
 
 **Picking up where you left off.** The cover names the saved machine. **Continue repairs** resumes without story scenes. **Continue with story** opens the current chapter. Use **More options → Chapters & title page** to review earlier chapters or change modes. From a reference view, tap the picture or **Back** to return. Press Escape on a keyboard.
+
+**Starting over.** Tap **New game** at the top of the title screen when you have progress, or **More options (•••) → Start a new game** at the workbench. **Keep my settings** is checked by default. Choose **Cancel** to keep playing. **Erase and restart** permanently clears repairs, story choices, Undo history and the paper album in this browser. Your offline files stay available. Choose **Begin story** or **Just the repairs** to return to the numbering stamp.
 
 **Tool movement.** Try seating the catch on the numbering stamp. Listen for the fork touching down, the pick moving across steel and the catch settling. The guide follows your finger immediately. Even a quick swipe gives the tool time to do the work. Once it comes to rest, the rubbing fades. The full mix has a 90% peak ceiling.
 
@@ -18,7 +20,7 @@
 
 **ASMR detail.** Each machine has its own stereo effects. Try the 6 mm sable brush on the numbering stamp. Then compare it with the folded batiste on the pen seal. Switch off **ASMR detail** under **Sound detail** in the speaker menu to hear the earlier v13 recordings. The condenser microphone perspective is simulated. [Read the original 44 prompts](audio14-prompts.json).
 
-[Listen without starting a repair](https://dennis-nmlee.github.io/still-works/listen.html?v=21). Choose a sound and switch between **ASMR detail** and **Classic**. Listen for the gap in the faulty stamp, the rush of air around a loose pen seal and the catch in the shaver. The comparison runs separately from the campaign.
+[Listen without starting a repair](https://dennis-nmlee.github.io/still-works/listen.html?v=22). Choose a sound and switch between **ASMR detail** and **Classic**. Listen for the gap in the faulty stamp, the rush of air around a loose pen seal and the catch in the shaver. The comparison runs separately from the campaign.
 
 Slide down in the dotted area to press the wooden handle. Listen to the two wheels and look for the missing carry. On opening the machine, test at least two parts. Compare their motion, sound and traces. Choose where to work, test an idea, then fit the part. Each machine has its own experiment. A poor fit stays visible until you change it.
 
@@ -82,6 +84,8 @@ Slide down to press the wooden handle. Watch the two nines roll over and listen 
 Use a current browser. From the directory containing index.html run `python3 -m http.server 8080` and open [localhost](http://localhost:8080/). There is no build step, remote library, account, key, advertising, analytics or paid dependency. HTTPS Pages installs a service worker for the game shell and keeps visited image sheets and requested music when storage permits. Without the optional download, allow an online visit for unvisited jobs. Browser eviction, disabled storage and private mode limit offline use.
 
 ## Edit and test
+
+To test starting over, run `ROUTE_URL=http://127.0.0.1:8080/ node reset22-test.cjs` and repeat with `ENGINE=webkit` before the command. The tests create disposable browser profiles. Run `OFFLINE_URL=http://127.0.0.1:8080/ node offline-test.cjs` to check the cache upgrade and an offline restart.
 
 Use Playwright on a loopback server for the two v21 suites. With the server above running, run `ROUTE_URL=http://127.0.0.1:8080/ node branches21-test.cjs` and `ROUTE_URL=http://127.0.0.1:8080/ node listening21-test.cjs`. Prefix either command with `ENGINE=webkit` to repeat in WebKit. Both use isolated saves. They cover alternate orders, mistakes, hints, recovery and the listening menus. Run `SCORE_URL=http://127.0.0.1:8080/ node score-test.cjs` in Chromium for normal-speed music and brushing. Run `node journey11.cjs` and `JOURNEY_DESKTOP=1 node journey11.cjs` for the full manual routes.
 

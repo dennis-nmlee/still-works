@@ -116,3 +116,8 @@ header button.brand:hover:not(:disabled){background:none;color:#f3dab1}
 .pageStub{position:fixed;inset:0;z-index:7;background:#11231d;pointer-events:none;overflow:hidden}
 
 .starting #work{visibility:hidden}.starting body{background:#11231d}
+
+@media(max-width:460px){
+ :is(#story,.pageStub) .coverTop:has([data-do=newGame]){padding-inline:10px;gap:4px}
+ :is(#story,.pageStub) .coverTop:has([data-do=newGame]) button{padding-inline:7px;font-size:min(.86rem,4vw);gap:4px}
+}

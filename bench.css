@@ -511,3 +511,11 @@ dialog.preferences h3{margin:1.15em 0 .5em;color:#57432c}
  #work footer :is(#sub,#tools) button{padding-inline:0}
  #work:is(.upright) footer :is(#sub,#tools) button{width:44px;font-size:10px}
 }
+
+/* Separate the permanent action from the regular workshop controls. */
+dialog .inside>[data-do=newGame]{margin-top:16px;background:transparent}
+dialog.restart .line{cursor:pointer;margin-bottom:6px}
+dialog.restart #keepSettings{flex:none}
+dialog.restart [data-do=confirmNew]{color:#853522;border-color:#ba8b75}
+dialog.restart #resetWarning{color:#853522}
+dialog.restart #resetWarning:empty{display:none}

@@ -1,5 +1,15 @@
 # Still Works · Animated workshop
 
+## Start a new game · version 22
+
+[Play v22](https://dennis-nmlee.github.io/still-works/?v=22) · [Handover](HANDOVER.md) · [Run the tests](README.md#edit-and-test)
+
+**New game** appears between Credits and music on the title screen once play has started. At the workbench, open **More options → Start a new game**. The confirmation explains what will be erased. **Keep my settings** starts checked. Uncheck it to restore the default sound, display and control settings. **Erase and restart** returns to the opening choice. The numbering stamp is ready on either path.
+
+- All eight restart cases passed across Chromium and WebKit with touch and desktop input. Tested partial and completed campaigns, both choices for settings, Cancel, Escape, a rapid double tap, a failed storage write and a second open tab. Checked the title and confirmation at seven viewport sizes in both engines with text at 145%.
+- Story and repairs-only runs completed all 20 machines. The five-chapter story test covered 287 actions, both endings and all 20 pieces. Older saves resumed mid-repair and after completion.
+- Chromium upgraded the v21 offline cache and restarted offline with all 157 media files retained. Both music tracks, mute, resume and assisted brushing passed. No audio or machine assets changed.
+
 ## Workshop navigation and gesture recovery · version 21
 
 [Play v21](https://dennis-nmlee.github.io/still-works/?v=21) · [Listening bench](https://dennis-nmlee.github.io/still-works/listen.html?v=21) · [Handover](HANDOVER.md) · [Run the tests](README.md#edit-and-test)

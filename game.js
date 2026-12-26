@@ -5,10 +5,10 @@ import {draw} from './mechanism.js?v=14'
 import {$,btn,icon,esc,tile,modal,photograph,load} from './ui.js?v=21'
 import {record} from './record.js?v=5'
 
-import {createStory,after} from './story.js?v=21'
+import {createStory,after} from './story.js?v=22'
 import {panBench,snapshot} from './travel.js?v=8'
 import {turns as rotate,phaseAt,regrip,fitting,lineTo,flourish} from './hands.js?v=14'
-import {offlineCard,inspectCache,saveAll} from './offline.js?v=21'
+import {offlineCard,inspectCache,saveAll} from './offline.js?v=22'
 import {Score} from './score.js?v=20'
 import {listeningLayers,listeningParts,runKey,listeningState} from './listening.js?v=14'
 import {inspection,notes} from './inspect.js?v=21'
@@ -17,22 +17,28 @@ const hosted=window.self!==window.top||document.documentElement.hasAttribute('da
 const params=new URLSearchParams(location.search)
 const test=Number(params.get('job')),sandbox=!!jobs[test]||params.has('qa')||params.has('record')
 const store=sandbox?'still.test.4.'+(params.get('qa')||test||1):'still.workshop.4'
-const fresh=()=>({state:create(jobs[test]?test:1),album:{},past:[],last:null,end:0,opt:{closeup:true,mute:false,contact:.8,mechanism:.85,ambience:0,haptics:.4,profile:'balanced',smooth:false,left:false,captions:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,size:100}})
-let db=fresh()
-try{if(!params.has('fresh'))db=JSON.parse(localStorage.getItem(store))||db}catch{}
+const fresh=(id=jobs[test]?test:1)=>({state:create(id),album:{},past:[],last:null,end:0,opt:{closeup:true,mute:false,contact:.8,mechanism:.85,ambience:0,haptics:.4,profile:'balanced',smooth:false,left:false,captions:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,size:100}})
 const withStory=!sandbox||params.get('qa')==='story'
 const fast=params.has('qa')&&!params.has('natural')
-if(withStory){
- db.story??={enabled:true,started:false,pending:false}
- const prefs=db.opt
- prefs.volume??=.55
- // v19 stored music=false even when nobody touched the switch. Migrate
- // only that exact default. New choices, mute and zero volume take priority.
- if(prefs.music===undefined||(!prefs.musicChosen&&!prefs.mute&&prefs.volume===.55))prefs.music=true
- prefs.musicChosen=true
+function initialize(db){
+ if(withStory){
+  db.story??={enabled:true,started:false,pending:false}
+  const prefs=db.opt
+  prefs.volume??=.55
+  // v19 stored music=false even when nobody touched the switch. Migrate
+  // only that exact default. New choices, mute and zero volume take priority.
+  if(prefs.music===undefined||(!prefs.musicChosen&&!prefs.mute&&prefs.volume===.55))prefs.music=true
+  prefs.musicChosen=true
+ }
+ if(db.opt.volume===0)db.opt.music=false
+ db.opt.intimate??=true
+ return db
 }
-if(db.opt.volume===0)db.opt.music=false
-db.opt.intimate??=true
+function loadGame(){
+ if(sandbox&&params.has('fresh'))return fresh()
+ try{return JSON.parse(localStorage.getItem(store))||fresh()}catch{return fresh()}
+}
+let db=initialize(loadGame())
 let s=db.state,opt=db.opt,listen=null,practice=false,past=db.past,historyPoint=db.last,saving=true
 let audio=new BenchAudio(), panel=$('panel'),cv=$('mechanism'),ctx=cv.getContext('2d'),field=$('object')
 import {decisions,needsDecision,chooseRepair} from './decisions.js?v=14'
@@ -105,7 +111,20 @@ function setScore(){
 let held=null,motion=null,raf,delay,reportId,shown=0,batch=false
 let slowFrames=0,prior=0
 const find=k=>document.querySelector('[data-do="'+k+'"]')
+// A tab opened before a restart must never write its old album back on pagehide.
+function replaced(){
+ if(!withStory||sandbox)return false
+ try{
+  const data=localStorage.getItem(store)
+  return !!data&&JSON.parse(data)?.restartId!==db.restartId
+ }catch{return false}
+}
+function checkRestart(){
+ if(!document.hidden&&replaced())location.reload()
+}
+window.addEventListener('storage',ev=>{if(ev.key===store)checkRestart()})
 function save(){
+ if(replaced())return
  if(!practice&&!listen){db.state=s;db.past=past;db.last=historyPoint}
  try{localStorage.setItem(store,JSON.stringify(db))}catch{if(saving){saving=false;notice('This browser could not save. Keep the tab open.')}}
 }
@@ -787,7 +806,7 @@ function sleep(){
  if(motion)stop(!motion.latched&&!regrip(motion.o.kind))
  held=null;audio.suspend();save()
 }
-function wake(){if(!document.hidden){audio.resume();score.resume();setScore()}}
+function wake(){checkRestart();if(!document.hidden){audio.resume();score.resume();setScore()}}
 document.addEventListener('visibilitychange',()=>document.hidden?sleep():wake())
 window.addEventListener('pagehide',sleep)
 window.addEventListener('pageshow',wake)
@@ -813,7 +832,38 @@ function extras(){
  modal('More options',btn('dismiss',returnLabel(),'primary')+actions+
   (story?btn('toBook',icon('book')+'Chapters & title page','secondary'):'')+
   (practice||listen?btn('home','Leave '+(listen?'listening':'replay')+' · Job '+pad(db.state.id),'secondary'):'')+
-  collection)
+  collection+(story&&!listen&&!practice?btn('newGame','Start a new game','secondary','aria-haspopup="dialog"'):''))
+}
+function askNewGame(){
+ modal('Start a new game?',
+  '<p>Start again at the numbering stamp. This permanently erases your repairs, story choices and paper album in this browser.</p>'+
+  '<label class="line">Keep my settings<input type="checkbox" id="keepSettings" checked></label>'+
+  '<p id="resetWarning" role="alert"></p>'+
+  btn('cancelNew','Cancel','primary')+btn('confirmNew','Erase and restart','secondary','disabled'),'restart')
+ // On phones the two dialogs can put both actions under the same thumb.
+ const erase=panel.querySelector('[data-do=confirmNew]')
+ setTimeout(()=>{erase.disabled=false},500)
+}
+function restart(){
+ if(!panel.open||!panel.classList.contains('restart')||!$('keepSettings'))return
+ const next=fresh(1)
+ if($('keepSettings').checked)next.opt={...opt}
+ initialize(next)
+ next.restartId=Date.now()
+ // Replace just this campaign in a single write. Keep the current game
+ // playable if the browser has disabled storage or cannot save the new one.
+ if(replaced()){checkRestart();return}
+ try{localStorage.setItem(store,JSON.stringify(next))}
+ catch{
+  $('resetWarning').textContent='Could not save a new game. Your current game is unchanged.'
+  return
+ }
+ db=next;s=db.state;past=db.past;historyPoint=null;opt=db.opt
+ turning=false;orbitTouch=null;batch=false;finger=null;held=null
+ clearTimeout(reportId);$('status').textContent=''
+ hide()
+ story.restart(db)
+ setup();render()
 }
 function album(){
  const arr=Object.values(db.album),featured=db.story?.featured
@@ -889,7 +939,7 @@ function preferences(){
  }
  const select=(n,t,values,defaultValue)=>label(t,'<select data-pref="'+n+'">'+values.map(([value,name])=>'<option value="'+value+'" '+((opt[n]||defaultValue)===value?'selected':'')+'>'+name+'</option>').join('')+'</select>')
  const group=(title,content)=>'<details><summary>'+title+'</summary>'+content+'</details>'
- const compare='<a href="listen.html?v=21#from=workshop&machine='+visibleState().id+'" target="_blank" rel="noopener">Compare sounds in a new tab ↗</a>'
+ const compare='<a href="listen.html?v=22#from=workshop&machine='+visibleState().id+'" target="_blank" rel="noopener">Compare sounds in a new tab ↗</a>'
  const quiet=listen?'Music pauses while you listen.':s.id===13?'Music pauses for the music box.':ending()||s.id===20&&s.done?'Music pauses for the final strip.':''
  modal('Sound & comfort',
   check('mute','Mute all sounds')+check('music','Background music')+range('volume','Music volume')+
@@ -1054,6 +1104,11 @@ document.addEventListener('click',ev=>{
  cancelAnimationFrame(queuedAction)
  if(turning&&k!=='orbit'&&k!=='workView'&&(k!=='zoom'||s.peek)){turning=false;render()}
  score.allow()
+ if(story&&!practice&&!listen){
+  if(k==='newGame'){askNewGame();return}
+  if(k==='cancelNew'){hide();return}
+  if(k==='confirmNew'){restart();return}
+ }
  if(story?.handle(k)){
    if(k==='score')setup()
    // The OS can pause audio without a pagehide event. The title page

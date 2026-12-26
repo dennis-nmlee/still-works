@@ -38,7 +38,8 @@ const arrow=icon('next')
 const action=(k,t)=>btn(k,t+arrow,'primary')
 const minor=(k,t)=>btn(k,t,'textAction')
 export function createStory({db,fast,home,save,render,setScore,scoreState,returnLabel=()=>'Back to the bench',openAlbum}){
- const root=$('story'),work=$('work'),opt=db.opt,st=db.story
+ const root=$('story'),work=$('work')
+ let opt=db.opt,st=db.story
  const complete=()=>db.end===3&&!!db.album[20]
  const advanced=()=>!!st.started||db.state.id>1||Object.keys(db.state.parts).length>0||db.state.travel
  const chapter=()=>Math.floor((db.state.id-1)/4)
@@ -85,6 +86,11 @@ export function createStory({db,fast,home,save,render,setScore,scoreState,return
   window.scrollTo(0,0);render();slideOff?.()
   $('job').focus({preventScroll:true})
  }
+ function restart(next){
+  db=next;opt=db.opt;st=db.story
+  reader=false;creditBack='';altEnding=false;endingBack='toCover';bookFromAlbum=false
+  cover()
+ }
  function cover(){
   const finished=complete(),resume=advanced(),current=jobs[db.state.id]
   const actions=finished?action('begin','Return to the bench')+minor('storyEnd','Read the ending'):
@@ -92,7 +98,8 @@ export function createStory({db,fast,home,save,render,setScore,scoreState,return
    action('begin',resume?'Continue story':'Begin story')+minor('direct','Just the repairs')
   const status=finished?'20 repairs complete':resume?(db.state.done&&current.id<20?'Restored':'Job')+' '+pad(current.id)+' · '+current.name:'Twenty small machines to bring back to life'
   screen('cover','<div class="jacket"><div class="coverArt"></div><div class="haze"></div><div class="dust" aria-hidden="true"></div>'+
-   '<div class="coverTop">'+minor('credits','Credits')+music()+'</div>'+
+   '<div class="coverTop">'+minor('credits','Credits')+
+    (resume?btn('newGame','New game','textAction','aria-haspopup="dialog"'):'')+music()+'</div>'+
    '<div class="wordmark">'+key+'<h1 tabindex="-1">Still Works</h1><div class="coverLine">'+status+'</div></div>'+
    '<div class="openShop">'+actions+'</div></div>')
  }
@@ -229,5 +236,5 @@ export function createStory({db,fast,home,save,render,setScore,scoreState,return
   ev.preventDefault()
   handle(page==='credits'?'backCredits':page==='ending'?endingBack:reader?'toBook':'toCover')
  })
- return {cover,handle,next,book,refreshMusic,get page(){return page},finish:()=>{endingBack='toCover';scene(5)}}
+ return {cover,restart,handle,next,book,refreshMusic,get page(){return page},finish:()=>{endingBack='toCover';scene(5)}}
 }
