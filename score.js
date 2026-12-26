@@ -1,10 +1,36 @@
 // Share the bench's master mute and safety limiter. Decode one piece at a time.
 export class Score {
- constructor(bench,notify){
-  this.bench=bench;this.notify=notify
+ constructor(bench,notify,changed=()=>{}){
+  this.bench=bench;this.notify=notify;this.changed=changed;this.pending=new Map()
   this.mode='';this.request=0;this.level=0;this.ducked=false;this.voices=new Set()
  }
  allow(){this.gesture=true}
+ status(){
+  if(this.failed)return 'error'
+  if(this.voice)return this.bench.context.state==='running'?'playing':'ready'
+  return this.mode?'loading':'ready'
+ }
+ // Fetch compressed bytes on the cover. No playback or decoding before
+ // the first gesture. Share an in-flight request with the chosen route.
+ prime(mode){
+  if(this.pending.has(mode))return this.pending.get(mode)
+  const controller=new AbortController()
+  const timer=setTimeout(()=>controller.abort(),12000)
+  const data=fetch(mode+'.mp3',{signal:controller.signal})
+   .then(r=>r.ok?r.arrayBuffer():null).catch(()=>null).finally(()=>clearTimeout(timer))
+  this.pending.set(mode,data)
+  return data
+ }
+ async load(ctx,mode){
+  for(let n=0;n<2;n++){
+   const pending=this.prime(mode)
+   this.pending.delete(mode)
+   const bytes=await pending
+   if(bytes)try{return await ctx.decodeAudioData(bytes)}catch{}
+   if(this.mode!==mode)break
+  }
+  throw Error('Score unavailable')
+ }
  dispose(v){
   if(!this.voices.delete(v))return
   v.player.onended=null
@@ -54,18 +80,22 @@ export class Score {
    if(this.mode)this.silence()
    return
   }
-  if(!sound.output&&!sound.unlock())return
+  if(!sound.output&&!sound.unlock()){this.failed=true;this.changed();return}
+  if(!this.watching){
+   this.watching=true
+   sound.context.addEventListener('statechange',()=>this.changed())
+  }
   const level=opt.volume??.55
   if(this.mode===mode){if(level!==this.level){this.level=level;this.mix(.13)}return}
   this.silence(.32)
-  this.mode=mode;this.level=level
+  this.mode=mode;this.level=level;this.failed=false;this.changed()
   const id=++this.request,ctx=sound.context
   try{
    const name=mode+'.mp3'
    if(this.file!==name){
     this.file=name
-    this.data=fetch(name).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()})
-     .then(data=>ctx.decodeAudioData(data))
+    const loading=this.data=this.load(ctx,mode)
+    this.data.catch(()=>{if(this.file===name&&this.data===loading)this.file=''})
    }
    const buffer=await this.data
    if(id!==this.request||this.mode!==mode||document.hidden||opt.mute||!opt.music)return
@@ -74,15 +104,18 @@ export class Score {
    const player=ctx.createBufferSource(),bus=ctx.createGain()
    player.buffer=buffer;player.loop=true;bus.gain.value=0
    player.connect(bus).connect(sound.soundtrack)
-   const offset=this.bookmark?.mode===mode?Math.max(0,this.bookmark.offset):0
+   // Enter just ahead of a clear workshop phrase. The loop still plays
+   // the entire recording and interruptions keep their exact position.
+   const entry=mode==='bench'?30.65:0
+   const offset=this.bookmark?.mode===mode?Math.max(0,this.bookmark.offset):entry
    this.bookmark=null
    const v={player,bus,mode,offset,started:ctx.currentTime}
    player.onended=()=>this.dispose(v)
    this.voices.add(v);this.voice=v
-   this.mix(.32);player.start(0,offset)
+   this.mix(.32);player.start(0,offset);this.changed()
   }catch{
    if(id!==this.request)return
-   this.mode=this.file='';this.data=null
+   this.mode=this.file='';this.data=null;this.failed=true;this.changed()
    this.notify('Music is unavailable. Repairs still work.')
   }
  }

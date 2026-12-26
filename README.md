@@ -1,8 +1,10 @@
 # Still Works
 
-## 20 Machines to Mend · version 19
+## 20 Machines to Mend · version 20
 
-[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=19) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Listen to 20 mechanisms](https://dennis-nmlee.github.io/still-works/listen.html?v=19) · [Sound measurements](SOUND.md#v19-tool-contact-and-peak-levels) · [Handover](HANDOVER.md) · [Credits](CREDITS.txt)
+[Play in a browser](https://dennis-nmlee.github.io/still-works/?v=20) · [Research 01–10](field-a.md) · [Research 11–20](field-b.md) · [Listen to 20 mechanisms](https://dennis-nmlee.github.io/still-works/listen.html?v=20) · [Sound measurements](SOUND.md#v19-tool-contact-and-peak-levels) · [Handover](HANDOVER.md) · [Credits](CREDITS.txt)
+
+**Music starts with your first tap.** Choose **Begin story** for *The Spare Key* or **Just the repairs** for *On the Bench*. To listen on the title screen, tap **Play music** or the cover illustration. The music control shows when playback begins. Tap **Music on** to turn it off.
 
 **Follow the hand in the dotted area.** Slide, rub or turn with your thumb while you watch the tool work on the machine. With a mouse, click and drag in the same area. After a repair, **Next repair** names the next machine. Find **Paper album** and **Replay or listen** in **More options (•••)**.
 
@@ -10,11 +12,11 @@
 
 **At the workbench.** The machine fills the space above or beside a translucent thumb area. A fine fork braces the stamp pivot while the pick seats the catch. Pliers close around a part before lifting it, and brushes flex as you change direction. One gesture still performs the whole movement. [Release checks](RELEASE.md).
 
-**Recordings.** Effects retain 15% more amplitude than v15 (+1.21 dB). Music and room settings are unchanged. Fourteen tools use [dry bristle sounds](audio16-prompts.json). The six cloth tools keep their original textures. Compare the stamp’s four grooves with the camera pivot. [Listening references](BRUSH-REFERENCES.md).
+**Recordings.** Effects retain 15% more amplitude than v15 (+1.21 dB). Room tone is optional. Fourteen tools use [dry bristle sounds](audio16-prompts.json). The six cloth tools keep their original textures. Compare the stamp’s four grooves with the camera pivot. [Listening references](BRUSH-REFERENCES.md).
 
 **ASMR detail.** Each machine has its own stereo effects. Try the 6 mm sable brush on the numbering stamp. Then compare it with the folded batiste on the pen seal. Switch off **ASMR detail** in the speaker menu to hear the earlier v13 recordings. The condenser microphone perspective is simulated. [Read the original 44 prompts](audio14-prompts.json).
 
-[Listen without starting a repair](https://dennis-nmlee.github.io/still-works/listen.html?v=19). Choose a sound and switch between ASMR v19 and Close v13. Listen for the gap in the faulty stamp, the rush of air around a loose pen seal and the catch in the shaver. The comparison runs separately from the campaign.
+[Listen without starting a repair](https://dennis-nmlee.github.io/still-works/listen.html?v=20). Choose a sound and switch between ASMR v19 and Close v13. Listen for the gap in the faulty stamp, the rush of air around a loose pen seal and the catch in the shaver. The comparison runs separately from the campaign.
 
 Slide down in the dotted area to press the wooden handle. Listen to the two wheels and look for the missing carry. On opening the machine, test at least two parts. Compare their motion, sound and traces. Choose where to work, test an idea, then fit the part. Each machine has its own experiment. A poor fit stays visible until you change it.
 
@@ -32,9 +34,9 @@ The [photographic studies](studio.cjs) for jobs 2, 5, 6, 7, 8, 9, 11, 12, 18 and
 
 [Play on GitHub Pages](https://dennis-nmlee.github.io/still-works/)
 
-## Listening at the bench · version 9
+## Listening at the bench
 
-Music starts off. Tap **Music off** on the cover to hear the story score. If you return with music enabled, tap **Play music** or continue your repair to start playback. The music softens when you touch a machine. During the music box, the last printing sequence, the ending and Listening mode, the score makes way for the mechanism.
+The speaker menu controls background music and its volume. The game remembers your choice. Music needs a tap after opening or reloading the game. If the soundtrack cannot load, tap **Retry music** once the connection returns. The music softens when you touch a machine. During the music box, the last printing sequence, the ending and Listening mode, the score makes way for the mechanism.
 
 Choose **More options → Replay or listen**, select a finished repair and choose **Listening bench**. **Run** operates the machine. **Sample** is available when the last action uses the result separately, such as shading with a sharpened pencil. Use **Mix** for individual sounds. The choices match the movement. A cloth has only its touch sound. **Compare** switches between the fault and the repair. Your original work stays in the album.
 

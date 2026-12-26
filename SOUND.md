@@ -1,5 +1,12 @@
 # Bench sound
 
+## v20 opening music
+
+The title is silent before interaction. Tapping the cover or choosing the story plays *The Spare Key*. The repairs-only route plays *On the Bench* immediately after decoding. Playback enters at 30.65 seconds, a quarter second before a clear attack, so the first fade reaches a distinct note. Both tracks loop in full. There is no change to music gain, mechanical contact, score ducking or the 90% ceiling.
+
+The cover fetches both compressed tracks only when enabled. The first tap unlocks the audio context and decodes the selected piece. The control reports loading, playback or failure. A failed request or decode gets one retry. A delayed response cannot restart a cancelled track. A player can disable music from the title or the speaker menu. Zero volume and master mute are respected.
+
+
 ## v19 tool contact and peak levels
 
 Each visible tool takes its timing from the moving part. A short grip, the tip on the material, the body of the mechanism and its final response can be heard separately. The stamp fork touches before the pick. Tweezers pinch, draw and release. The driver loads gradually, leaving the ratchet teeth to the mechanism. The 14 dry brushes and six cloths keep their original recordings.

@@ -16,7 +16,7 @@ assert(['localhost','127.0.0.1'].includes(new URL(base).hostname))
  // Start on a static file so the game cannot install its worker before the migration fixture.
  await p.goto(base+'OFL.txt')
  await p.evaluate(async()=>{
-   const old=await caches.open('still-works-18')
+   const old=await caches.open('still-works-19')
    const sample=await fetch('detail1.mp3')
    if(!sample.ok)throw Error('Missing migration fixture')
    await old.put('detail1.mp3',sample.clone())
@@ -25,11 +25,11 @@ assert(['localhost','127.0.0.1'].includes(new URL(base).hostname))
    await old.put('near1.mp3',sample.clone())
    await old.put('workshop1.mp3',sample)
  })
- await p.goto(base+'?v=19')
+ await p.goto(base+'?v=20')
  await p.waitForFunction(()=>navigator.serviceWorker.controller!=null)
  const migrated=await p.evaluate(async()=>{
-   const cache=await caches.open('still-works-19')
-   return [await caches.has('still-works-18'),!!await cache.match('detail1.mp3'),!!await cache.match('workshop1.mp3'),!!await cache.match('near1.mp3'),!!await cache.match('m2.webp'),!!await cache.match('tool-motion.js?v=19'),!!await cache.match('ceiling.js?v=19')]
+   const cache=await caches.open('still-works-20')
+   return [await caches.has('still-works-19'),!!await cache.match('detail1.mp3'),!!await cache.match('workshop1.mp3'),!!await cache.match('near1.mp3'),!!await cache.match('m2.webp'),!!await cache.match('tool-motion.js?v=19'),!!await cache.match('ceiling.js?v=19')]
  })
  assert.deepEqual(migrated,[false,true,false,false,true,true,true])
  await tap('direct')
@@ -75,7 +75,7 @@ assert(['localhost','127.0.0.1'].includes(new URL(base).hostname))
  assert(offlineMix>.001&&offlineMix<=.9,'Offline audio silent or above ceiling')
  console.log('PASS offline sound, peak',offlineMix)
  const stats=await p.evaluate(async()=>{
-  const keys=await (await caches.open('still-works-19')).keys()
+  const keys=await (await caches.open('still-works-20')).keys()
   const files=keys.filter(r=>/\.(webp|mp3|woff2)$/.test(r.url))
   const paths=new Set(files.map(req=>new URL(req.url).pathname.split('/').pop()))
   if([...paths].filter(f=>f.startsWith('sw-fine-')).length!==7||[...paths].some(f=>/^sw-(pick|sweep|track-(reset|setting))/.test(f)))throw Error('Incorrect precision atlases')

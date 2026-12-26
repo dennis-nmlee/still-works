@@ -1,5 +1,5 @@
 import {BenchAudio} from './audio.js?v=19';
-import {Score} from './score.js?v=9';
+import {Score} from './score.js?v=20';
 const el=document.querySelector('#log');el.textContent='';
 const rate=44100,write=s=>el.textContent+=s+'\n';
 const assert=(ok,info)=>{if(!ok)throw new Error(info)};

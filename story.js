@@ -36,18 +36,30 @@ function art(i){
 const arrow=icon('next')
 const action=(k,t)=>btn(k,t+arrow,'primary')
 const minor=(k,t)=>btn(k,t,'textAction')
-export function createStory({db,fast,home,save,render,setScore,unlocked}){
+export function createStory({db,fast,home,save,render,setScore,scoreState}){
  const root=$('story'),work=$('work'),opt=db.opt,st=db.story
  const complete=()=>db.end===3&&!!db.album[20]
  const advanced=()=>!!st.started||db.state.id>1||Object.keys(db.state.parts).length>0||db.state.travel
  const chapter=()=>Math.floor((db.state.id-1)/4)
  let page='',reader=false,choice=false,creditBack='',altEnding=false
+ function musicStatus(){
+  if(!opt.music||opt.mute||!opt.volume)return ['Music off',false]
+  const state=scoreState()
+  if(state==='playing')return ['Music on',true]
+  if(state==='loading')return ['Loading…',true]
+  if(state==='error')return ['Retry music',false]
+  return ['Play music',false]
+ }
  function music(){
-  // A returning player needs one gesture before the browser can play audio.
-  const on=opt.music&&!opt.mute&&opt.volume>0
-  const armed=on&&unlocked()
-  const label=armed?'Music on':on?'Play music':'Music off'
-  return btn('score',musicIcon+'<span>'+label+'</span>','scoreToggle','aria-pressed="'+!!armed+'"')
+  const [label,on]=musicStatus()
+  return btn('score',musicIcon+'<span>'+label+'</span>','scoreToggle','aria-pressed="'+on+'"')
+ }
+ function refreshMusic(){
+  const b=root.querySelector('[data-do="score"]')
+  if(!b)return
+  const [label,on]=musicStatus()
+  b.querySelector('span').textContent=label
+  b.setAttribute('aria-pressed',String(on))
  }
  function screen(name,markup){
   if($('panel').open)$('panel').close()
@@ -154,10 +166,9 @@ export function createStory({db,fast,home,save,render,setScore,unlocked}){
   if(k==='score'){
    const b=root.querySelector('[data-do="score"]')
    opt.music=b.getAttribute('aria-pressed')!=='true'
+   opt.musicChosen=true
    if(opt.music){opt.mute=false;if(!opt.volume)opt.volume=.55}
-   b.querySelector('span').textContent='Music '+(opt.music&&!opt.mute?'on':'off')
-   b.setAttribute('aria-pressed',String(!!opt.music&&!opt.mute))
-   save();setScore();return true
+   save();setScore();refreshMusic();return true
   }
   if(k==='toCover'){if(!page)home();cover();return true}
   if(k==='credits'){credits();return true}
@@ -188,5 +199,5 @@ export function createStory({db,fast,home,save,render,setScore,unlocked}){
   }
   return false
  }
- return {cover,handle,next,book,get page(){return page},finish:()=>scene(5)}
+ return {cover,handle,next,book,refreshMusic,get page(){return page},finish:()=>scene(5)}
 }

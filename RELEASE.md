@@ -1,5 +1,16 @@
 # Still Works · Animated workshop
 
+## Opening music · version 20
+
+[Play](https://dennis-nmlee.github.io/still-works/?v=20) · [Handover](HANDOVER.md) · [Audio checks](SOUND.md#v20-opening-music)
+
+v19 stored music off at 55% even on an untouched title screen. A normal first tap then played no score. v20 starts the right music on either opening route. The title control also offers **Play music** before starting a repair. Once you turn music off, the setting persists.
+
+- Chromium and WebKit desktop and emulated mobile played both tracks. On local mobile profiles the first signal arrived 0.51–1.47 seconds after a tap. Network and device speed affect this time. No physical iPhone test.
+- Tested the former default, explicit off at 55%, mute, zero volume, cover artwork, interrupted playback, delayed downloads, automatic retry and recovery after persistent failure.
+- Completed all 20 jobs through both story and repairs-only routes. The story test covered 287 operations. All 395 listening combinations passed on desktop and emulated mobile. The v19 offline upgrade, 157 cached media files, stamp playback, music ducking and three embedded layouts passed.
+- Both tracks produced audio offline after reload. Eight full-score renders in Chromium and WebKit at 44.1 and 48 kHz with effects and room tone reached a maximum 4× peak of 86.38%. No samples exceeded 90% or clipped.
+
 ## Slower tools and layered contact · version 19
 
 [Play](https://dennis-nmlee.github.io/still-works/?v=19) · [Listen](https://dennis-nmlee.github.io/still-works/listen.html?v=19) · [Sound measurements](SOUND.md#v19-tool-contact-and-peak-levels) · [Handover](HANDOVER.md)

@@ -5,11 +5,11 @@ import {draw} from './mechanism.js?v=14'
 import {$,btn,icon,esc,tile,modal,photograph,load} from './ui.js?v=5'
 import {record} from './record.js?v=5'
 
-import {createStory,after} from './story.js?v=16'
+import {createStory,after} from './story.js?v=20'
 import {panBench,snapshot} from './travel.js?v=8'
 import {turns as rotate,phaseAt,regrip,fitting,lineTo,flourish} from './hands.js?v=14'
-import {offlineCard,inspectCache,saveAll} from './offline.js?v=19'
-import {Score} from './score.js?v=9'
+import {offlineCard,inspectCache,saveAll} from './offline.js?v=20'
+import {Score} from './score.js?v=20'
 import {listeningLayers,listeningParts,runKey,listeningState} from './listening.js?v=14'
 import {inspection,notes} from './inspect.js?v=19'
 import {probes} from './probes.js?v=14'
@@ -24,7 +24,12 @@ const withStory=!sandbox||params.get('qa')==='story'
 const fast=params.has('qa')&&!params.has('natural')
 if(withStory){
  db.story??={enabled:true,started:false,pending:false}
- db.opt.music??=false;db.opt.volume??=.55
+ const prefs=db.opt
+ prefs.volume??=.55
+ // v19 stored music=false even when nobody touched the switch. Migrate
+ // only that exact default. New choices, mute and zero volume take priority.
+ if(prefs.music===undefined||(!prefs.musicChosen&&!prefs.mute&&prefs.volume===.55))prefs.music=true
+ prefs.musicChosen=true
 }
 if(db.opt.volume===0)db.opt.music=false
 db.opt.intimate??=true
@@ -78,7 +83,7 @@ function instructions(o){
  modal(o.label,'<p id="helper">'+words+'</p><p>For precise movements you can switch to large buttons. You still choose which parts to test and fit. Change back in Sound & comfort.</p>'+btn('dismiss','Work by hand','primary')+btn('buttonMode','Use large buttons','secondary'))
 }
 
-const score=new Score(audio,notice)
+const score=new Score(audio,notice,()=>story?.refreshMusic())
 let story
 const testOp=()=>dial(s,({2:'trace',7:'testfeed',8:'spool',11:'trace'})[s.id]||'probe')||current()
 const survey=inspection({field,audio,score,tool:()=>toolMotion(s.id,testOp()?.key),state:()=>s,options:()=>({...opt,fast}),save,render,
@@ -847,13 +852,14 @@ function preferences(){
  const label=(n,t,html)=>'<label class="line">'+t+html+'</label>'
  const check=(n,t)=>label(n,t,'<input data-pref="'+n+'" type="checkbox" '+((n==='closeup'?opt[n]!==false:opt[n])?'checked':'')+'>')
  const range=(n,t,min=0,max=100)=>label(n,t,'<input type="range" data-pref="'+n+'" min="'+min+'" max="'+max+'" value="'+(n==='size'?opt.size:(opt[n]??.55)*100)+'">')
- modal('Sound & comfort',check('mute','Mute all sounds')+check('intimate','ASMR detail')+'<p class="soft">Hear the brush lift and the catch settle. For quiet between movements, turn off music and set room tone to zero. Switch off ASMR detail for the previous mix. <a href="listen.html?v=19" target="_blank" rel="noopener" style="color:inherit">Compare sounds</a></p>'+check('music','Background music')+range('volume','Music volume')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','More detail'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
+ modal('Sound & comfort',check('mute','Mute all sounds')+check('intimate','ASMR detail')+'<p class="soft">Hear the brush lift and the catch settle. For quiet between movements, turn off music and set room tone to zero. Switch off ASMR detail for the earlier recordings. <a href="listen.html?v=19" target="_blank" rel="noopener" style="color:inherit">Compare sounds</a></p>'+check('music','Background music')+range('volume','Music volume')+label('profile','Listening','<select data-pref="profile">'+['balanced','soft','close'].map((n,i)=>'<option value="'+n+'" '+(opt.profile===n?'selected':'')+'>'+['Balanced','Softer impacts','More detail'][i]+'</option>').join('')+'</select>')+range('contact','Surface contact')+range('mechanism','Mechanism')+range('ambience','Room tone')+range('haptics','Vibration')+
  (!navigator.vibrate?'<p class="soft">Vibration is unavailable in this browser.</p>':'')+check('smooth','Soften scratches')+check('captions','Sound captions')+check('left','Left-handed tools')+check('buttons','Use large buttons for gestures')+check('guided','Skip fault finding')+check('closeup','Follow the wheels on stamp return')+label('pace','Movement','<select data-pref="pace">'+[['slow','Slow'],['extra','Extra slow'],['brisk','Moderate']].map(([k,t])=>'<option value="'+k+'" '+((opt.pace||'slow')===k?'selected':'')+'>'+t+'</option>').join('')+'</select>')+check('reduced','Reduce motion')+range('size','Text size',100,145)+
  '<p class="soft">Move your thumb in the dotted area. Follow the hand and lift when the movement is complete. For fittings, choose a position first, then guide the part into place. With large buttons enabled, hold the machine to pause a stroke. Progress stays in this browser.</p>'+(sandbox||hosted?'':offlineCard())+btn('dismiss','Done','primary'))
  if(!sandbox&&!hosted)inspectCache()
 }
 panel.addEventListener('input',ev=>{
  const b=ev.target,n=b.dataset.pref;if(!n)return
+ if(n==='music'||n==='volume')opt.musicChosen=true
  const wasZero=opt.volume===0
  opt[n]=b.type==='checkbox'?b.checked:b.type==='range'?Number(b.value)/(n==='size'?1:100):b.value
  if(n==='guided'&&s.survey&&!s.survey.solved){s.survey.bypass=opt.guided;render()}
@@ -948,7 +954,12 @@ function choose(i,name){
  hide();auto(o,i,name)
 }
 document.addEventListener('click',ev=>{
- let el=ev.target.closest('[data-do]');if(!el||el.disabled)return
+ let el=ev.target.closest('[data-do]')
+ // A tap on the cover artwork can start the title track without continuing.
+ if(!el&&story?.page==='cover'&&ev.target.closest('.jacket')&&opt.music&&!opt.mute){
+  score.allow();audio.unlock();setScore()
+ }
+ if(!el||el.disabled)return
  if(motion){
    if(!['undo','sound'].includes(el.dataset.do))return
    finger=null;batch=false;stop(true)
@@ -1045,7 +1056,13 @@ document.addEventListener('click',ev=>{
  if(k==='record')el.textContent=record(audio,$('work'),cv)?'Stop capture':'Record'
 })
 if(params.has('record'))document.body.insertAdjacentHTML('beforeend',btn('record','Record','','style="position:fixed;bottom:0;left:0;background:#112820;color:white"'))
-if(withStory)story=createStory({db,fast,home,save,render,setScore,unlocked:()=>!!score.gesture})
+if(withStory){
+ story=createStory({db,fast,home,save,render,setScore,scoreState:()=>score.status()})
+ if(opt.music&&!opt.mute&&opt.volume>0){
+  score.prime('sunday')
+  score.prime('bench')
+ }
+}
 setup();render()
 if(story)story.cover()
 document.documentElement.classList.remove('starting')
